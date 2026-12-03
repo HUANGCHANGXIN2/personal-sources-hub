@@ -4,6 +4,20 @@
 // 线路保留直链与网盘分享页两种。
 const API = 'https://ikunzyapi.com/api.php/provide/vod';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
+// 弹幕：播放结果带 danmaku 地址（通用匹配代理，按剧名+年份+集序匹配弹弹play兼容服务）
+const DANMAKU_PROXY = 'https://danmaku-proxy-nzjbe7q5-us-west-free-5.cloady.io';
+function dmSuffix(title, year, ep) { return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1); }
+function dmOf(id) {
+  const s = String(id); const i = s.indexOf('@@dm@@');
+  if (i < 0) return { id: s, danmaku: '' };
+  const p = s.slice(i + 6).split('|');
+  return { id: s.slice(0, i), danmaku: DANMAKU_PROXY + '/dm?title=' + (p[0] || '') + '&year=' + (p[1] || '') + '&ep=' + (p[2] || '1') };
+}
+function epNum(label, idx) { const m = String(label || '').match(/(\d+)/); return m ? parseInt(m[1], 10) : idx + 1; }
+function dmRoad(road, title, year) {
+  return road.split('#').map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
+}
 const GROUPS = [
   { id: 'movie', name: '电影', subs: [[6,'动作'],[7,'喜剧'],[8,'爱情'],[9,'科幻'],[10,'恐怖'],[11,'剧情'],[12,'战争'],[13,'惊悚'],[15,'古装'],[17,'悬疑'],[18,'犯罪'],[20,'纪录'],[22,'动画']] },
   { id: 'tv', name: '连续剧', subs: [[23,'国产'],[24,'香港'],[25,'韩国'],[26,'欧美'],[27,'台湾'],[28,'日本'],[29,'海外'],[30,'泰国']] },
@@ -96,7 +110,7 @@ export default {
       const eps = road.split('#').filter(Boolean);
       if (!eps.length) return;
       names.push(froms[i] || `线路${names.length + 1}`);
-      urls.push(road);
+      urls.push(dmRoad(road, x.vod_name, x.vod_year));
     });
     return { list: [{
       vod_id: String(x.vod_id || id),
@@ -110,8 +124,9 @@ export default {
     }] };
   },
   play(flag, id) {
-    if (isDirect(id)) return { parse: 0, url: id, header: { 'User-Agent': UA } };
-    if (isShare(id)) return { parse: 0, url: id };
-    return { parse: 1, url: id };
+    const dm = dmOf(id); id = dm.id;
+    if (isDirect(id)) return { parse: 0, url: id, danmaku: dm.danmaku, header: { 'User-Agent': UA } };
+    if (isShare(id)) return { parse: 0, url: id, danmaku: dm.danmaku };
+    return { parse: 1, url: id, danmaku: dm.danmaku };
   },
 };

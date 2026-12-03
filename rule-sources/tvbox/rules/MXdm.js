@@ -3,6 +3,20 @@
 const HOST = 'https://www.880nnn.com';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
+// 弹幕：播放结果带 danmaku 地址（通用匹配代理，按剧名+年份+集序匹配弹弹play兼容服务）
+const DANMAKU_PROXY = 'https://danmaku-proxy-nzjbe7q5-us-west-free-5.cloady.io';
+function dmSuffix(title, year, ep) { return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1); }
+function dmOf(id) {
+  const s = String(id); const i = s.indexOf('@@dm@@');
+  if (i < 0) return { id: s, danmaku: '' };
+  const p = s.slice(i + 6).split('|');
+  return { id: s.slice(0, i), danmaku: DANMAKU_PROXY + '/dm?title=' + (p[0] || '') + '&year=' + (p[1] || '') + '&ep=' + (p[2] || '1') };
+}
+function epNum(label, idx) { const m = String(label || '').match(/(\d+)/); return m ? parseInt(m[1], 10) : idx + 1; }
+function dmRoad(road, title, year) {
+  return road.split('#').map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
+}
+
 function text(url, referer) {
   const r = req(url, { headers: { 'User-Agent': UA, 'Referer': referer || HOST + '/' } });
   return r.content || '';
@@ -120,21 +134,21 @@ export default {
       vod_remarks: '',
       vod_content: pdfh(html, '.detail&&Text').slice(0, 300),
       vod_play_from: roads.map((_, i) => tabs[i] || `线路${i + 1}`).join('$$$'),
-      vod_play_url: roads.join('$$$'),
+      vod_play_url: roads.map((r) => dmRoad(r, title, metaOf(html).year)).join('$$$'),
     }] };
   },
   play(flag, id) {
-    const url = abs(id);
+    const dm = dmOf(id); const url = abs(dm.id);
     const html = text(url);
     const m = mediaOf(html);
-    if (m) return { parse: 0, url: m, header: { 'User-Agent': UA, 'Referer': url } };
+    if (m) return { parse: 0, url: m, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': url } };
     const ifr = pdfh(html, 'iframe&&src');
     if (ifr) {
       const iu = abs(ifr, url);
       const m2 = mediaOf(text(iu, url));
-      if (m2) return { parse: 0, url: m2, header: { 'User-Agent': UA, 'Referer': iu } };
-      return { parse: 1, url: iu };
+      if (m2) return { parse: 0, url: m2, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': iu } };
+      return { parse: 1, url: iu, danmaku: dm.danmaku };
     }
-    return { parse: 1, url };
+    return { parse: 1, url, danmaku: dm.danmaku };
   },
 };
