@@ -4,7 +4,7 @@ const HOST = 'https://www.880nnn.com';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 // 弹幕：播放结果带 danmaku 地址（通用匹配代理，按剧名+年份+集序匹配弹弹play兼容服务）
-const DANMAKU_PROXY = 'https://danmaku-proxy-nzjbe7q5-us-west-free-5.cloady.io';
+const DANMAKU_PROXY = 'https://danmaku-proxy.hcx0629.workers.dev';
 function dmSuffix(title, year, ep) { return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1); }
 function dmOf(id) {
   const s = String(id); const i = s.indexOf('@@dm@@');
