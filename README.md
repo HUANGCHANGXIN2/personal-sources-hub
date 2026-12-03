@@ -5,29 +5,6 @@
 
 ---
 
-## 目录结构（按用途与协议分类）
-
-```text
-personal-sources-hub/
-├── README.md                          # 总览、协议速查与导入地址
-├── SECURITY.md                        # 安全规范、凭据红线、合规要求与提交自查清单
-├── app-sources/                       # 【App 源】应用侧载与分发元数据
-│   ├── README.md                      # 收录应用清单与更新规范
-│   └── altstore/
-│       └── source.json                # 协议：AltStore Source JSON
-├── rule-sources/                      # 【规则源】通用协议解析规则
-│   ├── README.md                      # TVBox 协议源详情与维护说明
-│   └── tvbox/                         # 协议：TVBox JSON（点播 JS / JAR + 直播 M3U）
-│       ├── tvbox.json                 # 主订阅配置（相对路径，便于迁移与镜像）
-│       ├── rules/                     # 10 个 JS 爬虫脚本（5 个启用 + 5 个备用）
-│       ├── jar/fan.txt                # TVBox 爬虫 JAR（含 MD5 校验）
-│       └── tvfan/Cloud-drive.txt      # 网盘配置空模板（禁止填入真实凭据）
-└── scripts/
-    └── validate_all.py                # 全仓库统一校验（App 源 + TVBox 配置与 MD5 + 凭据扫描）
-```
-
----
-
 ## 快速导入地址（按协议通用）
 
 凡支持对应协议的客户端均可直接导入：
