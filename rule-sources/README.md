@@ -23,11 +23,11 @@
 源自 `aoaostar/legado`，已去重清洗并剔除不通用类型（`httpTTS`、`theme`、`readConfig`）。
 
 - **索引文件**：[legado/index.json](./legado/index.json)
-- **文件合并说明**：原先拆分的精选文本、全量文本、媒体书源均为同构的 `BookSource` JSON 数组（仅 `bookSourceType` 字段区分类型），现已按 `bookSourceUrl` 去重合并为单个 `book-sources.json`（精选书源排前）；`replace-rules.json` 与 `rss-sources.json` 属于不同协议数据结构，需独立保留并从各自入口导入。
+- **精简说明**：仅保留精选且处于启用状态的**纯文本小说源（`bookSourceType=0`）**，已剔除海量杂乱低质源、已禁用/失效源，以及听书、漫画、视频、图片、书评、搜索引擎等非小说条目；`replace-rules.json` 与 `rss-sources.json` 属于不同协议数据结构，需独立保留并从各自入口导入。
 
 | 文件 | 协议标准 | 条目数 | 大小 | 说明 |
 |---|---|---|---|---|
-| `book-sources.json` | Legado `BookSource` JSON | 2,768 条 | ~15.5 MB | 文本 2,588（`type=0`）+ 有声 62（`type=1`）+ 漫画 115（`type=2`）+ 视频 3（`type=4`），精选书源优先排前；起点中文已适配 `m.qidian.com` 移动版直连 |
+| `book-sources.json` | Legado `BookSource` JSON (`type=0`) | 186 条 | ~0.92 MB | 纯小说精选源（XIU2 / 破冰 / 关耳女频等去重启用项；起点中文已适配 `m.qidian.com` 移动版直连） |
 | `replace-rules.json` | Legado `ReplaceRule` JSON | 20 条 | ~36 KB | 正文净化替换规则 |
 | `rss-sources.json` | Legado `RssSource` JSON | 2 条 | ~0.8 KB | RSS 订阅源 |
 

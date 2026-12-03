@@ -2,16 +2,10 @@
   "source_repo": "https://github.com/aoaostar/legado",
   "supported_files": {
     "book-sources.json": {
-      "protocol": "Legado BookSource JSON (type=0/1/2/4)",
-      "description": "合并后的全量去重书源（精选书源优先排前，含文本/有声/漫画/视频）",
-      "count": 2768,
-      "type_breakdown": {
-        "0": 2588,
-        "1": 62,
-        "2": 115,
-        "4": 3
-      },
-      "bytes": 16223819,
+      "protocol": "Legado BookSource JSON (type=0, pure novels)",
+      "description": "精选纯小说书源（已过滤禁用/失效源及听书、图片、书评等非小说条目）",
+      "count": 186,
+      "bytes": 964334,
       "raw_url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/legado/book-sources.json",
       "cdn_url": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/legado/book-sources.json"
     },

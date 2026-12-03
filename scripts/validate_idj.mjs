@@ -334,8 +334,11 @@ function verifyLegado() {
     if (fn === 'book-sources.json') {
       for (const s of arr) {
         assert(typeof s.bookSourceUrl === 'string' && s.bookSourceUrl.trim().length > 0, `${fn}: empty bookSourceUrl`);
-        assert([0, 1, 2, 3, 4].includes(s.bookSourceType ?? 0), `${fn}: invalid bookSourceType ${s.bookSourceType}`);
+        assert((s.bookSourceType ?? 0) === 0, `${fn}: expected pure novel bookSourceType 0, got ${s.bookSourceType}`);
+        assert(s.enabled !== false, `${fn}: disabled source should be excluded (${s.bookSourceName})`);
         assert(Boolean(s.searchUrl || s.exploreUrl || s.mainJs), `${fn}: missing searchUrl/exploreUrl/mainJs on ${s.bookSourceUrl}`);
+        const raw = JSON.stringify(s);
+        assert(!raw.includes('Packages.android.') && !raw.includes('Packages.dalvik.'), `${fn}: contains unsupported Packages.android`);
       }
       const qd = arr.find((s) => s.bookSourceUrl === 'https://m.qidian.com');
       assert(Boolean(qd), `${fn}: missing https://m.qidian.com Qidian source`);

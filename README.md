@@ -24,7 +24,7 @@ personal-sources-hub/
 │   │   └── tvfan/Cloud-drive.txt      # 网盘配置空模板（禁止填入真实凭据）
 │   ├── legado/                        # 协议：Legado 书源 / RSS / 净化规则 JSON
 │   │   ├── index.json                 # 统计与导入索引
-│   │   ├── book-sources.json          # 合并后的全量去重书源（2,768 条，精选优先排前）
+│   │   ├── book-sources.json          # 精选纯小说书源（186 条，~0.92 MB）
 │   │   ├── rss-sources.json           # RSS 订阅源（2 条，独立数据结构）
 │   │   └── replace-rules.json         # 正文净化规则（20 条，独立数据结构）
 │   └── idj1-comic/                    # 协议：idj1 QuickJS 漫画插件订阅（29 站点）
@@ -58,7 +58,7 @@ personal-sources-hub/
 | 协议标准 | 内容说明 | 导入地址（Raw / jsDelivr CDN） |
 |---|---|---|
 | **TVBox JSON** (`type: 3` JS / JAR + M3U) | 点播（7 启用站点）+ 直播（5 源） | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox.json` |
-| **Legado `BookSource` JSON** (`type=0/1/2/4`) | 合并后的全量去重书源（2,768 条，精选排前，含文本/有声/漫画/视频） | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/legado/book-sources.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/legado/book-sources.json` |
+| **Legado `BookSource` JSON** (`type=0`) | 精选纯小说书源（186 条，~0.92 MB，已剔除失效源及非小说条目） | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/legado/book-sources.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/legado/book-sources.json` |
 | **Legado `ReplaceRule` JSON** | 正文净化替换规则（20 条） | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/legado/replace-rules.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/legado/replace-rules.json` |
 | **Legado `RssSource` JSON** | RSS 订阅源（2 条） | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/legado/rss-sources.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/legado/rss-sources.json` |
 | **`idj1` QuickJS 插件协议** | 漫画插件订阅（29 个站点，附 `.idjplugin` 离线包） | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/idj1-comic/subscription.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/idj1-comic/subscription.json` |
