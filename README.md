@@ -21,8 +21,7 @@
 
 | 协议标准 | 内容说明 | 导入地址（Raw / jsDelivr CDN） |
 |---|---|---|
-| **TVBox JSON（纯 JS 免桥接）** (`type: 3` JS + M3U) | 点播（5 个纯 JS 站点）+ 直播（5 源），**无需 Android JAR 桥接，全平台通用** | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox.json` |
-| **TVBox JSON（含 JAR 完整版）** (`type: 3` JS / JAR + M3U) | 点播（5 JS + 2 JAR 站点）+ 直播（5 源），需 Android 运行环境或 JAR 桥接 | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox-jar.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox-jar.json` |
+| **TVBox JSON（纯 JS 免桥接）** (`type: 3` JS + M3U) | 点播（6 个纯 JS 直链站点）+ 直播（5 源），**无 JAR、全平台通用、免安卓桥接** | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox.json` |
 
 > 站点与脚本详情见 [rule-sources/README.md](./rule-sources/README.md)。
 
@@ -41,5 +40,5 @@ python3 scripts/validate_all.py
 ## 安全与免责声明
 
 1. **个人自用与参考**：本仓库仅作为个人配置归档与协议格式参考，不对任何第三方站点的可用性、内容合法性或持续性作保证。
-2. **安全规范**：严禁在提交中写入个人 Cookie、网盘 Token、签名证书或密码；修改或引入任何外部规则/JAR/IPA 前，必须遵循 [SECURITY.md](./SECURITY.md)。
+2. **安全规范**：严禁在提交中写入个人 Cookie、网盘 Token、签名证书或密码；修改或引入任何外部规则/IPA 前，必须遵循 [SECURITY.md](./SECURITY.md)。
 3. **版权与下架**：所有应用与上游规则的知识产权归原开发者或原站点所有。如涉及权益问题，请直接停止使用并删除对应条目。

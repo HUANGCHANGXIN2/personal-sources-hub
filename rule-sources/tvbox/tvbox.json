@@ -31,6 +31,15 @@
       "changeable": 1
     },
     {
+      "key": "nuomi",
+      "name": "影视｜糯米",
+      "type": 3,
+      "api": "./rules/nuomi.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
       "key": "maoyan",
       "name": "影视｜猫眼",
       "type": 3,
