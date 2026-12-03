@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "com.venera.wnacg",
+  "name": "紳士漫畫",
+  "version": "1.0.7",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "紳士漫畫漫畫源, 不能使用時請嘗試更換URL",
+  "type": "comic",
+  "adult": true,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.wn01.link",
+      "*.wnacg.com",
+      "google.cn"
+    ],
+    "storage": true,
+    "media": [
+      "*.qy0.ru",
+      "*.tqy0.ru",
+      "*.wn01.link",
+      "*.wnacg.com",
+      "*.wnacg.org",
+      "google.cn"
+    ],
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/wnacg/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-q7fIkhVExAcypDEwC5sonLL1v6eHZvRbSQ7Z9anKGyM="
+    }
+  }
+}

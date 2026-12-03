@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "com.venera.ikmmh",
+  "name": "爱看漫",
+  "version": "1.0.7",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (ikmmh.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.ikmmh.com"
+    ],
+    "storage": true,
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/ikmmh/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-RhKNeomyPScvXfm7J5VGn6ptubNaoYimjmHrJO2PoHs="
+    }
+  },
+  "settings": [
+    {
+      "key": "base_url",
+      "name": "站点地址（必须能在本机浏览器直接访问）",
+      "type": "text",
+      "default": "https://www.ikmmh.com"
+    }
+  ]
+}

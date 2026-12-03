@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "com.venera.comic-walker",
+  "name": "カドコミ",
+  "version": "1.0.2",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (comic_walker.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.comic-walker.com"
+    ],
+    "storage": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/comic-walker/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-7t3g/LsGXStFiYLF6KmJA5KI7vUWwAfyyVBPYOUuDUY="
+    }
+  }
+}

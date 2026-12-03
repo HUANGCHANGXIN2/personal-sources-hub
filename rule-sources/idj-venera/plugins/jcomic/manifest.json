@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "com.venera.jcomic",
+  "name": "jcomic.net",
+  "version": "1.0.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (jcomic.js)",
+  "type": "comic",
+  "adult": true,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.jcomic.net"
+    ],
+    "storage": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/jcomic/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-Ka6Q3Oh5FlGnix0trqMup1Hp7Hm0OgKb0+XeWWqN+sk="
+    }
+  }
+}

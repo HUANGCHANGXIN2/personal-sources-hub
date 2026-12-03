@@ -1,0 +1,228 @@
+{
+  "apps": [
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSFaceIDUsageDescription": "用于解锁「片源管理」里隐藏的长视频片源",
+          "NSLocalNetworkUsageDescription": "用于连接同一局域网里你配对的安卓设备（TVBox JAR 桥接）和局域网里的片源",
+          "NSPhotoLibraryAddUsageDescription": "用于把你下载的图片和视频保存到相册"
+        }
+      },
+      "bundleIdentifier": "com.local.STV",
+      "category": "entertainment",
+      "developerName": "my-name-is-alan",
+      "iconURL": "https://raw.githubusercontent.com/my-name-is-alan/iDuanJu/main/STV/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "localizedDescription": "免费开源的多源聚合播放器（iOS 16+）：短剧、视频、漫画、小说、音乐、Telegram 频道与 TVBox，插件在 QuickJS 沙箱中运行。App 本身是纯净空壳，不内置任何片源，需自行导入插件或订阅。本 IPA 未签名，需自行重签侧载。",
+      "name": "i短剧",
+      "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
+      "versions": [
+        {
+          "version": "1.0.11",
+          "buildVersion": "12",
+          "date": "2026-12-03",
+          "localizedDescription": "1.0.11：三端统一连续性动画（iOS 18+ 缩放转场、全屏音乐页）与「减弱动态效果」无障碍适配；修复浅色模式 Sheet 对比度与 iPad 横屏歌词手势。本版视觉更新以 Android 液态玻璃引擎为主，iOS 变化集中在动画与无障碍。包内版本为 1.0.11 build 12。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.11-release/STV-1.0.11b12-unsigned.ipa",
+          "size": 59902825,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.10",
+          "buildVersion": "11",
+          "date": "2026-12-02",
+          "localizedDescription": "1.0.10：TVBox 电视直播锁定 1.0 倍速，不再受全局点播倍速影响；修复 iOS 16 退出播放崩溃与长视频加载提示提前消失；加密 HLS 起播抗断流增强。包内版本为 1.0.10 build 11。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.10-release/STV-1.0.10b11-unsigned.ipa",
+          "size": 59801347,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.9",
+          "buildVersion": "10",
+          "date": "2026-12-02",
+          "localizedDescription": "1.0.9：聚合搜索同名结果自动分组（一键选源、可切换平铺显示）；漫画观看历史可单删与清空，跨端同步防回弹；列表页新增返回顶部按钮；idj1 插件支持图文视频混排详情与二级列表。包内版本为 1.0.9 build 10。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.9-release/STV-1.0.9b10-unsigned.ipa",
+          "size": 59784028,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.8",
+          "buildVersion": "9",
+          "date": "2026-12-02",
+          "localizedDescription": "1.0.8：顶部 Tab 文件夹分组与长按快捷菜单；搜索秒选片源（拼音首字母筛选、`@片源` 语法、文件夹范围并发搜）；采集站一键测速清死源；小说升至底部一级导航；修复小说缓存抽屉深色主题变黑与番茄书源限流残留。包内版本为 1.0.8 build 9。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.8-release/STV-1.0.8b9-unsigned.ipa",
+          "size": 59531288,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.7",
+          "buildVersion": "8",
+          "date": "2026-12-01",
+          "localizedDescription": "1.0.7：频道折叠工作台重构插件与首页频道管理；新增 idj1 小说插件体系与统一书城体验；修复桌面端首次备份与 iOS 的 WebDAV 同步兼容性。包内版本为 1.0.7 build 8。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.7-release/STV-1.0.7b8-unsigned.ipa",
+          "size": 59198721,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.6",
+          "buildVersion": "7",
+          "date": "2026-12-01",
+          "localizedDescription": "1.0.6：iOS/Android 发热与功耗专项优化（消除后台静置空转、弹幕与播放降耗）；修复 15 个漫画插件加载与三层预加载；桌面端键盘翻页与自动下一话修复。包内版本为 1.0.6 build 7。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.6-release/STV-1.0.6b7-unsigned.ipa",
+          "size": 58414585,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.5",
+          "buildVersion": "6",
+          "date": "2026-12-01",
+          "localizedDescription": "1.0.5：主要修复桌面端（macOS / Windows）页面布局、播放器与交互细节；iOS 包内版本为 1.0.5 build 6。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.5-release/STV-1.0.5b6-unsigned.ipa",
+          "size": 58406943,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-11-30",
+          "localizedDescription": "1.0.0 正式版：纯净插件驱动空壳，不内置任何片源与预装插件；新增音乐模块（洛雪音源、MusicFree 协议）、WebDAV 同步与 .idjbackup 备份恢复。包内版本为 1.0.0 build 1。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.0-release/STV-1.0.0b1-unsigned.ipa",
+          "size": 58198343,
+          "minOSVersion": "16.0"
+        }
+      ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSFaceIDUsageDescription": "Unlocks Yingxia and its locked profiles.",
+          "NSLocalNetworkUsageDescription": "Connect to the local media and subscription services you configure, and find Yingxia on your other devices.",
+          "NSPhotoLibraryAddUsageDescription": "Adds frames you save from videos, and sign-in codes, to Photos."
+        }
+      },
+      "bundleIdentifier": "com.jo32.yingxia.ios",
+      "category": "entertainment",
+      "developerName": "jo32",
+      "iconURL": "https://yingxia.getmegaportal.com/assets/icon-512.png",
+      "localizedDescription": "免费的原生 TVBox 播放器（iOS 17+）：直播频道、点播片库，以及一次搜索所有片源。支持 M3U / TXT 订阅、网盘、Trakt、插件与离线下载，无账号、无追踪。",
+      "name": "Yingxia 映匣",
+      "subtitle": "原生 TVBox 播放器",
+      "versions": [
+        {
+          "version": "1.8.39",
+          "buildVersion": "78",
+          "date": "2026-12-03",
+          "localizedDescription": "支持韩语；播放时可边看边翻译字幕；多画质源不再每次询问，记住上次选择；下一集预取秒开；播放器可自定义双击动作与按钮；杜比视界 Profile 7 按杜比视界播放，剧集显示 4K 与全景声标签；网盘新增 SMB 与 Plex，支持本地文件；新集提醒；FongMi 新语法 Python 源可正常加载，订阅 hosts 重定向生效。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.39/Yingxia-1.8.39-ios.ipa",
+          "size": 196883502,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.38",
+          "buildVersion": "77",
+          "date": "2026-12-02",
+          "localizedDescription": "全新的点播源（订阅、直播列表与网盘集中一处）、会动的图标、全新设计的设置。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.38/Yingxia-1.8.38-ios.ipa",
+          "size": 195744137,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.37",
+          "buildVersion": "76",
+          "date": "2026-12-01",
+          "localizedDescription": "按影片搜索、播放器里的字幕设置、更可靠的全局搜索、更流畅的发现和现在观看、播放改进、更多修复。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.37/Yingxia-1.8.37-ios.ipa",
+          "size": 190386947,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.36",
+          "buildVersion": "74",
+          "date": "2026-12-01",
+          "localizedDescription": "在其他来源中搜索、直播间的刷新和画质按钮、播放器更顺手、订阅启动时更新、Telegram 频道：夸克线路和推广过滤、小说搜索：当前书源、按作者、设置重新整理、弹幕改进、更多修复。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.36/Yingxia-1.8.36-ios.ipa",
+          "size": 190102249,
+          "minOSVersion": "17.0"
+        },
+        {
+          "buildVersion": "73",
+          "date": "2026-11-30",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.35/Yingxia-1.8.35-ios.ipa",
+          "localizedDescription": "应用锁和用户锁、无痕模式、备份与恢复（支持 WebDAV）、iCloud 同步更多内容、同时显示两种字幕、带标志的评分、Trakt、加入映匣 Pro 的 TestFlight、其他修复。",
+          "minOSVersion": "17.0",
+          "size": 189973734,
+          "version": "1.8.35"
+        }
+      ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "扫描分享二维码、连接设备或登录网盘",
+          "NSLocalNetworkUsageDescription": "发现局域网设备、传输文件和电视投屏",
+          "NSPhotoLibraryAddUsageDescription": "将视频截图保存到相册",
+          "NSPhotoLibraryUsageDescription": "选择图片或分享文件"
+        }
+      },
+      "bundleIdentifier": "com.asterlink.app",
+      "category": "utilities",
+      "developerName": "z7786",
+      "iconURL": "https://raw.githubusercontent.com/z7786/wenxi/main/docs/images/app-icon.png",
+      "localizedDescription": "免费开源的跨平台聚合网盘解析与管理工具（iOS 13+，测试版）：粘贴分享链接、提取码或网盘口令即可浏览目录、下载与在线播放；已接入 17 个网盘，支持账号管理与多账号切换；统一传输页支持 HTTP/HTTPS、磁力、BT 种子与 ED2K；局域网互传文件；内置播放器支持断点续播、字幕与倍速。本 IPA 未签名，需自行重签侧载。",
+      "name": "文析助手",
+      "subtitle": "聚合网盘解析与管理",
+      "versions": [
+        {
+          "version": "2.4.5",
+          "buildVersion": "245",
+          "date": "2026-11-27",
+          "localizedDescription": "2.4.5：提升夸克、迅雷、123 云盘账号备份与恢复完整性；新增按实际下载测速选节点；改善天翼家庭云目录读取与蓝奏云优享版登录兼容；修复夸克回收站批量还原与部分网盘口令解析；光鸭云盘删除、文件夹下载与上传更稳。Windows 文档白屏修复为桌面端变化。包内版本为 2.4.5 build 245。IPA 未签名（最低 iOS 13，测试版），请自行重签侧载。",
+          "downloadURL": "https://github.com/z7786/wenxi/releases/download/v2.4.5%2B245/asterlink-2.4.5+245-ios-arm64-unsigned.ipa",
+          "size": 40136908,
+          "minOSVersion": "13.0"
+        }
+      ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "播放与预览时，应用内的本机代理只在本机回环上收发数据。",
+          "NSPhotoLibraryAddUsageDescription": "把下载好的图片与视频存进相册时需要访问照片库。"
+        }
+      },
+      "bundleIdentifier": "dev.piko.pikpak.ios",
+      "category": "utilities",
+      "developerName": "NihilDigit",
+      "iconURL": "https://raw.githubusercontent.com/NihilDigit/piko/main/iosApp/Piko/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "localizedDescription": "优雅、易用、高性能的 PikPak 第三方客户端（iOS 15+，实验性）：大目录浏览与多任务整理，瀑布流与信息流快速定位视频与图片；磁力、种子与分享链接预解析，云端压缩包免解压浏览；视频无损截取、批量重命名、跨目录查重与全盘秒搜；多连接并发优化播放与下载，支持密码与 Google 登录、多账号切换。源码开源（AGPL-3.0），安装包由 GitHub Actions 公开构建。本 IPA 未签名，需自行重签侧载。",
+      "name": "Piko",
+      "subtitle": "PikPak 第三方客户端",
+      "versions": [
+        {
+          "version": "1.7.0",
+          "buildVersion": "1007000",
+          "date": "2026-12-01",
+          "localizedDescription": "1.7.0：新增全平台实时 AI 字幕；iOS 改用跨平台自定义内置播放器（自定义控件与手势、画中画、锁屏与耳机播控、听视频模式）；新增操作记录撤销中心与播放缓存管理；升级全盘索引与缓存架构，大库更流畅；修复外挂字幕加载 502 等问题。桌面端与 Android 的修复为对应平台变化。包内版本为 1.7.0 build 1007000。IPA 未签名（最低 iOS 15，实验性），请自行重签侧载。",
+          "downloadURL": "https://github.com/NihilDigit/piko/releases/download/v1.7.0/piko-ios-arm64-1.7.0.ipa",
+          "size": 28830091,
+          "minOSVersion": "15.0"
+        }
+      ]
+    }
+  ],
+  "description": "个人整理维护的 AltStore / SideStore 软件源，仅收录开源或官方发布的免费客户端，仅供参考和个人使用。",
+  "featuredApps": [
+    "com.local.STV",
+    "com.jo32.yingxia.ios",
+    "com.asterlink.app",
+    "dev.piko.pikpak.ios"
+  ],
+  "identifier": "com.personal.sources-hub.altstore",
+  "name": "Personal Sources Hub",
+  "news": [],
+  "subtitle": "个人侧载软件源（仅供参考和个人使用）",
+  "tintColor": "#F54F32",
+  "website": "https://github.com/HUANGCHANGXIN2/personal-sources-hub"
+}

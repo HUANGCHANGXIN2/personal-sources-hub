@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "com.venera.manhuagui",
+  "name": "漫画柜",
+  "version": "1.2.2",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (manhuagui.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.manhuagui.com",
+      "cf.mhgui.com",
+      "us.hamreus.com"
+    ],
+    "storage": true,
+    "media": [
+      "*.hamreus.com",
+      "*.manhuagui.com",
+      "*.mhgui.com"
+    ],
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/manhuagui/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-mGCtW3ue/MWYK6H6bpFIXHS3t4d8PVDTaW94LzicVzk="
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "com.venera.baozi",
+  "name": "包子漫画",
+  "version": "1.1.7",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (baozi.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.baozimh.com",
+      "*.baozimhcn.com",
+      "*.bzmgcn.com",
+      "*.dinnerku.com",
+      "*.kukuc.co",
+      "*.twmanga.com",
+      "*.webmota.com",
+      "as-rsa1-usla.baozicdn.com",
+      "ascn-a3.bzcdn.net",
+      "asgb-a3.bzcdn.net",
+      "s1.baozicdn.com"
+    ],
+    "storage": true,
+    "media": [
+      "*.baozicdn.com",
+      "*.baozicdn.org",
+      "*.baozimh.com",
+      "*.baozimhcn.com",
+      "*.bzcdn.net",
+      "*.bzmgcn.com",
+      "*.dinnerku.com",
+      "*.kukuc.co",
+      "*.twmanga.com",
+      "*.webmota.com"
+    ],
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/baozi/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-EFORNLY4rPjw3B0ma8hFhjlVhkw+zSP3ssc+izxKe+E="
+    }
+  },
+  "settings": [
+    {
+      "key": "language",
+      "name": "简繁切换",
+      "type": "select",
+      "default": "cn",
+      "options": [
+        "cn",
+        "tw"
+      ]
+    },
+    {
+      "key": "domains",
+      "name": "主域名",
+      "type": "select",
+      "default": "bzmgcn.com",
+      "options": [
+        "bzmgcn.com",
+        "baozimhcn.com",
+        "webmota.com",
+        "kukuc.co",
+        "twmanga.com",
+        "dinnerku.com"
+      ]
+    },
+    {
+      "key": "cdn_domains",
+      "name": "图片资源站域名",
+      "type": "select",
+      "default": "",
+      "options": [
+        "as-rsa1-usla.baozicdn.com",
+        "ascn-a3.bzcdn.net",
+        "asgb-a3.bzcdn.net",
+        "as.baozimh.com",
+        "s1.baozicdn.com"
+      ]
+    },
+    {
+      "key": "image_quality",
+      "name": "图片质量",
+      "type": "select",
+      "default": "/w640",
+      "options": [
+        "/w640"
+      ]
+    }
+  ]
+}

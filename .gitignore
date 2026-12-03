@@ -1,0 +1,22 @@
+# macOS / Editor
+.DS_Store
+._*
+.vscode/
+.idea/
+
+# Python / Node
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+
+# Local secrets & personal credentials (NEVER commit)
+.env
+.env.*
+*.local.txt
+*.local.json
+*.p12
+*.mobileprovision
+*.pem
+*.key
+rule-sources/tvbox-yingxia/tvfan/Cloud-drive.local.txt

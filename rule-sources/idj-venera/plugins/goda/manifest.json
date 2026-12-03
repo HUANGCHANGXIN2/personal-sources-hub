@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "com.venera.goda",
+  "name": "GoDa漫画",
+  "version": "1.2.2",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (goda.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.6wm.top",
+      "*.apikk.top",
+      "*.godamh.com",
+      "baozimh.org"
+    ],
+    "storage": true,
+    "media": [
+      "*.6wm.top",
+      "*.apikk.top",
+      "*.godamh.com",
+      "baozimh.org"
+    ],
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/goda/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-N3wCnT7mIfLDJqCYTokFyXQ53fZgGdsnR5i82OaTyEU="
+    }
+  },
+  "settings": [
+    {
+      "key": "domains",
+      "name": "域名",
+      "type": "text",
+      "default": "godamh.com"
+    },
+    {
+      "key": "api",
+      "name": "API域名",
+      "type": "text",
+      "default": "v2.apikk.top"
+    },
+    {
+      "key": "image",
+      "name": "图片域名",
+      "type": "text",
+      "default": "c-nd3-1.6wm.top"
+    }
+  ]
+}

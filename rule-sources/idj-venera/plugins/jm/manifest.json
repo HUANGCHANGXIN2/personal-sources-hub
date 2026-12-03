@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "com.venera.jm",
+  "name": "禁漫天堂",
+  "version": "1.4.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "禁漫天堂漫畫源, 不能使用時請嘗試切換分流",
+  "type": "comic",
+  "adult": true,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.18comic.org",
+      "*.18comic.vip",
+      "*.cdnaspa.cc",
+      "*.cdngwc.club",
+      "*.cdngwc.net",
+      "*.cdnntr.cc",
+      "*.cdnsha.org",
+      "*.cdntwice.org",
+      "*.cdnutc.cc",
+      "*.cdnutc.club",
+      "*.cdnutc.me",
+      "*.jmapinodeudzn.net",
+      "*.jmapiproxyxxx.vip",
+      "*.jmcomic.me",
+      "rup4a04-c02.tos-cn-hongkong.bytepluses.com"
+    ],
+    "storage": true,
+    "media": [
+      "*.18comic.org",
+      "*.18comic.vip",
+      "*.cdnaspa.cc",
+      "*.cdngwc.club",
+      "*.cdngwc.net",
+      "*.cdnntr.cc",
+      "*.cdnsha.org",
+      "*.cdntwice.org",
+      "*.cdnutc.cc",
+      "*.cdnutc.club",
+      "*.cdnutc.me",
+      "*.jmapinodeudzn.net",
+      "*.jmapiproxyxxx.vip",
+      "*.jmcomic.me",
+      "rup4a04-c02.tos-cn-hongkong.bytepluses.com"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/jm/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-eVvQNd0dTQLBuqfo7PZuWtjOlzX4xjO4UlCwjL4GBG0="
+    }
+  },
+  "settings": [
+    {
+      "key": "refreshDomainsOnStart",
+      "name": "Refresh Domain List on Startup",
+      "type": "select",
+      "default": "true",
+      "options": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "key": "apiDomain",
+      "name": "Api Domain",
+      "type": "select",
+      "default": "1",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "key": "imageStream",
+      "name": "Image Stream",
+      "type": "select",
+      "default": "1",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "key": "favoriteOrder",
+      "name": "Favorite Order",
+      "type": "select",
+      "default": "mr",
+      "options": [
+        "mr",
+        "mp"
+      ]
+    },
+    {
+      "key": "dailyCheckInTask",
+      "name": "Daily Check-in Task",
+      "type": "select",
+      "default": "false",
+      "options": [
+        "true",
+        "false"
+      ]
+    }
+  ]
+}

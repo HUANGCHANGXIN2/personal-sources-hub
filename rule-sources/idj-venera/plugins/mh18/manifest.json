@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "com.venera.mh18",
+  "name": "18漫画",
+  "version": "1.0.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (mh18.js)",
+  "type": "comic",
+  "adult": true,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.18mh.org"
+    ],
+    "storage": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/mh18/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-YbeaSeFkMAqjg1jvXMM/EDdIZMTCCiTlSIQ6sUPrAaY="
+    }
+  },
+  "settings": [
+    {
+      "key": "domains",
+      "name": "域名",
+      "type": "text",
+      "default": "18mh.org"
+    }
+  ]
+}

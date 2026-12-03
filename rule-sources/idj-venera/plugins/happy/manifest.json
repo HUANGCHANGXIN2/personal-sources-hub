@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "com.venera.happy",
+  "name": "嗨皮漫画",
+  "version": "1.0.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "中国大陆及日韩IP无法访问，遇到403可以尝试切换其他地区网络",
+  "type": "comic",
+  "adult": true,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.happymh.com"
+    ],
+    "storage": true,
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/happy/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-RJmzyQnVOE0LhyDE8KmrIz3jk6wa8IUZ3r9de8OdH2w="
+    }
+  },
+  "settings": [
+    {
+      "key": "originalImage",
+      "name": "阅读显示原图",
+      "type": "select",
+      "default": "false",
+      "options": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "key": "commentOrder",
+      "name": "评论排序方式",
+      "type": "select",
+      "default": "hot",
+      "options": [
+        "hot",
+        "time"
+      ]
+    }
+  ]
+}

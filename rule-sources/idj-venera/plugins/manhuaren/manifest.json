@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "com.venera.manhuaren",
+  "name": "漫画人",
+  "version": "1.0.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (manhuaren.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.manhuaren.com"
+    ],
+    "storage": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/manhuaren/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-T3wU19cPWlOF8uE3EtV+8Ymq0PZv0mh+ZXpDxbW57Is="
+    }
+  }
+}

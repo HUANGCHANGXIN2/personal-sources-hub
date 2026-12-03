@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "com.venera.mycomic",
+  "name": "MYCOMIC",
+  "version": "1.1.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.biccam.com",
+      "*.mycomic.com"
+    ],
+    "storage": true,
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/mycomic/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-kxl12QT7d0bzoLFjd+YwdIB1A1VFQhqgAMxz1D2DuNY="
+    }
+  }
+}

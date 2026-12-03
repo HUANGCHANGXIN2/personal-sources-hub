@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "com.venera.comick",
+  "name": "comick",
+  "version": "1.2.1",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (comick.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.comick.art",
+      "*.comick.dev",
+      "api.comick.fun",
+      "cdn1.comicknew.pictures"
+    ],
+    "storage": true,
+    "media": [
+      "*.comick.art",
+      "*.comick.dev",
+      "*.comick.pictures",
+      "*.comicknew.pictures",
+      "api.comick.fun"
+    ],
+    "cloudflare": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/comick/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-jbSsvHuD+VPaejlQdpU6H372G6aoveKCeeWsJ+wdHaA="
+    }
+  },
+  "settings": [
+    {
+      "key": "domains",
+      "name": "主页源",
+      "type": "select",
+      "default": "comick.art",
+      "options": [
+        "comick.art"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "name": "Venera 漫画源订阅 (idj1)",
+  "plugins": [
+    {
+      "id": "com.venera.copy-manga",
+      "name": "拷贝漫画",
+      "manifest": "./plugins/copy-manga/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.4.4",
+      "description": "Converted from venera-configs (copy_manga.js)"
+    },
+    {
+      "id": "com.venera.copy-manga-multi-accounts",
+      "name": "拷贝漫画(多账号)",
+      "manifest": "./plugins/copy-manga-multi-accounts/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.4.2",
+      "description": "Converted from venera-configs (copy_manga_multi_accounts.js)"
+    },
+    {
+      "id": "com.venera.komiic",
+      "name": "Komiic",
+      "manifest": "./plugins/komiic/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.4",
+      "description": "Converted from venera-configs (komiic.js)"
+    },
+    {
+      "id": "com.venera.baozi",
+      "name": "包子漫画",
+      "manifest": "./plugins/baozi/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.1.7",
+      "description": "Converted from venera-configs (baozi.js)"
+    },
+    {
+      "id": "com.venera.picacg",
+      "name": "Picacg",
+      "manifest": "./plugins/picacg/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.7",
+      "description": "Converted from venera-configs (picacg.js)"
+    },
+    {
+      "id": "com.venera.nhentai",
+      "name": "nhentai",
+      "manifest": "./plugins/nhentai/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.1.1",
+      "description": "Converted from venera-configs (nhentai.js)"
+    },
+    {
+      "id": "com.venera.wnacg",
+      "name": "紳士漫畫",
+      "manifest": "./plugins/wnacg/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.7",
+      "description": "紳士漫畫漫畫源, 不能使用時請嘗試更換URL"
+    },
+    {
+      "id": "com.venera.ehentai",
+      "name": "ehentai",
+      "manifest": "./plugins/ehentai/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.1.9",
+      "description": "Converted from venera-configs (ehentai.js)"
+    },
+    {
+      "id": "com.venera.jm",
+      "name": "禁漫天堂",
+      "manifest": "./plugins/jm/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.4.1",
+      "description": "禁漫天堂漫畫源, 不能使用時請嘗試切換分流"
+    },
+    {
+      "id": "com.venera.manga-dex",
+      "name": "MangaDex",
+      "manifest": "./plugins/manga-dex/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.2.1",
+      "description": "Forum login and comments are supported."
+    },
+    {
+      "id": "com.venera.ikmmh",
+      "name": "爱看漫",
+      "manifest": "./plugins/ikmmh/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.7",
+      "description": "Converted from venera-configs (ikmmh.js)"
+    },
+    {
+      "id": "com.venera.shonen-jump-plus",
+      "name": "少年ジャンプ＋",
+      "manifest": "./plugins/shonen-jump-plus/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.1.2",
+      "description": "Converted from venera-configs (shonen_jump_plus.js)"
+    },
+    {
+      "id": "com.venera.comick",
+      "name": "comick",
+      "manifest": "./plugins/comick/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.2.1",
+      "description": "Converted from venera-configs (comick.js)"
+    },
+    {
+      "id": "com.venera.ykmh",
+      "name": "优酷漫画",
+      "manifest": "./plugins/ykmh/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (ykmh.js)"
+    },
+    {
+      "id": "com.venera.zaimanhua",
+      "name": "再漫画",
+      "manifest": "./plugins/zaimanhua/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.3",
+      "description": "Converted from venera-configs (zaimanhua.js)"
+    },
+    {
+      "id": "com.venera.manhuagui",
+      "name": "漫画柜",
+      "manifest": "./plugins/manhuagui/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.2.2",
+      "description": "Converted from venera-configs (manhuagui.js)"
+    },
+    {
+      "id": "com.venera.manwaba",
+      "name": "漫蛙吧",
+      "manifest": "./plugins/manwaba/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.3",
+      "description": "Converted from venera-configs (manwaba.js)"
+    },
+    {
+      "id": "com.venera.comic-walker",
+      "name": "カドコミ",
+      "manifest": "./plugins/comic-walker/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.2",
+      "description": "Converted from venera-configs (comic_walker.js)"
+    },
+    {
+      "id": "com.venera.mh1234",
+      "name": "漫画1234",
+      "manifest": "./plugins/mh1234/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (mh1234.js)"
+    },
+    {
+      "id": "com.venera.ccc",
+      "name": "CCC追漫台",
+      "manifest": "./plugins/ccc/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.2",
+      "description": "Converted from venera-configs (ccc.js)"
+    },
+    {
+      "id": "com.venera.goda",
+      "name": "GoDa漫画",
+      "manifest": "./plugins/goda/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.2.2",
+      "description": "Converted from venera-configs (goda.js)"
+    },
+    {
+      "id": "com.venera.mh18",
+      "name": "18漫画",
+      "manifest": "./plugins/mh18/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (mh18.js)"
+    },
+    {
+      "id": "com.venera.mxs",
+      "name": "漫小肆",
+      "manifest": "./plugins/mxs/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (mxs.js)"
+    },
+    {
+      "id": "com.venera.manhuaren",
+      "name": "漫画人",
+      "manifest": "./plugins/manhuaren/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (manhuaren.js)"
+    },
+    {
+      "id": "com.venera.hcomic",
+      "name": "H-Comic",
+      "manifest": "./plugins/hcomic/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (hcomic.js)"
+    },
+    {
+      "id": "com.venera.jcomic",
+      "name": "jcomic.net",
+      "manifest": "./plugins/jcomic/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (jcomic.js)"
+    },
+    {
+      "id": "com.venera.hot-manga",
+      "name": "热辣漫画",
+      "manifest": "./plugins/hot-manga/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.1",
+      "description": "Converted from venera-configs (hot_manga.js)"
+    },
+    {
+      "id": "com.venera.happy",
+      "name": "嗨皮漫画",
+      "manifest": "./plugins/happy/manifest.json",
+      "type": "comic",
+      "adult": true,
+      "version": "1.0.1",
+      "description": "中国大陆及日韩IP无法访问，遇到403可以尝试切换其他地区网络"
+    },
+    {
+      "id": "com.venera.mycomic",
+      "name": "MYCOMIC",
+      "manifest": "./plugins/mycomic/manifest.json",
+      "type": "comic",
+      "adult": false,
+      "version": "1.1.1",
+      "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录"
+    }
+  ],
+  "cms": []
+}

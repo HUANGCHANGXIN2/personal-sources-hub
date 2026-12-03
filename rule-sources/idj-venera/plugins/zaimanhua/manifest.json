@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "com.venera.zaimanhua",
+  "name": "再漫画",
+  "version": "1.0.3",
+  "author": {
+    "name": "venera-configs",
+    "contact": "https://github.com/venera-app/venera-configs"
+  },
+  "description": "Converted from venera-configs (zaimanhua.js)",
+  "type": "comic",
+  "adult": false,
+  "minAppVersion": "1.5.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "*.zaimanhua.com"
+    ],
+    "storage": true
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "pages"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/HUANGCHANGXIN2/my-altstore-source/main/idj-venera/plugins/zaimanhua/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-YJS8tiKa7p4Bt262dnRdOtHgQlVIr31eHNe39feO2Ww="
+    }
+  },
+  "settings": [
+    {
+      "key": "signTask",
+      "name": "每日签到",
+      "type": "select",
+      "default": "false",
+      "options": [
+        "true",
+        "false"
+      ]
+    }
+  ]
+}
