@@ -41,7 +41,7 @@
       "quickSearch": 1,
       "changeable": 1,
       "ext": {
-        "Cloud-drive": "./tvfan/Cloud-drive.txt"
+        "Cloud-drive": "tvfan/Cloud-drive.txt"
       }
     },
     {

@@ -1,7 +1,9 @@
-// 猫眼资源 — 映匣 JS 爬虫（MacCMS 采集 API，2026-12-03 实测）
+// 猫眼资源 — FongMi JS 爬虫（MacCMS 采集 API，2026-12-03 实测）
 // 一级分类：电影/连续剧/综艺/动漫（动漫排最后）；二级分类走筛选（类型）。
 // 父分类接口返回空，分类请求映射到叶子分类；选「全部」时合并子分类按更新时间排序。
 // 线路保留直链与网盘分享页两种。
+import {Spider} from 'catvod';
+
 const API = 'https://www.maoyanzy.com/api.php/provide/vod';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const GROUPS = [
@@ -14,11 +16,6 @@ const GROUPS = [
 const AREAS = ['中国大陆','中国香港','中国台湾','美国','日本','韩国','英国','法国','印度','泰国'];
 const YEARS = ['2026','2025','2024','2023','2022','2021','2020','2019','2018','2017','2016','2015'];
 
-function api(params) {
-  const qs = Object.keys(params).map((k) => `${k}=${encodeURIComponent(params[k])}`).join('&');
-  const r = req(`${API}?${qs}`, { headers: { 'User-Agent': UA } });
-  try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
-}
 function toVod(x) {
   return {
     vod_id: String(x.vod_id),
@@ -31,20 +28,27 @@ function toVod(x) {
 function isDirect(u) { return /\.(m3u8|mp4)(\?|$)/i.test(u || ''); }
 function isShare(u) { return /\/s\/|pan\.|quark\.cn|aliyun|alipan|uc\.cn|115\.com|123pan/i.test(u || ''); }
 function groupOf(tid) { return GROUPS.find((g) => g.id === tid) || GROUPS[0]; }
-function fetchPage(t, page, year) {
-  const params = { ac: 'detail', t, pg: page };
-  if (year && year !== 'earlier') params.year = year;
-  const d = api(params) || {};
-  return { list: d.list || [], pagecount: Math.max(1, Number(d.pagecount || 1)), total: Number(d.total || 0) };
-}
 function passFilter(x, area, year) {
   if (area && !String(x.vod_area || '').includes(area)) return false;
   if (year === 'earlier' && !(parseInt(x.vod_year, 10) < 2015)) return false;
   return true;
 }
 
-export default {
-  home() {
+export default class extends Spider {
+  async api(params) {
+    const qs = Object.keys(params).map((k) => `${k}=${encodeURIComponent(params[k])}`).join('&');
+    const r = await this.net.req(`${API}?${qs}`, { headers: { 'User-Agent': UA } });
+    try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
+  }
+
+  async fetchPage(t, page, year) {
+    const params = { ac: 'detail', t, pg: page };
+    if (year && year !== 'earlier') params.year = year;
+    const d = await this.api(params) || {};
+    return { list: d.list || [], pagecount: Math.max(1, Number(d.pagecount || 1)), total: Number(d.total || 0) };
+  }
+
+  async homeContent() {
     const filters = {};
     GROUPS.forEach((g) => {
       filters[g.id] = [
@@ -54,39 +58,57 @@ export default {
       ];
     });
     return { class: GROUPS.map((g) => ({ type_id: g.id, type_name: g.name })), filters };
-  },
-  category(tid, pg, filter, extend) {
+  }
+
+  async homeVideoContent() {
+    const r = await this.categoryContent('movie', '1', false, {});
+    return { list: r.list };
+  }
+
+  async categoryContent(tid, pg, filter, extend) {
     const page = parseInt(pg, 10) || 1;
     const g = groupOf(tid);
     const sub = extend && extend.sub ? String(extend.sub) : '';
     const area = extend && extend.area ? String(extend.area) : '';
     const year = extend && extend.year ? String(extend.year) : '';
     const leaves = sub ? [sub] : g.subs.map((s) => String(s[0]));
-    let merged = [];
-    let pagecount = 1;
-    let total = 0;
     const needFilter = !!(area || year === 'earlier');
     const maxFetch = needFilter ? 3 : 1;
-    for (const leaf of leaves) {
+    let pagecount = 1;
+    let total = 0;
+    const perLeaf = await this.net.map(leaves, async (leaf) => {
+      const items = [];
+      let pc = 1;
+      let tt = 0;
       for (let i = 0; i < maxFetch; i++) {
-        const r = fetchPage(leaf, page + i, year);
-        if (i === 0) { pagecount = Math.max(pagecount, r.pagecount); total += r.total; }
-        merged = merged.concat(r.list.filter((x) => passFilter(x, area, year)));
-        if (!needFilter || merged.length >= 60 || page + i >= r.pagecount) break;
+        const r = await this.fetchPage(leaf, page + i, year);
+        if (i === 0) { pc = r.pagecount; tt = r.total; }
+        for (const x of r.list) if (passFilter(x, area, year)) items.push(x);
+        if (!needFilter || items.length >= 60 || page + i >= r.pagecount) break;
       }
-      if (merged.length >= 120) break;
+      return { items, pc, tt };
+    }, 4);
+    let merged = [];
+    for (const r of perLeaf) {
+      pagecount = Math.max(pagecount, r.pc);
+      total += r.tt;
+      merged = merged.concat(r.items);
     }
     const seen = new Set();
     merged = merged.filter((x) => { const id = String(x.vod_id); if (seen.has(id)) return false; seen.add(id); return true; });
     merged.sort((a, b) => String(b.vod_time || '').localeCompare(String(a.vod_time || '')));
     return { page, pagecount, limit: 30, total, list: merged.slice(0, 60).map(toVod) };
-  },
-  search(wd) {
-    const d = api({ ac: 'detail', wd, pg: 1 }) || {};
-    return { list: (d.list || []).map(toVod) };
-  },
-  detail(id) {
-    const d = api({ ac: 'detail', ids: id }) || {};
+  }
+
+  async searchContent(key, quick, pg) {
+    const page = parseInt(pg, 10) || 1;
+    const d = await this.api({ ac: 'detail', wd: key, pg: page }) || {};
+    return { list: (d.list || []).map(toVod), page, pagecount: Math.max(1, Number(d.pagecount || 1)), limit: 30, total: Number(d.total || 0) };
+  }
+
+  async detailContent(ids) {
+    const id = ids[0];
+    const d = await this.api({ ac: 'detail', ids: id }) || {};
     const x = (d.list || [])[0] || {};
     const froms = String(x.vod_play_from || '').split('$$$');
     const roads = String(x.vod_play_url || '').split('$$$');
@@ -108,10 +130,11 @@ export default {
       vod_play_from: names.join('$$$'),
       vod_play_url: urls.join('$$$'),
     }] };
-  },
-  play(flag, id) {
+  }
+
+  async playerContent(flag, id) {
     if (isDirect(id)) return { parse: 0, url: id, header: { 'User-Agent': UA } };
     if (isShare(id)) return { parse: 0, url: id };
     return { parse: 1, url: id };
-  },
-};
+  }
+}
