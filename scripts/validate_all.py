@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Unified validator for Personal Sources Hub (App Sources + Rule Sources + Security Checks)."""
+"""Unified validator for Personal Sources Hub (AltStore App Source + TVBox Rule Source + Security Checks)."""
 import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +61,6 @@ def verify_tvbox():
     with open(cfg_path, "r", encoding="utf-8") as f:
         cfg = json.load(f)
 
-    # Verify spider JAR + MD5
     spider = cfg.get("spider", "")
     check(";md5;" in spider, "tvbox.json spider must include ;md5;<hash>")
     if ";md5;" in spider:
@@ -77,7 +75,6 @@ def verify_tvbox():
                 f"Spider JAR MD5 mismatch: expected {expected_md5}, got {actual_md5}",
             )
 
-    # Verify sites relative paths
     sites = cfg.get("sites", [])
     check(isinstance(sites, list) and len(sites) > 0, "tvbox.json sites must be non-empty")
     for site in sites:
@@ -92,7 +89,6 @@ def verify_tvbox():
                     target = os.path.normpath(os.path.join(base_dir, v))
                     check(os.path.isfile(target), f"Site {site.get('key')} ext.{k} file missing: {v}")
 
-    # Security check: Cloud-drive.txt must NOT contain real credentials
     cd_path = os.path.join(base_dir, "tvfan", "Cloud-drive.txt")
     check(os.path.isfile(cd_path), "Missing tvfan/Cloud-drive.txt template")
     if os.path.isfile(cd_path):
@@ -123,8 +119,6 @@ def verify_secret_hygiene():
         os.path.join(REPO_ROOT, "app-sources", "altstore", "source.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvfan", "Cloud-drive.txt"),
-        os.path.join(REPO_ROOT, "rule-sources", "idj1-comic", "subscription.json"),
-        os.path.join(REPO_ROOT, "rule-sources", "legado", "index.json"),
     ]
     for path in scan_targets:
         if not os.path.isfile(path):
@@ -136,18 +130,10 @@ def verify_secret_hygiene():
     print("Secret hygiene scan OK.")
 
 
-def run_idj_validator():
-    print("--- Running Node.js Rule Validator (scripts/validate_idj.mjs) ---")
-    script = os.path.join(REPO_ROOT, "scripts", "validate_idj.mjs")
-    res = subprocess.run(["node", script], cwd=REPO_ROOT)
-    check(res.returncode == 0, "scripts/validate_idj.mjs failed")
-
-
 def main():
     verify_altstore()
     verify_tvbox()
     verify_secret_hygiene()
-    run_idj_validator()
 
     if failures > 0:
         print(f"\nVALIDATION FAILED with {failures} error(s).", file=sys.stderr)
