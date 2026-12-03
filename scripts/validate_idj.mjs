@@ -9,8 +9,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const VENERA_DIR = path.join(REPO_ROOT, 'rule-sources', 'idj-venera');
-const LEGADO_DIR = path.join(REPO_ROOT, 'rule-sources', 'idj-legado');
+const VENERA_DIR = path.join(REPO_ROOT, 'rule-sources', 'idj1-comic');
+const LEGADO_DIR = path.join(REPO_ROOT, 'rule-sources', 'legado');
 
 let failures = 0;
 function assert(cond, msg) {
@@ -322,7 +322,7 @@ function verifyLegado() {
   const idx = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
   assert(idx.skipped_categories?.httpTTS && idx.skipped_categories?.theme && idx.skipped_categories?.readConfig, 'skipped_categories missing');
 
-  const files = ['book-sources-curated.json', 'book-sources-text.json', 'book-sources-media.json', 'rss-sources.json', 'replace-rules.json'];
+  const files = ['book-sources.json', 'rss-sources.json', 'replace-rules.json'];
   for (const fn of files) {
     const p = path.join(LEGADO_DIR, fn);
     assert(fs.existsSync(p), `Missing ${fn}`);
@@ -331,24 +331,15 @@ function verifyLegado() {
     const arr = JSON.parse(fs.readFileSync(p, 'utf8'));
     assert(Array.isArray(arr) && arr.length > 0, `${fn} must be non-empty array`);
 
-    if (fn.startsWith('book-sources-')) {
+    if (fn === 'book-sources.json') {
       for (const s of arr) {
         assert(typeof s.bookSourceUrl === 'string' && s.bookSourceUrl.trim().length > 0, `${fn}: empty bookSourceUrl`);
         assert([0, 1, 2, 3, 4].includes(s.bookSourceType ?? 0), `${fn}: invalid bookSourceType ${s.bookSourceType}`);
         assert(Boolean(s.searchUrl || s.exploreUrl || s.mainJs), `${fn}: missing searchUrl/exploreUrl/mainJs on ${s.bookSourceUrl}`);
-        if (fn === 'book-sources-curated.json' || fn === 'book-sources-text.json') {
-          assert((s.bookSourceType ?? 0) === 0, `${fn}: expected bookSourceType 0`);
-        }
-        if (fn === 'book-sources-curated.json') {
-          const raw = JSON.stringify(s);
-          assert(!raw.includes('Packages.android.') && !raw.includes('Packages.dalvik.'), `${fn}: contains unsupported Packages.android`);
-        }
       }
-      if (fn === 'book-sources-curated.json' || fn === 'book-sources-text.json') {
-        const qd = arr.find((s) => s.bookSourceUrl === 'https://m.qidian.com');
-        assert(Boolean(qd), `${fn}: missing https://m.qidian.com Qidian source`);
-        assert(!JSON.stringify(qd).includes('startBrowserAwait'), `${fn}: Qidian source must not call startBrowserAwait`);
-      }
+      const qd = arr.find((s) => s.bookSourceUrl === 'https://m.qidian.com');
+      assert(Boolean(qd), `${fn}: missing https://m.qidian.com Qidian source`);
+      assert(!JSON.stringify(qd).includes('startBrowserAwait'), `${fn}: Qidian source must not call startBrowserAwait`);
     } else if (fn === 'rss-sources.json') {
       for (const s of arr) {
         assert(typeof s.sourceUrl === 'string' && s.sourceUrl.trim().length > 0, `${fn}: empty sourceUrl`);

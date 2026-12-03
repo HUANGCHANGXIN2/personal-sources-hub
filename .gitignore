@@ -19,4 +19,4 @@ node_modules/
 *.mobileprovision
 *.pem
 *.key
-rule-sources/tvbox-yingxia/tvfan/Cloud-drive.local.txt
+rule-sources/tvbox/tvfan/Cloud-drive.local.txt

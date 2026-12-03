@@ -6,13 +6,13 @@ import re
 import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(REPO_ROOT, "rule-sources", "idj-legado")
+OUT_DIR = os.path.join(REPO_ROOT, "rule-sources", "legado")
 CACHE_DIR = "/tmp/legado_cache"
 
 REPO_SLUG = os.environ.get("REPO_SLUG", "HUANGCHANGXIN2/personal-sources-hub")
 LEGADO_RAW_BASE = "https://raw.githubusercontent.com/aoaostar/legado/release/"
-TARGET_RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main/rule-sources/idj-legado/"
-TARGET_CDN_BASE = f"https://cdn.jsdelivr.net/gh/{REPO_SLUG}@main/rule-sources/idj-legado/"
+TARGET_RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main/rule-sources/legado/"
+TARGET_CDN_BASE = f"https://cdn.jsdelivr.net/gh/{REPO_SLUG}@main/rule-sources/legado/"
 
 # Priority for deduplication by bookSourceUrl (higher wins when merging bookSource files).
 BOOK_SOURCE_PRIORITY = {

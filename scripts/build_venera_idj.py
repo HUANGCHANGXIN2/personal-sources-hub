@@ -8,14 +8,14 @@ import re
 import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(REPO_ROOT, "rule-sources", "idj-venera")
+OUT_DIR = os.path.join(REPO_ROOT, "rule-sources", "idj1-comic")
 PLUGINS_DIR = os.path.join(OUT_DIR, "plugins")
 BUNDLES_DIR = os.path.join(OUT_DIR, "bundles")
 CACHE_DIR = "/tmp/venera_cache"
 
 REPO_SLUG = os.environ.get("REPO_SLUG", "HUANGCHANGXIN2/personal-sources-hub")
 VENERA_BASE = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/"
-TARGET_RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main/rule-sources/idj-venera/"
+TARGET_RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main/rule-sources/idj1-comic/"
 
 # Excluded sources that fundamentally violate idj1 sandbox rules:
 # - lanraragi, komga, kavita: self-hosted LAN/IP/port servers (idj1 forbids IP literals, ports, and private network)

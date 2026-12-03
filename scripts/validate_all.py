@@ -51,11 +51,11 @@ def verify_altstore():
     print(f"AltStore source OK: {len(apps)} apps verified.")
 
 
-def verify_tvbox_yingxia():
-    print("--- Verifying Rule Source: rule-sources/tvbox-yingxia ---")
-    base_dir = os.path.join(REPO_ROOT, "rule-sources", "tvbox-yingxia")
-    cfg_path = os.path.join(base_dir, "yingxia.json")
-    check(os.path.isfile(cfg_path), "Missing rule-sources/tvbox-yingxia/yingxia.json")
+def verify_tvbox():
+    print("--- Verifying Rule Source: rule-sources/tvbox (TVBox Protocol) ---")
+    base_dir = os.path.join(REPO_ROOT, "rule-sources", "tvbox")
+    cfg_path = os.path.join(base_dir, "tvbox.json")
+    check(os.path.isfile(cfg_path), "Missing rule-sources/tvbox/tvbox.json")
     if not os.path.isfile(cfg_path):
         return
 
@@ -64,7 +64,7 @@ def verify_tvbox_yingxia():
 
     # Verify spider JAR + MD5
     spider = cfg.get("spider", "")
-    check(";md5;" in spider, "yingxia.json spider must include ;md5;<hash>")
+    check(";md5;" in spider, "tvbox.json spider must include ;md5;<hash>")
     if ";md5;" in spider:
         rel_jar, expected_md5 = spider.split(";md5;", 1)
         jar_path = os.path.normpath(os.path.join(base_dir, rel_jar))
@@ -79,7 +79,7 @@ def verify_tvbox_yingxia():
 
     # Verify sites relative paths
     sites = cfg.get("sites", [])
-    check(isinstance(sites, list) and len(sites) > 0, "yingxia.json sites must be non-empty")
+    check(isinstance(sites, list) and len(sites) > 0, "tvbox.json sites must be non-empty")
     for site in sites:
         api = site.get("api", "")
         if api.startswith("./"):
@@ -109,7 +109,7 @@ def verify_tvbox_yingxia():
 
     rules_dir = os.path.join(base_dir, "rules")
     js_files = [fn for fn in os.listdir(rules_dir) if fn.endswith(".js")] if os.path.isdir(rules_dir) else []
-    print(f"TVBox/Yingxia OK: {len(sites)} active sites, {len(js_files)} JS rule scripts, JAR MD5 verified.")
+    print(f"TVBox protocol OK: {len(sites)} active sites, {len(js_files)} JS rule scripts, JAR MD5 verified.")
 
 
 def verify_secret_hygiene():
@@ -121,10 +121,10 @@ def verify_secret_hygiene():
     ]
     scan_targets = [
         os.path.join(REPO_ROOT, "app-sources", "altstore", "source.json"),
-        os.path.join(REPO_ROOT, "rule-sources", "tvbox-yingxia", "yingxia.json"),
-        os.path.join(REPO_ROOT, "rule-sources", "tvbox-yingxia", "tvfan", "Cloud-drive.txt"),
-        os.path.join(REPO_ROOT, "rule-sources", "idj-venera", "subscription.json"),
-        os.path.join(REPO_ROOT, "rule-sources", "idj-legado", "index.json"),
+        os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox.json"),
+        os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvfan", "Cloud-drive.txt"),
+        os.path.join(REPO_ROOT, "rule-sources", "idj1-comic", "subscription.json"),
+        os.path.join(REPO_ROOT, "rule-sources", "legado", "index.json"),
     ]
     for path in scan_targets:
         if not os.path.isfile(path):
@@ -137,7 +137,7 @@ def verify_secret_hygiene():
 
 
 def run_idj_validator():
-    print("--- Running Node.js iDuanJu Validator (scripts/validate_idj.mjs) ---")
+    print("--- Running Node.js Rule Validator (scripts/validate_idj.mjs) ---")
     script = os.path.join(REPO_ROOT, "scripts", "validate_idj.mjs")
     res = subprocess.run(["node", script], cwd=REPO_ROOT)
     check(res.returncode == 0, "scripts/validate_idj.mjs failed")
@@ -145,7 +145,7 @@ def run_idj_validator():
 
 def main():
     verify_altstore()
-    verify_tvbox_yingxia()
+    verify_tvbox()
     verify_secret_hygiene()
     run_idj_validator()
 
