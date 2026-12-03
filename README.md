@@ -21,7 +21,8 @@
 
 | 协议标准 | 内容说明 | 导入地址（Raw / jsDelivr CDN） |
 |---|---|---|
-| **TVBox JSON（纯 JS 免桥接）** (`type: 3` JS + M3U) | 点播（6 个纯 JS 直链站点）+ 直播（5 源），**无 JAR、全平台通用、免安卓桥接** | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox.json` |
+| **TVBox JSON（纯 JS 免桥接）** (`type: 3` JS + M3U) | 点播（6 个纯 JS 直链站点，含纯 JS 糯米）+ 直播（5 源），**无 JAR、全平台通用、免安卓桥接** | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox.json` |
+| **TVBox JSON（含玩偶 JAR 版）** (`type: 3` JS / JAR + M3U) | 点播（6 个纯 JS + 玩偶哥哥 4K JAR）+ 直播（5 源），玩偶需 Android 环境或 JAR 桥接 | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox-jar.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox-jar.json` |
 
 > 站点与脚本详情见 [rule-sources/README.md](./rule-sources/README.md)。
 
