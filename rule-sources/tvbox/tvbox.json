@@ -1,5 +1,4 @@
 {
-  "spider": "./jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
   "sites": [
     {
       "key": "xfdmnext",
@@ -29,29 +28,6 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "changeable": 1
-    },
-    {
-      "key": "玩偶",
-      "name": "影视｜玩偶哥哥4K",
-      "type": 3,
-      "api": "csp_WoGGGuard",
-      "timeout": 30,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "ext": {
-        "Cloud-drive": "./tvfan/Cloud-drive.txt"
-      }
-    },
-    {
-      "key": "糯米",
-      "name": "影视｜糯米",
-      "type": 3,
-      "api": "csp_NmyswvGuard",
-      "timeout": 15,
-      "searchable": 1,
-      "quickSearch": 1,
       "changeable": 1
     },
     {

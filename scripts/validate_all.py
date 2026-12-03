@@ -50,44 +50,56 @@ def verify_altstore():
     print(f"AltStore source OK: {len(apps)} apps verified.")
 
 
-def verify_tvbox():
-    print("--- Verifying Rule Source: rule-sources/tvbox (TVBox Protocol) ---")
-    base_dir = os.path.join(REPO_ROOT, "rule-sources", "tvbox")
-    cfg_path = os.path.join(base_dir, "tvbox.json")
-    check(os.path.isfile(cfg_path), "Missing rule-sources/tvbox/tvbox.json")
-    if not os.path.isfile(cfg_path):
-        return
-
-    with open(cfg_path, "r", encoding="utf-8") as f:
-        cfg = json.load(f)
-
-    spider = cfg.get("spider", "")
-    check(";md5;" in spider, "tvbox.json spider must include ;md5;<hash>")
-    if ";md5;" in spider:
-        rel_jar, expected_md5 = spider.split(";md5;", 1)
-        jar_path = os.path.normpath(os.path.join(base_dir, rel_jar))
-        check(os.path.isfile(jar_path), f"Spider JAR not found: {rel_jar}")
-        if os.path.isfile(jar_path):
-            with open(jar_path, "rb") as jf:
-                actual_md5 = hashlib.md5(jf.read()).hexdigest()
-            check(
-                actual_md5 == expected_md5.lower(),
-                f"Spider JAR MD5 mismatch: expected {expected_md5}, got {actual_md5}",
-            )
-
-    sites = cfg.get("sites", [])
-    check(isinstance(sites, list) and len(sites) > 0, "tvbox.json sites must be non-empty")
+def _verify_tvbox_sites(base_dir, label, sites, allow_csp):
+    check(isinstance(sites, list) and len(sites) > 0, f"{label} sites must be non-empty")
     for site in sites:
-        api = site.get("api", "")
+        api = str(site.get("api", ""))
+        if not allow_csp:
+            check(not api.startswith("csp_"), f"{label} must not contain JAR spider site: {site.get('key')} ({api})")
         if api.startswith("./"):
             target = os.path.normpath(os.path.join(base_dir, api))
-            check(os.path.isfile(target), f"Site {site.get('key')} api file missing: {api}")
+            check(os.path.isfile(target), f"{label} site {site.get('key')} api file missing: {api}")
         ext = site.get("ext")
         if isinstance(ext, dict):
             for k, v in ext.items():
                 if isinstance(v, str) and v.startswith("./"):
                     target = os.path.normpath(os.path.join(base_dir, v))
-                    check(os.path.isfile(target), f"Site {site.get('key')} ext.{k} file missing: {v}")
+                    check(os.path.isfile(target), f"{label} site {site.get('key')} ext.{k} file missing: {v}")
+
+
+def verify_tvbox():
+    print("--- Verifying Rule Source: rule-sources/tvbox (TVBox Dual Configs) ---")
+    base_dir = os.path.join(REPO_ROOT, "rule-sources", "tvbox")
+
+    # 1. JS-only config (no spider, no csp_*)
+    js_cfg_path = os.path.join(base_dir, "tvbox.json")
+    check(os.path.isfile(js_cfg_path), "Missing rule-sources/tvbox/tvbox.json")
+    if os.path.isfile(js_cfg_path):
+        with open(js_cfg_path, "r", encoding="utf-8") as f:
+            js_cfg = json.load(f)
+        check("spider" not in js_cfg, "tvbox.json (JS-only) must not declare spider JAR")
+        _verify_tvbox_sites(base_dir, "tvbox.json", js_cfg.get("sites", []), allow_csp=False)
+
+    # 2. Full JAR config
+    jar_cfg_path = os.path.join(base_dir, "tvbox-jar.json")
+    check(os.path.isfile(jar_cfg_path), "Missing rule-sources/tvbox/tvbox-jar.json")
+    if os.path.isfile(jar_cfg_path):
+        with open(jar_cfg_path, "r", encoding="utf-8") as f:
+            jar_cfg = json.load(f)
+        spider = jar_cfg.get("spider", "")
+        check(";md5;" in spider, "tvbox-jar.json spider must include ;md5;<hash>")
+        if ";md5;" in spider:
+            rel_jar, expected_md5 = spider.split(";md5;", 1)
+            jar_path = os.path.normpath(os.path.join(base_dir, rel_jar))
+            check(os.path.isfile(jar_path), f"Spider JAR not found: {rel_jar}")
+            if os.path.isfile(jar_path):
+                with open(jar_path, "rb") as jf:
+                    actual_md5 = hashlib.md5(jf.read()).hexdigest()
+                check(
+                    actual_md5 == expected_md5.lower(),
+                    f"Spider JAR MD5 mismatch: expected {expected_md5}, got {actual_md5}",
+                )
+        _verify_tvbox_sites(base_dir, "tvbox-jar.json", jar_cfg.get("sites", []), allow_csp=True)
 
     cd_path = os.path.join(base_dir, "tvfan", "Cloud-drive.txt")
     check(os.path.isfile(cd_path), "Missing tvfan/Cloud-drive.txt template")
@@ -105,7 +117,7 @@ def verify_tvbox():
 
     rules_dir = os.path.join(base_dir, "rules")
     js_files = [fn for fn in os.listdir(rules_dir) if fn.endswith(".js")] if os.path.isdir(rules_dir) else []
-    print(f"TVBox protocol OK: {len(sites)} active sites, {len(js_files)} JS rule scripts, JAR MD5 verified.")
+    print(f"TVBox dual configs OK: tvbox.json (JS-only) + tvbox-jar.json (JAR MD5 verified), {len(js_files)} JS scripts.")
 
 
 def verify_secret_hygiene():
@@ -118,6 +130,7 @@ def verify_secret_hygiene():
     scan_targets = [
         os.path.join(REPO_ROOT, "app-sources", "altstore", "source.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox.json"),
+        os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox-jar.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvfan", "Cloud-drive.txt"),
     ]
     for path in scan_targets:

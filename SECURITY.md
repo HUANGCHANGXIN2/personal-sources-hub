@@ -38,8 +38,8 @@
 
 ## 4. 规则源（`rule-sources/tvbox/`）安全规范
 
-1. **二进制 JAR 风险**：`jar/fan.txt` 为第三方编译的 TVBox 爬虫 JAR 包，虽已在 `tvbox.json` 中通过 `;md5;fa149671d3bfb3a718b98c77f47cef45` 锁定校验和防止篡改，但仍属于非源码构建的第三方二进制；仅建议在独立/受控播放器环境中使用，勿赋予多余系统权限。
-2. **JS 爬虫与明文 HTTP 提示**：`tvbox.json` 中的部分第三方直播源（如 `http://193.123.86.190:14888/...`）使用明文 HTTP 或自定义 `hosts` 映射，存在链路劫持与可用性波动风险，请勿在其中传输任何个人敏感数据。
+1. **二进制 JAR 风险**：`jar/fan.txt` 仅由 `tvbox-jar.json` 引用（`tvbox.json` 为纯 JS 无 JAR 版本）；虽已在 `tvbox-jar.json` 中通过 `;md5;fa149671d3bfb3a718b98c77f47cef45` 锁定校验和防止篡改，但仍属于非源码构建的第三方二进制；仅建议在独立/受控播放器环境中使用，勿赋予多余系统权限。
+2. **JS 爬虫与明文 HTTP 提示**：`tvbox.json` / `tvbox-jar.json` 中的部分第三方直播源（如 `http://193.123.86.190:14888/...`）使用明文 HTTP 或自定义 `hosts` 映射，存在链路劫持与可用性波动风险，请勿在其中传输任何个人敏感数据。
 
 ---
 
@@ -54,6 +54,7 @@ python3 scripts/validate_all.py
 确认以下检查全部通过：
 
 - [ ] `app-sources/altstore/source.json` 结构合法，所有 `downloadURL` 均为 HTTPS 且版本元数据完整。
-- [ ] `rule-sources/tvbox/tvbox.json` 所有相对路径脚本存在，且 `jar/fan.txt` 的 MD5 与配置一致。
+- [ ] `rule-sources/tvbox/tvbox.json` 不含 `spider` 与 `csp_*` 站点，所有相对路径 JS 脚本存在。
+- [ ] `rule-sources/tvbox/tvbox-jar.json` 所有相对路径脚本存在，且 `jar/fan.txt` 的 MD5 与配置一致。
 - [ ] `rule-sources/tvbox/tvfan/Cloud-drive.txt` 不包含任何非注释行（无真实网盘凭据）。
 - [ ] 全仓库敏感信息扫描未检出 Token、私钥或个人凭据。
