@@ -5,23 +5,6 @@
 const API = 'https://www.maoyanzy.com/api.php/provide/vod';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
-// 弹幕：播放结果带 danmaku 地址（通用匹配代理，按剧名+年份+集序匹配弹弹play兼容服务）
-const DANMAKU_PROXY = 'https://danmu-api.hcx0629.workers.dev/danmu2026x';
-function dmSuffix(title, year, ep) { return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1); }
-function dmOf(id) {
-  const s = String(id); const i = s.indexOf('@@dm@@');
-  if (i < 0) return { id: s, danmaku: '' };
-  const p = s.slice(i + 6).split('|');
-  return { id: s.slice(0, i), danmaku: DANMAKU_PROXY + '/dm?title=' + (p[0] || '') + '&year=' + (p[1] || '') + '&ep=' + (p[2] || '1') };
-}
-function epNum(label, idx) {
-  const s = String(label || '');
-  const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/) || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i) || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
-  return m ? parseInt(m[1], 10) : idx + 1;
-}
-function dmRoad(road, title, year) {
-  return road.split('#').filter(Boolean).map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
-}
 const GROUPS = [
   { id: 'movie', name: '电影', subs: [[6,'动作'],[7,'喜剧'],[8,'爱情'],[9,'科幻'],[10,'恐怖'],[11,'剧情'],[12,'战争'],[20,'惊悚'],[22,'古装'],[24,'悬疑'],[25,'犯罪'],[27,'纪录'],[29,'动画'],[54,'奇幻']] },
   { id: 'tv', name: '连续剧', subs: [[13,'国产'],[14,'香港'],[15,'韩国'],[16,'欧美'],[30,'台湾'],[31,'日本'],[32,'海外'],[33,'泰国']] },
@@ -114,7 +97,7 @@ export default {
       const eps = road.split('#').filter(Boolean);
       if (!eps.length) return;
       names.push(froms[i] || `线路${names.length + 1}`);
-      urls.push(dmRoad(road, x.vod_name, x.vod_year));
+      urls.push(road);
     });
     return { list: [{
       vod_id: String(x.vod_id || id),
@@ -128,9 +111,9 @@ export default {
     }] };
   },
   play(flag, id) {
-    const dm = dmOf(id); id = dm.id;
-    if (isDirect(id)) return { parse: 0, url: id, danmaku: dm.danmaku, header: { 'User-Agent': UA } };
-    if (isShare(id)) return { parse: 0, url: id, danmaku: dm.danmaku };
-    return { parse: 1, url: id, danmaku: dm.danmaku };
+    
+    if (isDirect(id)) return { parse: 0, url: id, header: { 'User-Agent': UA } };
+    if (isShare(id)) return { parse: 0, url: id };
+    return { parse: 1, url: id };
   },
 };

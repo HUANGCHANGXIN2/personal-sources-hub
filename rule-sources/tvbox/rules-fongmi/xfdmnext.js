@@ -6,8 +6,6 @@ const HOST = 'https://next.xifanacg.com';
 const API = 'https://api.xifanacg.com/rest/v1/rpc';
 const KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-// 播放接口中转基址（与弹幕服务同域，仅用于直连被限频时换出口取播放地址）
-const DANMAKU_PROXY = 'https://danmu-api.hcx0629.workers.dev/danmu2026x';
 
 function hq(html, plan) {
   const out = htmlQuery(html, plan);
@@ -80,7 +78,7 @@ export default class extends Spider {
     if (sourceId) body.source_id = sourceId;
     // 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经 CF 中转换出口取地址，最后才直连
     const relays = [
-      DANMAKU_PROXY + '/relay/xifan-playback',
+      'https://danmu-api.hcx0629.workers.dev/danmu2026x/relay/xifan-playback',
     ];
     for (const relay of relays) {
       for (let attempt = 0; attempt < 2; attempt++) {
