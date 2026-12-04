@@ -32,6 +32,16 @@
       "changeable": 1
     },
     {
+      "key": "girigirilove",
+      "name": "动漫｜giriGiriLove",
+      "type": 3,
+      "api": "./rules/girigirilove.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
       "key": "玩偶",
       "name": "影视｜玩偶哥哥4K",
       "type": 3,
