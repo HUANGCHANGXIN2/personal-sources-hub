@@ -83,15 +83,18 @@ export default class extends Spider {
       DANMAKU_PROXY + '/relay/xifan-playback',
     ];
     for (const relay of relays) {
-      try {
-        const rr = await this.net.req(relay, {
-          method: 'POST',
-          headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const dd = JSON.parse(rr && rr.content ? rr.content : 'null');
-        if (dd && dd.ok) return dd;
-      } catch (e) {}
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const rr = await this.net.req(relay, {
+            method: 'POST',
+            headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            timeout: 12000,
+          });
+          const dd = JSON.parse(rr && rr.content ? rr.content : 'null');
+          if (dd && dd.ok) return dd;
+        } catch (e) {}
+      }
     }
     const r = await this.net.req('https://api.xifanacg.com/functions/v1/issue-web-playback', {
       method: 'POST',

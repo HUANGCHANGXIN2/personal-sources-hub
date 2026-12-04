@@ -43,15 +43,18 @@ function issuePlayback(episodeId, sourceId) {
   const body = { action: 'fallback', episode_id: episodeId };
   if (sourceId) body.source_id = sourceId;
   for (const relay of XF_RELAYS) {
-    try {
-      const r = req(relay, {
-        method: 'POST',
-        headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const d = JSON.parse(r && r.content ? r.content : 'null');
-      if (d && d.ok) return d;
-    } catch (e) {}
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = req(relay, {
+          method: 'POST',
+          headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          timeout: 12000,
+        });
+        const d = JSON.parse(r && r.content ? r.content : 'null');
+        if (d && d.ok) return d;
+      } catch (e) {}
+    }
   }
   const r = req('https://api.xifanacg.com/functions/v1/issue-web-playback', {
     method: 'POST',
@@ -160,6 +163,10 @@ export default {
       for (const ep of (s.episodes || [])) {
         const label = ep.episode_number != null ? `第${ep.episode_number}集` : (ep.title || '正片');
         eps.push(`${label}$${a.id}:${ep.id}:${s.id}${dmSuffix(a.title, a.release_year, ep.episode_number || eps.length + 1)}`);
+      }
+      // 预热第一集播放地址：详情阶段先经中转签发一次并缓存，点播放时直接命中
+      if (!roads.length && eps.length) {
+        try { issuePlayback((s.episodes || [])[0].id, s.id); } catch (e) {}
       }
       if (!eps.length) continue;
       names.push(s.name || `线路${names.length + 1}`);
