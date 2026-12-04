@@ -53,20 +53,29 @@ function toVod(row) {
 
 export default {
   home() {
-    return {
-      class: [{ type_id: 'all', type_name: '全部' }],
-      filters: {
-        all: [
-          { key: 'genre', name: '类型', value: [{ n: '全部', v: '' }].concat(GENRES.map((g) => ({ n: g, v: g }))) },
-          { key: 'season', name: '季度', value: [{ n: '全部', v: '' }].concat(SEASONS.map((s) => ({ n: s, v: s }))) },
-          { key: 'year', name: '时间', value: [{ n: '全部', v: '' }].concat(YEARS.map((y) => ({ n: y, v: y }))) },
-        ],
-      },
-    };
+    const classes = [
+      { type_id: 'all', type_name: '全部' },
+      { type_id: '2', type_name: '日漫' },
+      { type_id: '21', type_name: '剧场版' },
+      { type_id: '3', type_name: '美漫' },
+      { type_id: '20', type_name: '真人' },
+      { type_id: '24', type_name: '副音轨' },
+      { type_id: '26', type_name: '舞台LIVE' },
+    ];
+    const filters = {};
+    for (const c of classes) {
+      filters[c.type_id] = [
+        { key: 'genre', name: '类型', value: [{ n: '全部', v: '' }].concat(GENRES.map((g) => ({ n: g, v: g }))) },
+        { key: 'season', name: '季度', value: [{ n: '全部', v: '' }].concat(SEASONS.map((s) => ({ n: s, v: s }))) },
+        { key: 'year', name: '时间', value: [{ n: '全部', v: '' }].concat(YEARS.map((y) => ({ n: y, v: y }))) },
+      ];
+    }
+    return { class: classes, filters };
   },
   category(tid, pg, filter, extend) {
     const page = parseInt(pg, 10) || 1;
     const params = { vod_name: '', offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE };
+    if (tid && tid !== 'all') params.type_id = String(tid);
     if (extend && extend.genre) params.vod_class = String(extend.genre);
     if (extend && extend.season) params.vod_area = String(extend.season);
     if (extend && extend.year) params.vod_year = String(extend.year);
