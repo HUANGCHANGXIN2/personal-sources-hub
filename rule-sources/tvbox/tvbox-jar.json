@@ -3,7 +3,7 @@
   "sites": [
     {
       "key": "xfdmnext",
-      "name": "动漫｜稀饭动漫Next",
+      "name": "动漫｜稀饭动漫Next·v3",
       "type": 3,
       "api": "./rules/xfdmnext.js",
       "searchable": 1,

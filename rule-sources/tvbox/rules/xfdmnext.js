@@ -18,9 +18,23 @@ function rpc(name, body) {
   });
   try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
 }
+// 播放地址签发：站方接口按 IP 限频（直连易 429），先经 CF 中转换出口签发，直连兜底
+const XF_RELAY = 'https://danmu-api.hcx0629.workers.dev/danmu2026x/relay/xifan-playback';
 function issuePlayback(episodeId, sourceId) {
   const body = { action: 'fallback', episode_id: episodeId };
   if (sourceId) body.source_id = sourceId;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = req(XF_RELAY, {
+        method: 'POST',
+        headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        timeout: 12000,
+      });
+      const d = JSON.parse(r && r.content ? r.content : 'null');
+      if (d && d.ok) return d;
+    } catch (e) {}
+  }
   const r = req('https://api.xifanacg.com/functions/v1/issue-web-playback', {
     method: 'POST',
     headers: {
@@ -128,6 +142,9 @@ export default {
       for (const ep of (s.episodes || [])) {
         const label = ep.episode_number != null ? `第${ep.episode_number}集` : (ep.title || '正片');
         eps.push(`${label}$${a.id}:${ep.id}:${s.id}`);
+      }
+      if (!roads.length && eps.length) {
+        try { issuePlayback((s.episodes || [])[0].id, s.id); } catch (e) {}
       }
       if (!eps.length) continue;
       names.push(s.name || `线路${names.length + 1}`);
