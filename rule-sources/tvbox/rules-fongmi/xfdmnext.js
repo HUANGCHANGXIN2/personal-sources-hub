@@ -78,6 +78,22 @@ export default class extends Spider {
   async issuePlayback(episodeId, sourceId) {
     const body = { action: 'fallback', episode_id: episodeId };
     if (sourceId) body.source_id = sourceId;
+    // 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经中转（腾讯 EdgeOne 国内入口优先，CF 备选）换出口取地址，最后才直连
+    const relays = [
+      'https://api.hcxdm26.dpdns.org/hcxdm26api/relay/xifan-playback',
+      DANMAKU_PROXY + '/relay/xifan-playback',
+    ];
+    for (const relay of relays) {
+      try {
+        const rr = await this.net.req(relay, {
+          method: 'POST',
+          headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const dd = JSON.parse(rr && rr.content ? rr.content : 'null');
+        if (dd && dd.ok) return dd;
+      } catch (e) {}
+    }
     const r = await this.net.req('https://api.xifanacg.com/functions/v1/issue-web-playback', {
       method: 'POST',
       headers: {
@@ -87,20 +103,7 @@ export default class extends Spider {
       },
       body: JSON.stringify(body),
     });
-    let d = null;
-    try { d = JSON.parse(r && r.content ? r.content : 'null'); } catch (e) {}
-    if (d && d.ok) return d;
-    // 直连被站方按 IP 限频（429 rate_limited）或请求失败时，经弹幕服务同域中转再取一次（换出口 IP）
-    try {
-      const r2 = await this.net.req(DANMAKU_PROXY + '/relay/xifan-playback', {
-        method: 'POST',
-        headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const d2 = JSON.parse(r2 && r2.content ? r2.content : 'null');
-      if (d2 && d2.ok) return d2;
-    } catch (e) {}
-    return d;
+    try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
   }
 
   async homeContent() {

@@ -35,9 +35,25 @@ function rpc(name, body) {
   });
   try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
 }
+// 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经中转（腾讯 EdgeOne 国内入口优先，CF 备选）换出口取地址，最后才直连
+const XF_RELAYS = [
+  'https://api.hcxdm26.dpdns.org/hcxdm26api/relay/xifan-playback',
+  DANMAKU_PROXY + '/relay/xifan-playback',
+];
 function issuePlayback(episodeId, sourceId) {
   const body = { action: 'fallback', episode_id: episodeId };
   if (sourceId) body.source_id = sourceId;
+  for (const relay of XF_RELAYS) {
+    try {
+      const r = req(relay, {
+        method: 'POST',
+        headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const d = JSON.parse(r && r.content ? r.content : 'null');
+      if (d && d.ok) return d;
+    } catch (e) {}
+  }
   const r = req('https://api.xifanacg.com/functions/v1/issue-web-playback', {
     method: 'POST',
     headers: {
@@ -47,20 +63,7 @@ function issuePlayback(episodeId, sourceId) {
     },
     body: JSON.stringify(body),
   });
-  let d = null;
-  try { d = JSON.parse(r && r.content ? r.content : 'null'); } catch (e) {}
-  if (d && d.ok) return d;
-  // 直连被站方按 IP 限频（429 rate_limited）或请求失败时，经弹幕服务同域中转再取一次（换出口 IP）
-  try {
-    const r2 = req(DANMAKU_PROXY + '/relay/xifan-playback', {
-      method: 'POST',
-      headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    const d2 = JSON.parse(r2 && r2.content ? r2.content : 'null');
-    if (d2 && d2.ok) return d2;
-  } catch (e) {}
-  return d;
+  try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
 }
 function toVod(x) {
   return {
