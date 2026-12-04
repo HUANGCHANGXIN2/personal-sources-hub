@@ -5,6 +5,23 @@ const API = 'https://api.xifanacg.com/rest/v1/rpc';
 const KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
+// 弹幕：播放结果带 danmaku 地址（通用匹配代理，按剧名+年份+集序匹配弹弹play兼容服务）
+const DANMAKU_PROXY = 'https://danmu-api.hcx0629.workers.dev/danmu2026x';
+function dmSuffix(title, year, ep) { return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1); }
+function dmOf(id) {
+  const s = String(id); const i = s.indexOf('@@dm@@');
+  if (i < 0) return { id: s, danmaku: '' };
+  const p = s.slice(i + 6).split('|');
+  return { id: s.slice(0, i), danmaku: DANMAKU_PROXY + '/dm?title=' + (p[0] || '') + '&year=' + (p[1] || '') + '&ep=' + (p[2] || '1') };
+}
+function epNum(label, idx) {
+  const s = String(label || '');
+  const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/) || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i) || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
+  return m ? parseInt(m[1], 10) : idx + 1;
+}
+function dmRoad(road, title, year) {
+  return road.split('#').filter(Boolean).map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
+}
 
 function rpc(name, body) {
   const r = req(`${API}/${name}`, {
@@ -127,7 +144,7 @@ export default {
       const eps = [];
       for (const ep of (s.episodes || [])) {
         const label = ep.episode_number != null ? `第${ep.episode_number}集` : (ep.title || '正片');
-        eps.push(`${label}$${a.id}:${ep.id}:${s.id}`);
+        eps.push(`${label}$${a.id}:${ep.id}:${s.id}${dmSuffix(a.title, a.release_year, ep.episode_number || eps.length + 1)}`);
       }
       if (!eps.length) continue;
       names.push(s.name || `线路${names.length + 1}`);
@@ -145,16 +162,16 @@ export default {
     }] };
   },
   play(flag, id) {
-    const parts = String(id).split(':');
+    const dm = dmOf(id); const parts = dm.id.split(':');
     if (parts.length === 3) {
       const [animeId, episodeId, sourceId] = parts.map((x) => parseInt(x, 10));
       const d = issuePlayback(episodeId, sourceId);
       if (d && d.ok) {
         const cand = (d.candidates || []).find((c) => c.source_id === sourceId) || (d.candidates || [])[0];
         const url = (cand && cand.url) || d.master_playlist || d.url || '';
-        if (/^https?:\/\//.test(url)) return { parse: 0, url, header: { 'User-Agent': UA, 'Referer': HOST + '/' } };
+        if (/^https?:\/\//.test(url)) return { parse: 0, url, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': HOST + '/' } };
       }
-      return { parse: 1, url: `${HOST}/anime/${animeId}/play/${episodeId}` };
+      return { parse: 1, url: `${HOST}/anime/${animeId}/play/${episodeId}`, danmaku: dm.danmaku };
     }
     return { parse: 1, url: id };
   },

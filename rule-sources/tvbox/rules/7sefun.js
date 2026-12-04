@@ -3,6 +3,23 @@
 const HOST = 'https://www.7sefun.top';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
+// 弹幕：播放结果带 danmaku 地址（通用匹配代理，按剧名+年份+集序匹配弹弹play兼容服务）
+const DANMAKU_PROXY = 'https://danmu-api.hcx0629.workers.dev/danmu2026x';
+function dmSuffix(title, year, ep) { return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1); }
+function dmOf(id) {
+  const s = String(id); const i = s.indexOf('@@dm@@');
+  if (i < 0) return { id: s, danmaku: '' };
+  const p = s.slice(i + 6).split('|');
+  return { id: s.slice(0, i), danmaku: DANMAKU_PROXY + '/dm?title=' + (p[0] || '') + '&year=' + (p[1] || '') + '&ep=' + (p[2] || '1') };
+}
+function epNum(label, idx) {
+  const s = String(label || '');
+  const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/) || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i) || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
+  return m ? parseInt(m[1], 10) : idx + 1;
+}
+function dmRoad(road, title, year) {
+  return road.split('#').filter(Boolean).map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
+}
 
 function text(url, referer) {
   const r = req(url, { headers: { 'User-Agent': UA, 'Referer': referer || HOST + '/' } });
@@ -125,7 +142,7 @@ export default {
     const named = roads.map((r, i) => ({ name: tabs[i] || `线路${i + 1}`, eps: r, direct: false }));
     if (named.length > 1) {
       for (const rd of named) {
-        const first = rd.eps.split('#')[0].split('$')[1];
+        const first = rd.eps.split('#')[0].split('$')[1].split('@@dm@@')[0];
         if (first) { try { rd.direct = roadIsDirect(first); } catch { rd.direct = false; } }
       }
       named.sort((a, b) => (b.direct ? 1 : 0) - (a.direct ? 1 : 0));
@@ -136,25 +153,25 @@ export default {
       vod_remarks: pdfh(html, '.video-serial&&Text'),
       vod_content: pdfh(html, '.video-info-content&&Text') || pdfh(html, '.video-info-item&&Text'),
       vod_play_from: named.map((r) => r.name).join('$$$'),
-      vod_play_url: named.map((r) => r.eps).join('$$$'),
+      vod_play_url: named.map((r) => dmRoad(r.eps, name, ym ? ym[1] : '')).join('$$$'),
     }] };
   },
   play(flag, id) {
-    const url = abs(id);
-    if (/\.(m3u8|mp4)(\?|$)/i.test(url)) return { parse: 0, url, header: { 'User-Agent': UA, 'Referer': HOST + '/' } };
+    const dm = dmOf(id); const url = abs(dm.id);
+    if (/\.(m3u8|mp4)(\?|$)/i.test(url)) return { parse: 0, url, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': HOST + '/' } };
     const html = text(url);
     const pa = playerAaaa(html);
     if (pa && pa.url) {
       const u = decodePlayer(pa.url, pa.encrypt);
       if (/^https?:\/\//.test(u)) {
-        if (/\.(m3u8|mp4)(\?|$)/i.test(u)) return { parse: 0, url: u, header: { 'User-Agent': UA, 'Referer': url } };
+        if (/\.(m3u8|mp4)(\?|$)/i.test(u)) return { parse: 0, url: u, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': url } };
         const m2 = mediaOf(text(u, url));
-        if (m2) return { parse: 0, url: m2, header: { 'User-Agent': UA, 'Referer': u } };
-        return { parse: 1, url: u };
+        if (m2) return { parse: 0, url: m2, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': u } };
+        return { parse: 1, url: u, danmaku: dm.danmaku };
       }
     }
     const m = mediaOf(html);
-    if (m) return { parse: 0, url: m, header: { 'User-Agent': UA, 'Referer': url } };
-    return { parse: 1, url };
+    if (m) return { parse: 0, url: m, danmaku: dm.danmaku, header: { 'User-Agent': UA, 'Referer': url } };
+    return { parse: 1, url, danmaku: dm.danmaku };
   },
 };
