@@ -6,6 +6,8 @@ const HOST = 'https://next.xifanacg.com';
 const API = 'https://api.xifanacg.com/rest/v1/rpc';
 const KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+// 播放接口中转基址（与弹幕服务同域，仅用于直连被限频时换出口取播放地址）
+const DANMAKU_PROXY = 'https://danmu-api.hcx0629.workers.dev/danmu2026x';
 
 function hq(html, plan) {
   const out = htmlQuery(html, plan);
@@ -85,7 +87,20 @@ export default class extends Spider {
       },
       body: JSON.stringify(body),
     });
-    try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
+    let d = null;
+    try { d = JSON.parse(r && r.content ? r.content : 'null'); } catch (e) {}
+    if (d && d.ok) return d;
+    // 直连被站方按 IP 限频（429 rate_limited）或请求失败时，经弹幕服务同域中转再取一次（换出口 IP）
+    try {
+      const r2 = await this.net.req(DANMAKU_PROXY + '/relay/xifan-playback', {
+        method: 'POST',
+        headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const d2 = JSON.parse(r2 && r2.content ? r2.content : 'null');
+      if (d2 && d2.ok) return d2;
+    } catch (e) {}
+    return d;
   }
 
   async homeContent() {
