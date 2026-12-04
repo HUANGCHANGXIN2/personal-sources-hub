@@ -76,24 +76,6 @@ export default class extends Spider {
   async issuePlayback(episodeId, sourceId) {
     const body = { action: 'fallback', episode_id: episodeId };
     if (sourceId) body.source_id = sourceId;
-    // 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经 CF 中转换出口取地址，最后才直连
-    const relays = [
-      'https://danmu-api.hcx0629.workers.dev/danmu2026x/relay/xifan-playback',
-    ];
-    for (const relay of relays) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const rr = await this.net.req(relay, {
-            method: 'POST',
-            headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-            timeout: 12000,
-          });
-          const dd = JSON.parse(rr && rr.content ? rr.content : 'null');
-          if (dd && dd.ok) return dd;
-        } catch (e) {}
-      }
-    }
     const r = await this.net.req('https://api.xifanacg.com/functions/v1/issue-web-playback', {
       method: 'POST',
       headers: {
