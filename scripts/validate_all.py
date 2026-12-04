@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified validator for Personal Sources Hub (AltStore App Source + TVBox Dual Configs + Security Checks)."""
+"""Unified validator for Personal Sources Hub (AltStore App Source + TVBox JAR Config + Security Checks)."""
 import hashlib
 import json
 import os
@@ -68,16 +68,8 @@ def _verify_tvbox_sites(base_dir, label, sites, allow_csp):
 
 
 def verify_tvbox():
-    print("--- Verifying Rule Source: rule-sources/tvbox (TVBox Dual Configs) ---")
+    print("--- Verifying Rule Source: rule-sources/tvbox (TVBox JSON with JAR) ---")
     base_dir = os.path.join(REPO_ROOT, "rule-sources", "tvbox")
-
-    js_cfg_path = os.path.join(base_dir, "tvbox.json")
-    check(os.path.isfile(js_cfg_path), "Missing rule-sources/tvbox/tvbox.json")
-    if os.path.isfile(js_cfg_path):
-        with open(js_cfg_path, "r", encoding="utf-8") as f:
-            js_cfg = json.load(f)
-        check("spider" not in js_cfg, "tvbox.json (JS-only) must not declare spider JAR")
-        _verify_tvbox_sites(base_dir, "tvbox.json", js_cfg.get("sites", []), allow_csp=False)
 
     jar_cfg_path = os.path.join(base_dir, "tvbox-jar.json")
     check(os.path.isfile(jar_cfg_path), "Missing rule-sources/tvbox/tvbox-jar.json")
@@ -115,7 +107,7 @@ def verify_tvbox():
 
     rules_dir = os.path.join(base_dir, "rules")
     js_files = [fn for fn in os.listdir(rules_dir) if fn.endswith(".js")] if os.path.isdir(rules_dir) else []
-    print(f"TVBox dual configs OK: tvbox.json (6 JS) + tvbox-jar.json (6 JS + Wogg JAR MD5 verified), {len(js_files)} JS scripts.")
+    print(f"TVBox config OK: tvbox-jar.json (JS + JAR, MD5 verified), {len(js_files)} JS scripts.")
 
 
 def verify_secret_hygiene():
@@ -127,7 +119,6 @@ def verify_secret_hygiene():
     ]
     scan_targets = [
         os.path.join(REPO_ROOT, "app-sources", "altstore", "source.json"),
-        os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox-jar.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvfan", "Cloud-drive.txt"),
     ]

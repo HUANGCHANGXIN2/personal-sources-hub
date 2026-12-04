@@ -12,9 +12,13 @@ function dmOf(id) {
   const p = s.slice(i + 6).split('|');
   return { id: s.slice(0, i), danmaku: DANMAKU_PROXY + '/dm?title=' + (p[0] || '') + '&year=' + (p[1] || '') + '&ep=' + (p[2] || '1') };
 }
-function epNum(label, idx) { const m = String(label || '').match(/(\d+)/); return m ? parseInt(m[1], 10) : idx + 1; }
+function epNum(label, idx) {
+  const s = String(label || '');
+  const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/) || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i) || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
+  return m ? parseInt(m[1], 10) : idx + 1;
+}
 function dmRoad(road, title, year) {
-  return road.split('#').map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
+  return road.split('#').filter(Boolean).map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i))).join('#');
 }
 
 function text(url, referer) {
