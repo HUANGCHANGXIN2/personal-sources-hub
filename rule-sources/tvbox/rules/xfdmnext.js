@@ -35,9 +35,8 @@ function rpc(name, body) {
   });
   try { return JSON.parse(r && r.content ? r.content : 'null'); } catch (e) { return null; }
 }
-// 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经中转（腾讯 EdgeOne 国内入口优先，CF 备选）换出口取地址，最后才直连
+// 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经 CF 中转换出口取地址，最后才直连
 const XF_RELAYS = [
-  'https://api.hcxdm26.dpdns.org/hcxdm26api/relay/xifan-playback',
   DANMAKU_PROXY + '/relay/xifan-playback',
 ];
 function issuePlayback(episodeId, sourceId) {

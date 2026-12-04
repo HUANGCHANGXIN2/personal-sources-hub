@@ -78,9 +78,8 @@ export default class extends Spider {
   async issuePlayback(episodeId, sourceId) {
     const body = { action: 'fallback', episode_id: episodeId };
     if (sourceId) body.source_id = sourceId;
-    // 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经中转（腾讯 EdgeOne 国内入口优先，CF 备选）换出口取地址，最后才直连
+    // 播放地址中转：站方播放接口按 IP 限频，直连易 429；先经 CF 中转换出口取地址，最后才直连
     const relays = [
-      'https://api.hcxdm26.dpdns.org/hcxdm26api/relay/xifan-playback',
       DANMAKU_PROXY + '/relay/xifan-playback',
     ];
     for (const relay of relays) {
