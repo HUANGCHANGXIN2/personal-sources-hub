@@ -89,9 +89,9 @@ export default {
       class: [
         { type_id: '1', type_name: '电影' },
         { type_id: '2', type_name: '连续剧' },
-        { type_id: '3', type_name: '综艺' },
-        { type_id: '4', type_name: '动漫' },
-        { type_id: '67', type_name: '短剧' },
+        { type_id: '4', type_name: '综艺' },
+        { type_id: '3', type_name: '动漫' },
+        { type_id: '67', type_name: '伦理' },
       ],
     };
   },
