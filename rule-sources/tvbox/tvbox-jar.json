@@ -3,7 +3,7 @@
   "sites": [
     {
       "key": "xfdmnext",
-      "name": "动漫｜稀饭动漫Next·v4",
+      "name": "动漫｜稀饭动漫Next·v5",
       "type": 3,
       "api": "./rules/xfdmnext.js",
       "searchable": 1,
@@ -116,5 +116,23 @@
   "hosts": [
     "fiizvfck.top=cmcc.vvvv.ee",
     "sub.ottiptv.cc=cmcc.vvvv.ee"
+  ],
+  "doh": [
+    {
+      "name": "阿里 DoH",
+      "url": "https://dns.alidns.com/dns-query",
+      "ips": [
+        "223.5.5.5",
+        "223.6.6.6"
+      ]
+    },
+    {
+      "name": "360 DoH",
+      "url": "https://doh.360.cn/dns-query",
+      "ips": [
+        "101.226.4.6",
+        "218.30.118.6"
+      ]
+    }
   ]
 }
