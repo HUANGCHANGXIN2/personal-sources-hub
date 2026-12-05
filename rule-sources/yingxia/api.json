@@ -10,35 +10,8 @@
       "timeout": 30,
       "searchable": 1,
       "quickSearch": 1,
+      "filterable": 1,
       "changeable": 1,
-      "ext": {
-        "Cloud-drive": "tvfan/Cloud-drive.txt"
-      }
-    },
-    {
-      "key": "ypanso",
-      "name": "夸克盘搜｜搜索",
-      "type": 3,
-      "api": "csp_YpanSoGuard",
-      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
-      "timeout": 30,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0,
-      "ext": {
-        "Cloud-drive": "tvfan/Cloud-drive.txt"
-      }
-    },
-    {
-      "key": "kkss",
-      "name": "多多盘搜｜搜索",
-      "type": 3,
-      "api": "csp_KkSsGuard",
-      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
-      "timeout": 30,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0,
       "ext": {
         "Cloud-drive": "tvfan/Cloud-drive.txt"
       }
@@ -60,6 +33,7 @@
       "api": "./sites/hdmoli.js",
       "searchable": 1,
       "quickSearch": 1,
+      "filterable": 1,
       "changeable": 1
     },
     {
@@ -69,6 +43,7 @@
       "api": "./sites/nuomi.js",
       "searchable": 1,
       "quickSearch": 1,
+      "filterable": 0,
       "changeable": 1
     },
     {
@@ -80,6 +55,7 @@
       "timeout": 20,
       "searchable": 1,
       "quickSearch": 1,
+      "filterable": 1,
       "changeable": 1,
       "ext": "uqGL1bNENExT7/hGxpSE5qU="
     },
@@ -105,7 +81,7 @@
     },
     {
       "key": "7sefun",
-      "name": "七色番7sefun｜动漫",
+      "name": "七色番｜动漫",
       "type": 3,
       "api": "./sites/7sefun.js",
       "searchable": 1,

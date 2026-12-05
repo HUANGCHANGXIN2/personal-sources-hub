@@ -6,9 +6,14 @@ const SITE_REF = 'https://ani.girigirilove.com/';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
 
-const GENRES = ['奇幻', '剧情', '校园', '冒险', '日常', '热血', '科幻', '异世界', '悬疑', '恐怖', '运动', '音乐', '魔法'];
+const GENRES = ['奇幻', '剧情', '校园', '冒险', '日常', '热血', '科幻', '异世界', '悬疑', '恋爱', '搞笑', '战斗', '治愈', '恐怖', '运动', '音乐', '魔法', '百合'];
 const SEASONS = ['一月', '四月', '七月', '十月'];
 const YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017', '2016', '2015'];
+const SORTS = [
+    { n: '最新更新', v: '' },
+    { n: '人气最高', v: 'vod_hits' },
+    { n: '评分最高', v: 'vod_score' },
+];
 const PAGE_SIZE = 24;
 
 function dmSuffix(title, year, ep) {
@@ -92,7 +97,8 @@ function home(filter) {
             filters[c.type_id] = [
                 { key: 'genre', name: '类型', value: [{ n: '全部', v: '' }].concat(GENRES.map((g) => ({ n: g, v: g }))) },
                 { key: 'season', name: '季度', value: [{ n: '全部', v: '' }].concat(SEASONS.map((s) => ({ n: s, v: s }))) },
-                { key: 'year', name: '时间', value: [{ n: '全部', v: '' }].concat(YEARS.map((y) => ({ n: y, v: y }))) },
+                { key: 'year', name: '年份', value: [{ n: '全部', v: '' }].concat(YEARS.map((y) => ({ n: y, v: y }))) },
+                { key: 'order', name: '排序', value: SORTS },
             ];
         }
     }
@@ -115,6 +121,7 @@ function category(tid, pg, filter, extend) {
     if (ex.genre) params.vod_class = String(ex.genre);
     if (ex.season) params.vod_area = String(ex.season);
     if (ex.year) params.vod_year = String(ex.year);
+    if (ex.order) params.order = String(ex.order);
     const d = getJson(listUrl(params));
     const info = (d && d.info) || {};
     const rows = info.rows || [];

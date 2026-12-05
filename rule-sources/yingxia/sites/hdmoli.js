@@ -1,5 +1,5 @@
 // HDmoli茉莉｜影视 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.hdmoli.me（备用 https://www.hdmoli.org）— 无广告高清欧美/日韩电影剧集直连 + 弹幕
+// 站点: https://www.hdmoli.me（备用 https://www.hdmoli.org）— 无广告高清欧美/日韩电影剧集直连 + 类型/地区/年份/语言/排序全筛 + 弹幕
 
 const CANDIDATE_HOSTS = [
     'https://www.hdmoli.me',
@@ -9,6 +9,62 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
 
 let activeHost = '';
+
+const YEARS = [
+    { n: '全部', v: '' },
+    { n: '2026', v: '2026' }, { n: '2025', v: '2025' }, { n: '2024', v: '2024' }, { n: '2023', v: '2023' },
+    { n: '2022', v: '2022' }, { n: '2021', v: '2021' }, { n: '2020', v: '2020' }, { n: '2019', v: '2019' },
+    { n: '2018', v: '2018' }, { n: '2017', v: '2017' }, { n: '2016', v: '2016' }, { n: '2015', v: '2015' },
+];
+
+const SORT_OPT = {
+    key: 'by',
+    name: '排序',
+    value: [
+        { n: '最新', v: 'time' },
+        { n: '人气', v: 'hits' },
+        { n: '评分', v: 'score' },
+    ],
+};
+
+const FILTERS = {
+    '1': [
+        {
+            key: 'sub',
+            name: '类型',
+            value: [
+                { n: '全部', v: '1' }, { n: '动作', v: '6' }, { n: '喜剧', v: '7' }, { n: '爱情', v: '8' },
+                { n: '科幻', v: '9' }, { n: '恐怖', v: '10' }, { n: '剧情', v: '11' }, { n: '战争', v: '12' },
+            ],
+        },
+        { key: 'year', name: '年份', value: YEARS },
+        SORT_OPT,
+    ],
+    '2': [
+        {
+            key: 'sub',
+            name: '地区',
+            value: [
+                { n: '全部', v: '2' }, { n: '国产剧', v: '13' }, { n: '港台剧', v: '14' },
+                { n: '日韩剧', v: '15' }, { n: '海外剧', v: '16' },
+            ],
+        },
+        { key: 'year', name: '年份', value: YEARS },
+        SORT_OPT,
+    ],
+    '4': [
+        {
+            key: 'sub',
+            name: '地区',
+            value: [
+                { n: '全部', v: '4' }, { n: '国产动漫', v: '24' }, { n: '日韩动漫', v: '25' },
+                { n: '港台动漫', v: '26' }, { n: '欧美动漫', v: '27' },
+            ],
+        },
+        { key: 'year', name: '年份', value: YEARS },
+        SORT_OPT,
+    ],
+};
 
 function clean(text) {
     return String(text || '').replace(/\s+/g, ' ').trim();
@@ -165,14 +221,14 @@ function init(ext) {
     }
 }
 
-function home() {
+function home(filter) {
     const classes = [
         { type_id: '1', type_name: '电影' },
         { type_id: '2', type_name: '剧集' },
         { type_id: '4', type_name: '动画' },
     ];
     const list = parseCards(fetchHtml('/')).slice(0, 36);
-    return JSON.stringify({ class: classes, list });
+    return JSON.stringify({ class: classes, filters: filter ? FILTERS : {}, list });
 }
 
 function homeVod() {
@@ -180,10 +236,22 @@ function homeVod() {
     return JSON.stringify({ list });
 }
 
-function category(tid, pg) {
+function category(tid, pg, filter, extend) {
     const page = Math.max(1, parseInt(pg, 10) || 1);
-    const id = String(tid || '1');
-    const path = page <= 1 ? `/mlist/index${id}.html` : `/mlist/index${id}-${page}.html`;
+    const ex = extend && typeof extend === 'object' ? extend : {};
+    const id = String(ex.sub || tid || '1');
+    const by = ex.by ? encodeURIComponent(ex.by) : '';
+    const year = ex.year ? encodeURIComponent(ex.year) : '';
+    const hasFilter = Boolean(ex.sub || by || year);
+
+    let path;
+    if (hasFilter) {
+        // 仅使用纯数字子分类 + ASCII 排序/年份，避免 Cloudflare 对路径中文编码返回 403
+        const seg = [id, '', by, '', '', '', '', '', page > 1 ? String(page) : '', '', '', year];
+        path = `/show/${seg.join('-')}.html`;
+    } else {
+        path = page <= 1 ? `/mlist/index${id}.html` : `/mlist/index${id}-${page}.html`;
+    }
     const list = parseCards(fetchHtml(path));
     return JSON.stringify({
         page,
@@ -225,7 +293,6 @@ function detail(id) {
     const ym = html.match(/(?:年份|年代)[：:]\s*(?:<[^>]+>\s*)*(\d{4})/);
     const year = ym ? ym[1] : '';
 
-    // 解析所有播放 Tab 并优先保留直连线路（过滤纯网盘分享页，网盘交由玩偶/四盘搜）
     const tabEls = pdfa(html, 'ul.nav-tabs li a');
     const tabMap = {};
     for (let i = 0; i < tabEls.length; i++) {

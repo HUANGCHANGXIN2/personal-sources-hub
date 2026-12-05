@@ -1,5 +1,5 @@
-// 七色番7sefun｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.7sefun.top — 优先七色B线（ndx → art.php 直出无广告 1080P MP4）+ A线自动兜底 + 弹幕
+// 七色番｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
+// 站点: https://www.7sefun.top — 优先七色B线（ndx → art.php 直出 1080P MP4）+ A线自动直连 yun.92cj.com 播放器 + 弹幕
 
 const HOST = 'https://www.7sefun.top';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
@@ -153,7 +153,6 @@ function mediaOf(html) {
     const matches = h.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/gi) || [];
     for (let i = 0; i < matches.length; i++) {
         const u = matches[i];
-        // 排除播放器内置广告占位视频
         if (/storage\.googleapis\.com\/img\.cjgxs10|huawei\.com\/.*tvc-video/i.test(u)) continue;
         return u;
     }
@@ -164,7 +163,6 @@ function resolveArtPlayer(from, vodId, rawUrl) {
     const artUrl = `${HOST}/addons/dp/player/art.php?key=0&from=${encodeURIComponent(from || 'ndx')}&id=${encodeURIComponent(vodId || '')}&uid=0&url=${encodeURIComponent(rawUrl)}&jump=`;
     const html = fetchText(artUrl, `${HOST}/addons/dp/player/index.php`);
     if (!html) return '';
-    // 优先提取 var config = { ... "url": "https://..." }
     const cfgIdx = html.indexOf('var config');
     if (cfgIdx >= 0) {
         const slice = html.slice(cfgIdx, cfgIdx + 1600).replace(/\\\//g, '/');
@@ -174,6 +172,41 @@ function resolveArtPlayer(from, vodId, rawUrl) {
         }
     }
     return mediaOf(html);
+}
+
+// 解析 lmm21.com 播放页：提取直链或直接映射到其真实 yun.92cj.com 播放器页
+function resolveLmmPage(lmmUrl, refPage) {
+    const lh = fetchText(lmmUrl, refPage || `${HOST}/`);
+    if (!lh) return null;
+    const direct = mediaOf(lh);
+    if (direct) return { url: direct, referer: lmmUrl };
+
+    const lp = playerAaaa(lh);
+    if (lp && lp.url) {
+        const lfrom = String(lp.from || '').trim().toLowerCase();
+        const lurl = decodePlayer(lp.url);
+        if (/^https?:\/\//i.test(lurl) && /\.(m3u8|mp4)(\?|$)/i.test(lurl)) {
+            return { url: lurl, referer: lmmUrl };
+        }
+        const refQ = encodeURIComponent(lmmUrl);
+        const vidQ = encodeURIComponent(lurl);
+        let iframeUrl = '';
+        if (lfrom === 'dpmp4') {
+            iframeUrl = `https://yun.92cj.com/mp4hls/?type=mp4&vid=${vidQ}&referer=${refQ}`;
+        } else if (lfrom === 'hls') {
+            iframeUrl = `https://yun.92cj.com/mp4hls/?type=hls&vid=${vidQ}&referer=${refQ}`;
+        } else if (lfrom === 'dpwxv') {
+            iframeUrl = `https://yun.92cj.com/yunbox/?type=wxv&vid=${vidQ}&referer=${refQ}`;
+        } else if (lfrom === 'migu') {
+            iframeUrl = `https://yun.92cj.com/yunbox/?type=migu&vid=${vidQ}&referer=${refQ}`;
+        } else if (lfrom === 'iqiyi') {
+            iframeUrl = `https://yun.92cj.com/iqiyi.php?url=${vidQ}`;
+        }
+        if (iframeUrl) {
+            return { parse: 1, url: iframeUrl, referer: lmmUrl };
+        }
+    }
+    return { parse: 1, url: lmmUrl, referer: refPage || `${HOST}/` };
 }
 
 function resolvePlayPage(playPageUrl) {
@@ -186,25 +219,24 @@ function resolvePlayPage(playPageUrl) {
         if (/^https?:\/\//i.test(u) && /\.(m3u8|mp4)(\?|$)/i.test(u)) {
             return { url: u, referer: '' };
         }
-        // ndx / 非 URL token（如 ali_xxx）直接走站方 art.php 解析出天翼/直连 1080P MP4
+        // ndx / 非 URL token（如 ali_xxx）直接走站方 art.php 解析出 1080P MP4 直链
         if (from === 'ndx' || !/^https?:\/\//i.test(u)) {
             const direct = resolveArtPlayer(from || 'ndx', vid, u);
             if (direct) return { url: direct, referer: '' };
         }
-        // 尝试从目标页直接提取 mp4/m3u8（例如部分 A 线直接返回 mp4）
+        // lmm / lmm21.com 线路：直接解析其真实 yun.92cj.com 播放器页（绕开失效的 ec.php）
+        if (/lmm\d*\.com/i.test(u) || from === 'lmm') {
+            const res = resolveLmmPage(u, playPageUrl);
+            if (res) return res;
+        }
         if (/^https?:\/\//i.test(u)) {
             const m2 = mediaOf(fetchText(u, playPageUrl));
             if (m2) return { url: m2, referer: u };
         }
-        // 兜底尝试走站方 art.php 解析
         const artDirect = resolveArtPlayer(from || 'ndx', vid, u);
         if (artDirect) return { url: artDirect, referer: '' };
         if (/^https?:\/\//i.test(u)) {
-            return {
-                parse: 1,
-                url: `https://dp.no3acg.com/player/ec.php?code=qw&if=1&from=${encodeURIComponent(from || 'lmm')}&url=${encodeURIComponent(u)}`,
-                referer: playPageUrl,
-            };
+            return { parse: 1, url: u, referer: playPageUrl };
         }
     }
     const direct = mediaOf(html);
@@ -213,7 +245,6 @@ function resolvePlayPage(playPageUrl) {
 }
 
 function playHeaders(streamUrl, referer) {
-    // 天翼云/对象存储直链带多余 Referer 可能被拒，仅在需要时附带 Referer
     if (referer && !/ctyunxs\.cn|kechuangai\.com|jxdunrui\.top/i.test(streamUrl)) {
         return { 'User-Agent': UA, Referer: referer };
     }
@@ -227,7 +258,8 @@ const FILTERS = [
         value: [
             { n: '全部', v: '' }, { n: '热血', v: '热血' }, { n: '战斗', v: '战斗' }, { n: '搞笑', v: '搞笑' },
             { n: '日常', v: '日常' }, { n: '奇幻', v: '奇幻' }, { n: '科幻', v: '科幻' }, { n: '异世界', v: '异世界' },
-            { n: '穿越', v: '穿越' }, { n: '后宫', v: '后宫' }, { n: '百合', v: '百合' },
+            { n: '穿越', v: '穿越' }, { n: '恋爱', v: '恋爱' }, { n: '校园', v: '校园' }, { n: '冒险', v: '冒险' },
+            { n: '悬疑', v: '悬疑' }, { n: '治愈', v: '治愈' }, { n: '后宫', v: '后宫' }, { n: '百合', v: '百合' },
         ],
     },
     {
@@ -243,12 +275,17 @@ const FILTERS = [
         value: [
             { n: '全部', v: '' }, { n: '2026', v: '2026' }, { n: '2025', v: '2025' }, { n: '2024', v: '2024' },
             { n: '2023', v: '2023' }, { n: '2022', v: '2022' }, { n: '2021', v: '2021' }, { n: '2020', v: '2020' },
+            { n: '2019', v: '2019' }, { n: '2018', v: '2018' }, { n: '2017', v: '2017' }, { n: '2016', v: '2016' },
         ],
     },
     {
         key: 'by',
         name: '排序',
-        value: [{ n: '时间', v: 'time' }, { n: '人气', v: 'hits' }],
+        value: [
+            { n: '时间', v: 'time' },
+            { n: '人气', v: 'hits' },
+            { n: '评分', v: 'score' },
+        ],
     },
 ];
 
@@ -327,7 +364,6 @@ function detail(id) {
             .filter((e) => e.includes('$http'));
         if (eps.length) {
             const tName = tabs[i] || `线路${i + 1}`;
-            // 优先把七色B线（ndx 直出 1080P MP4）排到最前面
             const priority = /B线|ndx/i.test(tName) ? 2 : /A线|lmm/i.test(tName) ? 0 : 1;
             named.push({ name: tName, eps: eps.join('#'), priority });
         }
@@ -367,7 +403,7 @@ function play(flag, id) {
         });
     }
 
-    // 若当前选的是 A 线（如 -1-1.html）且未直接拿到 MP4/M3U8，自动尝试同集 B 线（-2-1.html）
+    // 若当前选的是 A 线（-1-）且未直接拿到 MP4/M3U8，先尝试同集 B 线（-2-）获取直链 MP4
     const lineM = url.match(/^(.*\/vodplay\/\d+-)(\d+)(-\d+\.html.*)$/i);
     if (lineM) {
         const altLine = lineM[2] === '1' ? '2' : '1';

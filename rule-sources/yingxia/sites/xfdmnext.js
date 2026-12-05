@@ -52,8 +52,18 @@ const FILTER_GROUPS = [
         value: YEAR_OPTIONS,
     },
     {
+        key: 'region',
+        name: '地区',
+        value: [
+            { n: '全部', v: '' },
+            { n: '日本', v: '日本' },
+            { n: '中国', v: '中国' },
+            { n: '欧美', v: '欧美' },
+        ],
+    },
+    {
         key: 'tag',
-        name: '标签',
+        name: '类型',
         value: [
             { n: '全部', v: '' },
             { n: '奇幻', v: '奇幻' },
@@ -151,6 +161,9 @@ function queryCategory(tid, pg, extend) {
 
     if (tid && tid !== 'all') {
         params.push(`format=eq.${encodeURIComponent(tid)}`);
+    }
+    if (ex.region) {
+        params.push(`region=eq.${encodeURIComponent(ex.region)}`);
     }
     if (ex.tag) {
         const safeTag = String(ex.tag).replace(/["\\]/g, '');

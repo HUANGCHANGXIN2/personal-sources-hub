@@ -1,5 +1,5 @@
 // 荐片影视｜直连 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 数据走荐片公开 JSON 接口（www.zxfmj.com），电影/剧集/动漫/综艺全覆盖、0 贴片广告直连 m3u8 + 弹幕
+// 数据走荐片公开 JSON 接口（www.zxfmj.com），电影/剧集/动漫/综艺全覆盖、0 贴片广告直连 m3u8 + 类型/地区/年份/排序全筛 + 弹幕
 
 const API = 'https://www.zxfmj.com';
 const DEFAULT_IMG_HOST = 'https://img.cqkgy.com';
@@ -104,15 +104,49 @@ const CLASSES = [
     { type_id: '4', type_name: '综艺' },
 ];
 
-const SORT_FILTER = {
-    key: 'sort',
-    name: '排序',
-    value: [
-        { n: '热门', v: 'hot' },
-        { n: '最新', v: 'new' },
-        { n: '评分', v: 'score' },
-    ],
-};
+// 官方 /api/crumb/filterOptions 实测精确筛选项 ID
+const FILTER_GROUPS = [
+    {
+        key: 'type',
+        name: '类型',
+        value: [
+            { n: '全部', v: '0' },
+            { n: '剧情', v: '1' }, { n: '爱情', v: '2' }, { n: '动画', v: '3' }, { n: '喜剧', v: '4' },
+            { n: '战争', v: '5' }, { n: '古装', v: '7' }, { n: '奇幻', v: '8' }, { n: '冒险', v: '9' },
+            { n: '动作', v: '10' }, { n: '科幻', v: '11' }, { n: '悬疑', v: '12' }, { n: '犯罪', v: '13' },
+            { n: '家庭', v: '14' }, { n: '传记', v: '15' }, { n: '运动', v: '16' }, { n: '惊悚', v: '18' },
+            { n: '历史', v: '21' }, { n: '音乐', v: '22' }, { n: '武侠', v: '24' }, { n: '恐怖', v: '25' },
+        ],
+    },
+    {
+        key: 'area',
+        name: '地区',
+        value: [
+            { n: '全部', v: '0' },
+            { n: '国产', v: '1' }, { n: '中国香港', v: '3' }, { n: '中国台湾', v: '6' },
+            { n: '美国', v: '5' }, { n: '韩国', v: '18' }, { n: '日本', v: '2' },
+        ],
+    },
+    {
+        key: 'year',
+        name: '年份',
+        value: [
+            { n: '全部', v: '0' },
+            { n: '2026', v: '162' }, { n: '2025', v: '107' }, { n: '2024', v: '119' }, { n: '2023', v: '153' },
+            { n: '2022', v: '101' }, { n: '2021', v: '118' }, { n: '2020', v: '16' }, { n: '2019', v: '7' },
+            { n: '2018', v: '2' }, { n: '2017', v: '3' }, { n: '2016', v: '22' }, { n: '2015以前', v: '2015' },
+        ],
+    },
+    {
+        key: 'sort',
+        name: '排序',
+        value: [
+            { n: '最热', v: 'hot' },
+            { n: '最新', v: 'update' },
+            { n: '评分', v: 'rating' },
+        ],
+    },
+];
 
 function init() {}
 
@@ -120,7 +154,7 @@ function home(filter) {
     const filters = {};
     if (filter) {
         for (let i = 0; i < CLASSES.length; i++) {
-            filters[CLASSES[i].type_id] = [SORT_FILTER];
+            filters[CLASSES[i].type_id] = FILTER_GROUPS;
         }
     }
     const d1 = getJson('/api/crumb/list?fcate_pid=1&category_id=&area=0&year=0&type=0&sort=hot&page=1');
@@ -143,8 +177,11 @@ function homeVod() {
 function category(tid, pg, filter, extend) {
     const page = Math.max(1, parseInt(pg, 10) || 1);
     const ex = extend && typeof extend === 'object' ? extend : {};
+    const area = encodeURIComponent(ex.area || '0');
+    const year = encodeURIComponent(ex.year || '0');
+    const type = encodeURIComponent(ex.type || '0');
     const sort = encodeURIComponent(ex.sort || 'hot');
-    const d = getJson(`/api/crumb/list?fcate_pid=${encodeURIComponent(tid || '1')}&category_id=&area=0&year=0&type=0&sort=${sort}&page=${page}`);
+    const d = getJson(`/api/crumb/list?fcate_pid=${encodeURIComponent(tid || '1')}&category_id=&area=${area}&year=${year}&type=${type}&sort=${sort}&page=${page}`);
     const rows = (d && d.data) || [];
     return JSON.stringify({
         page,
@@ -207,7 +244,6 @@ function detail(id) {
         }
     }
 
-    // 兜底 m3u8_list
     if (!playFrom.length && Array.isArray(info.m3u8_list) && info.m3u8_list.length) {
         const eps = [];
         for (let j = 0; j < info.m3u8_list.length; j++) {
