@@ -18,10 +18,10 @@
       }
     },
     {
-      "key": "jianpian",
-      "name": "荐片影视｜直连",
+      "key": "zxzj",
+      "name": "在线之家｜影视",
       "type": 3,
-      "api": "./sites/jianpian.js",
+      "api": "./sites/zxzj.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -32,6 +32,16 @@
       "name": "HDmoli茉莉｜影视",
       "type": 3,
       "api": "./sites/hdmoli.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "hongniu",
+      "name": "红牛影视｜直连",
+      "type": 3,
+      "api": "./sites/hongniu.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
