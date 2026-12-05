@@ -1,5 +1,5 @@
 // 稀饭动漫Next｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 直连稀饭动漫公开 Supabase 接口与播放签发接口，含自建 T4 限流兜底与弹幕。
+// 直连稀饭动漫公开 Supabase 接口与播放签发接口，含多线路重试与弹幕。
 
 import { MOBILE_UA as UA, clean, dmOf, dmRoad, parseJson } from './_common.js';
 
@@ -7,7 +7,6 @@ const HOST = 'https://next.xifanacg.com';
 const REST = 'https://api.xifanacg.com/rest/v1';
 const RPC = 'https://api.xifanacg.com/rest/v1/rpc';
 const PLAYBACK_API = 'https://api.xifanacg.com/functions/v1/issue-web-playback';
-const T4_FALLBACK = 'https://tvbox.hcxdm26.dpdns.org/t4/xfdmnext';
 const API_KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
 
 const CLASSES = [
@@ -330,20 +329,6 @@ function tryIssuePlayback(episodeId, sourceId) {
     return { url: '', code, error: (data && data.error) || '' };
 }
 
-function tryT4Fallback(rawId, flag) {
-    const url = `${T4_FALLBACK}?play=${encodeURIComponent(rawId)}&flag=${encodeURIComponent(flag || '')}`;
-    const res = req(url, {
-        headers: { 'User-Agent': UA },
-        timeout: 15000,
-    });
-    const data = parseJson(res && res.content, null);
-    if (data && Number(data.parse) === 0) {
-        const streamUrl = safeMediaUrl(data.url || '');
-        if (streamUrl) return streamUrl;
-    }
-    return '';
-}
-
 async function play(flag, id) {
     const dm = dmOf(id);
     const rawId = clean(dm.id);
@@ -361,7 +346,7 @@ async function play(flag, id) {
         return json({ parse: 0, url: first.url, danmaku: dm.danmaku, header: buildPlayHeaders(first.url) });
     }
 
-    // 2. 非限流且指定线路无结果时，去掉 source_id 重试获取任意可用线路
+    // 2. 指定线路无结果时，去掉 source_id 重试获取任意可用线路
     if (sourceId && first.code !== 429 && first.code !== 0) {
         const retry = tryIssuePlayback(episodeId, 0);
         if (retry.url) {
@@ -369,13 +354,7 @@ async function play(flag, id) {
         }
     }
 
-    // 3. 直连受阻或限流（429/0）时，回退至自建 Cloudflare Worker T4 签发
-    const t4Url = tryT4Fallback(rawId, flag);
-    if (t4Url) {
-        return json({ parse: 0, url: t4Url, danmaku: dm.danmaku, header: buildPlayHeaders(t4Url) });
-    }
-
-    // 4. 最终兜底：交给映匣内置网页嗅探
+    // 3. 最终兜底：交给映匣内置网页嗅探
     return json({
         parse: 1,
         url: `${HOST}/anime/${animeId}/play/${episodeId}`,

@@ -34,8 +34,8 @@
       "manifest": "./plugins/xfdmnext/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
-      "description": "稀饭动漫 Next 1080P MP4 番剧主力，直连签发 + 自建 T4 限流兜底 + 多维筛选 + 弹幕"
+      "version": "1.0.1",
+      "description": "稀饭动漫 Next 1080P MP4 番剧主力，直连签发 + 多维筛选 + 弹幕"
     },
     {
       "id": "com.personalhub.idj.girigirilove",

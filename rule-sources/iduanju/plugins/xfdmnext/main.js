@@ -1,9 +1,8 @@
-// 稀饭动漫Next｜动漫 — i短剧 idj1 视频插件（全平台兼容：iOS / Android / PC，1080P MP4 直连 + T4 限流兜底 + 筛选 + 弹幕）
+// 稀饭动漫Next｜动漫 — i短剧 idj1 视频插件（全平台兼容：iOS / Android / PC，1080P MP4 直连 + 筛选 + 弹幕）
 const HOST = 'https://next.xifanacg.com';
 const REST = 'https://api.xifanacg.com/rest/v1';
 const RPC = 'https://api.xifanacg.com/rest/v1/rpc';
 const PLAYBACK_API = 'https://api.xifanacg.com/functions/v1/issue-web-playback';
-const T4_FALLBACK = 'https://tvbox.hcxdm26.dpdns.org/t4/xfdmnext';
 const API_KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
@@ -226,16 +225,6 @@ async function tryIssuePlayback(episodeId, sourceId) {
   return { url: '', code };
 }
 
-async function tryT4Fallback(rawId, line) {
-  try {
-    const u = T4_FALLBACK + '?play=' + encodeURIComponent(rawId) + '&flag=' + encodeURIComponent(line || '');
-    const res = await host.http.get(u, { responseType: 'text', timeout: 15000, headers: { 'User-Agent': UA } });
-    const data = JSON.parse((res && res.body) || 'null');
-    if (data && Number(data.parse) === 0) return safeMediaUrl(data.url || '');
-  } catch (e) {}
-  return '';
-}
-
 export default {
   async init() {},
 
@@ -307,9 +296,6 @@ export default {
     if (!url && sourceId && first.code !== 429 && first.code !== 0) {
       const retry = await tryIssuePlayback(episodeId, 0);
       url = retry.url;
-    }
-    if (!url) {
-      url = await tryT4Fallback(info.target, arg && arg.line);
     }
     if (!url) throw host.error('E_PARSE', '稀饭动漫暂未签发直链，请切换线路或稍后重试');
     return {

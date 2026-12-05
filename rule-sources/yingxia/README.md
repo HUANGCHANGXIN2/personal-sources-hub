@@ -6,8 +6,8 @@
 
 ## 订阅地址
 
-- **jsDelivr CDN（推荐，国内访问更稳）**：  
-  `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/api.json`
+- **jsDelivr CDN（推荐，不带 `@main` 避免分支缓存）**：  
+  `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/yingxia/api.json`
 - **GitHub Raw（无 CDN 缓存延迟）**：  
   `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json`
 
@@ -25,7 +25,7 @@
 | 4 | **红牛影视｜直连** | `hongniu` | JS (`./sites/hongniu.js`) | 12 万全库兜底、实测 ~1.4Mbps 高码无切片广告直连（过滤低质分类）+ 弹幕 | 类型 / 地区（仅电影）/ 年份 |
 | 5 | **糯米影视｜直连** | `nuomi` | JS (`./sites/nuomi.js`) | 电影/连续剧/综艺/动漫直连补充 + 弹幕 | 无（上游无筛选接口） |
 | 6 | **热播APP｜直连** | `rebo` | JAR (`csp_AppTTGuard` · Lite JS) | 热门剧集/短剧/动漫多线路直连补充（优先选 `lz`/`ff` 线路） | 站点原生筛选 |
-| 7 | **稀饭动漫Next｜动漫** | `xfdmnext` | JS (`./sites/xfdmnext.js`) | 1080P MP4 番剧主力，直连签发 + 自建 Worker T4 限流兜底 + 弹幕 | 排序 / 状态 / 年份 / 地区 / 类型 |
+| 7 | **稀饭动漫Next｜动漫** | `xfdmnext` | JS (`./sites/xfdmnext.js`) | 1080P MP4 番剧主力，直连官方签发 + 多线路自动重试 + 弹幕 | 排序 / 状态 / 年份 / 地区 / 类型 |
 | 8 | **GiriGiriLove｜动漫** | `girigirilove` | JS (`./sites/girigirilove.js`) | 自建无广告 HLS 日漫/剧场版主力 + 弹幕 | 类型 / 季度 / 年份 / 排序 |
 | 9 | **七色番｜动漫** | `7sefun` | JS (`./sites/7sefun.js`) | 优先 B 线 1080P 直出 MP4 + A 线播放器兜底 + 弹幕 | 类型 / 地区（国漫/美番已去重）/ 年份 / 排序 |
 | 10 | **拾音听书｜听书** | `shiyin` | JS (`./sites/shiyin.js`) | 聚合全网热门多人有声剧/广播剧全本（含《青山》头陀渊/蹦蹦有声、《剑来》声娱文化/大斌、《诡秘之主》等），精准排序去噪 + 直出 M4A 音轨 | 无（内置 10 大分区与热门提取榜） |

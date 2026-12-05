@@ -8,8 +8,8 @@
 
 在 i短剧「插件 / 片源管理 → 订阅源」导入以下任一链接：
 
-- **jsDelivr CDN（推荐，国内访问更稳）**：  
-  `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/iduanju/subscription.json`
+- **jsDelivr CDN（推荐，不带 `@main` 避免分支缓存）**：  
+  `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/iduanju/subscription.json`
 - **GitHub Raw（无 CDN 缓存延迟）**：  
   `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/iduanju/subscription.json`
 
@@ -24,7 +24,7 @@
 | 1 | **两个BT｜影视** | `video` | `com.personalhub.idj.bttwoo` | 1080P 无广告字节 CDN 直连 + 频道/类型/地区/年份/画质/排序筛选 + 弹幕 |
 | 2 | **红牛影视｜直连** | `video` | `com.personalhub.idj.hongniu` | 12 万全库兜底、高码无切片广告直连（过滤低质分类）+ 分类/年份筛选 + 弹幕 |
 | 3 | **糯米影视｜直连** | `video` | `com.personalhub.idj.nuomi` | 电影/连续剧/综艺/动漫直连 HLS 补充 + 弹幕 |
-| 4 | **稀饭动漫Next｜动漫** | `video` | `com.personalhub.idj.xfdmnext` | 1080P MP4 番剧主力 + 自建 T4 限流兜底 + 地区/类型/状态/年份/排序筛选 + 弹幕 |
+| 4 | **稀饭动漫Next｜动漫** | `video` | `com.personalhub.idj.xfdmnext` | 1080P MP4 番剧主力 + 地区/类型/状态/年份/排序筛选 + 弹幕 |
 | 5 | **GiriGiriLove｜动漫** | `video` | `com.personalhub.idj.girigirilove` | 自建无广告 HLS 日漫/剧场版主力 + 类型/季度/年份/排序筛选 + 弹幕 |
 | 6 | **七色番｜动漫** | `video` | `com.personalhub.idj.7sefun` | 优先 B 线 1080P MP4 直出 + 跨线回退 + 类型/地区/年份/排序筛选 + 弹幕 |
 
