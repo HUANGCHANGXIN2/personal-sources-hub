@@ -81,7 +81,16 @@ def _verify_idj_plugins(base_dir, label, plugins):
         check(bool(IDJ_ID_RE.match(pid)), f"{label} plugin invalid id: {pid}")
         check(pid not in seen_ids, f"{label} duplicate plugin id: {pid}")
         seen_ids.add(pid)
-        check(mrel.startswith("./"), f"{label} plugin {pid} manifest must be relative ./ path: {mrel}")
+        check(
+            mrel.startswith("./") or mrel.startswith("https://"),
+            f"{label} plugin {pid} manifest must be relative ./ path or https:// URL: {mrel}",
+        )
+        if mrel.startswith("https://"):
+            check(
+                mrel.endswith(".json") or mrel.endswith(".idjplugin"),
+                f"{label} plugin {pid} remote manifest must end with .json or .idjplugin: {mrel}",
+            )
+            continue
         mpath = os.path.normpath(os.path.join(base_dir, mrel))
         check(os.path.isfile(mpath), f"{label} plugin {pid} manifest missing: {mrel}")
         if not os.path.isfile(mpath):
