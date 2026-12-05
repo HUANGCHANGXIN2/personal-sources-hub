@@ -1,5 +1,5 @@
 // 七色番7sefun｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.7sefun.top — 优先原生无广告 MP4/M3U8 直链 + 弹幕
+// 站点: https://www.7sefun.top — 优先七色B线（ndx → art.php 直出无广告 1080P MP4）+ A线自动兜底 + 弹幕
 
 const HOST = 'https://www.7sefun.top';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
@@ -57,8 +57,16 @@ function abs(u, base) {
 }
 
 function picOf(html) {
-    const p = pdfh(html, 'img&&data-src') || pdfh(html, 'img&&data-original') || pdfh(html, 'img&&src');
-    return p && !p.includes('loading.gif') ? abs(p) : '';
+    const p = pdfh(html, '.module-item-pic img&&data-src')
+        || pdfh(html, '.module-item-pic img&&data-original')
+        || pdfh(html, '.video-cover img&&data-src')
+        || pdfh(html, '.video-cover img&&data-original')
+        || pdfh(html, 'img.lazyload&&data-src')
+        || pdfh(html, 'img.lazyload&&data-original')
+        || pdfh(html, 'img&&data-src')
+        || pdfh(html, 'img&&data-original')
+        || pdfh(html, 'img&&src');
+    return p && !p.includes('loading.gif') && !p.includes('logo.png') ? abs(p) : '';
 }
 
 function cards(html) {
@@ -109,15 +117,17 @@ function b64Decode(str) {
 }
 
 function decodePlayer(u) {
-    const tries = [u];
-    try { tries.push(decodeURIComponent(u)); } catch {}
-    try { tries.push(decodeURIComponent(b64Decode(u))); } catch {}
-    try { tries.push(b64Decode(decodeURIComponent(u))); } catch {}
+    const raw = String(u || '').trim();
+    const tries = [];
+    try { tries.push(decodeURIComponent(b64Decode(raw))); } catch {}
+    try { tries.push(b64Decode(decodeURIComponent(raw))); } catch {}
+    try { tries.push(decodeURIComponent(raw)); } catch {}
+    tries.push(raw);
     for (let i = 0; i < tries.length; i++) {
         const t = String(tries[i] || '').trim();
-        if (/^https?:\/\//i.test(t)) return t;
+        if (/^https?:\/\//i.test(t) || /^[a-z0-9]+_[A-Za-z0-9_-]+$/.test(t)) return t;
     }
-    return u;
+    return raw;
 }
 
 function playerAaaa(html) {
@@ -140,8 +150,74 @@ function playerAaaa(html) {
 
 function mediaOf(html) {
     const h = String(html || '').replace(/\\\//g, '/').replace(/\\u0026/g, '&');
-    const m = h.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/i);
-    return m ? m[0] : '';
+    const matches = h.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/gi) || [];
+    for (let i = 0; i < matches.length; i++) {
+        const u = matches[i];
+        // 排除播放器内置广告占位视频
+        if (/storage\.googleapis\.com\/img\.cjgxs10|huawei\.com\/.*tvc-video/i.test(u)) continue;
+        return u;
+    }
+    return '';
+}
+
+function resolveArtPlayer(from, vodId, rawUrl) {
+    const artUrl = `${HOST}/addons/dp/player/art.php?key=0&from=${encodeURIComponent(from || 'ndx')}&id=${encodeURIComponent(vodId || '')}&uid=0&url=${encodeURIComponent(rawUrl)}&jump=`;
+    const html = fetchText(artUrl, `${HOST}/addons/dp/player/index.php`);
+    if (!html) return '';
+    // 优先提取 var config = { ... "url": "https://..." }
+    const cfgIdx = html.indexOf('var config');
+    if (cfgIdx >= 0) {
+        const slice = html.slice(cfgIdx, cfgIdx + 1600).replace(/\\\//g, '/');
+        const m = slice.match(/"url"\s*:\s*"(https?:\/\/[^"]+)"/i);
+        if (m && m[1] && !/storage\.googleapis\.com\/img\.cjgxs10/i.test(m[1])) {
+            return m[1];
+        }
+    }
+    return mediaOf(html);
+}
+
+function resolvePlayPage(playPageUrl) {
+    const html = fetchText(playPageUrl, `${HOST}/`);
+    const pa = playerAaaa(html);
+    if (pa && pa.url) {
+        const u = decodePlayer(pa.url);
+        const from = String(pa.from || '');
+        const vid = String(pa.id || '');
+        if (/^https?:\/\//i.test(u) && /\.(m3u8|mp4)(\?|$)/i.test(u)) {
+            return { url: u, referer: '' };
+        }
+        // ndx / 非 URL token（如 ali_xxx）直接走站方 art.php 解析出天翼/直连 1080P MP4
+        if (from === 'ndx' || !/^https?:\/\//i.test(u)) {
+            const direct = resolveArtPlayer(from || 'ndx', vid, u);
+            if (direct) return { url: direct, referer: '' };
+        }
+        // 尝试从目标页直接提取 mp4/m3u8（例如部分 A 线直接返回 mp4）
+        if (/^https?:\/\//i.test(u)) {
+            const m2 = mediaOf(fetchText(u, playPageUrl));
+            if (m2) return { url: m2, referer: u };
+        }
+        // 兜底尝试走站方 art.php 解析
+        const artDirect = resolveArtPlayer(from || 'ndx', vid, u);
+        if (artDirect) return { url: artDirect, referer: '' };
+        if (/^https?:\/\//i.test(u)) {
+            return {
+                parse: 1,
+                url: `https://dp.no3acg.com/player/ec.php?code=qw&if=1&from=${encodeURIComponent(from || 'lmm')}&url=${encodeURIComponent(u)}`,
+                referer: playPageUrl,
+            };
+        }
+    }
+    const direct = mediaOf(html);
+    if (direct) return { url: direct, referer: '' };
+    return null;
+}
+
+function playHeaders(streamUrl, referer) {
+    // 天翼云/对象存储直链带多余 Referer 可能被拒，仅在需要时附带 Referer
+    if (referer && !/ctyunxs\.cn|kechuangai\.com|jxdunrui\.top/i.test(streamUrl)) {
+        return { 'User-Agent': UA, Referer: referer };
+    }
+    return { 'User-Agent': UA };
 }
 
 const FILTERS = [
@@ -186,14 +262,6 @@ function showUrl(tid, page, ext) {
     }
     seg[8] = page > 1 ? String(page) : '';
     return `${HOST}/vodshow/${seg.join('-')}.html`;
-}
-
-function roadIsDirect(epUrl) {
-    const html = fetchText(epUrl);
-    const pa = playerAaaa(html);
-    if (!pa || !pa.url) return false;
-    const u = decodePlayer(pa.url);
-    return /\.(m3u8|mp4)(\?|$)/i.test(u);
 }
 
 function init() {}
@@ -252,23 +320,20 @@ function detail(id) {
     const name = String(pdfh(html, 'h1&&Text') || '').trim();
     const tabs = pdfa(html, '.module-tab-item').map((t) => String(pdfh(t, '&&Text') || '').replace(/\d+$/, '').trim());
     const blocks = pdfa(html, '.module-tab-content .module-blocklist');
-    const roads = [];
+    const named = [];
     for (let i = 0; i < blocks.length; i++) {
         const eps = pdfa(blocks[i], '.sort-item a')
             .map((a) => `${String(pdfh(a, 'a&&Text') || '').trim()}$${pd(a, 'a&&href', url)}`)
             .filter((e) => e.includes('$http'));
-        if (eps.length) roads.push(eps.join('#'));
-    }
-    const named = roads.map((r, i) => ({ name: tabs[i] || `线路${i + 1}`, eps: r, direct: false }));
-    if (named.length > 1) {
-        for (let i = 0; i < named.length; i++) {
-            const first = named[i].eps.split('#')[0].split('$')[1].split('@@dm@@')[0];
-            if (first) {
-                try { named[i].direct = roadIsDirect(first); } catch { named[i].direct = false; }
-            }
+        if (eps.length) {
+            const tName = tabs[i] || `线路${i + 1}`;
+            // 优先把七色B线（ndx 直出 1080P MP4）排到最前面
+            const priority = /B线|ndx/i.test(tName) ? 2 : /A线|lmm/i.test(tName) ? 0 : 1;
+            named.push({ name: tName, eps: eps.join('#'), priority });
         }
-        named.sort((a, b) => (b.direct ? 1 : 0) - (a.direct ? 1 : 0));
     }
+    named.sort((a, b) => b.priority - a.priority);
+
     const ym = html.match(/(?:年份|年代)[：:]\s*(?:<[^>]+>\s*)*(\d{4})/) || html.match(/vod_year["']?\s*[:=]\s*["']?(\d{4})/);
     const year = ym ? ym[1] : '';
     return JSON.stringify({
@@ -289,26 +354,42 @@ function play(flag, id) {
     const dm = dmOf(id);
     const url = abs(dm.id);
     if (/\.(m3u8|mp4)(\?|$)/i.test(url)) {
-        return JSON.stringify({ parse: 0, url, danmaku: dm.danmaku, header: { 'User-Agent': UA, Referer: `${HOST}/` } });
+        return JSON.stringify({ parse: 0, url, danmaku: dm.danmaku, header: playHeaders(url, '') });
     }
-    const html = fetchText(url);
-    const pa = playerAaaa(html);
-    if (pa && pa.url) {
-        const u = decodePlayer(pa.url);
-        if (/^https?:\/\//i.test(u)) {
-            if (/\.(m3u8|mp4)(\?|$)/i.test(u)) {
-                return JSON.stringify({ parse: 0, url: u, danmaku: dm.danmaku, header: { 'User-Agent': UA, Referer: url } });
-            }
-            const m2 = mediaOf(fetchText(u, url));
-            if (m2) {
-                return JSON.stringify({ parse: 0, url: m2, danmaku: dm.danmaku, header: { 'User-Agent': UA, Referer: u } });
-            }
-            return JSON.stringify({ parse: 1, url: u, danmaku: dm.danmaku, header: { 'User-Agent': UA, Referer: url } });
+
+    const primary = resolvePlayPage(url);
+    if (primary && !primary.parse && primary.url) {
+        return JSON.stringify({
+            parse: 0,
+            url: primary.url,
+            danmaku: dm.danmaku,
+            header: playHeaders(primary.url, primary.referer),
+        });
+    }
+
+    // 若当前选的是 A 线（如 -1-1.html）且未直接拿到 MP4/M3U8，自动尝试同集 B 线（-2-1.html）
+    const lineM = url.match(/^(.*\/vodplay\/\d+-)(\d+)(-\d+\.html.*)$/i);
+    if (lineM) {
+        const altLine = lineM[2] === '1' ? '2' : '1';
+        const altUrl = `${lineM[1]}${altLine}${lineM[3]}`;
+        const alt = resolvePlayPage(altUrl);
+        if (alt && !alt.parse && alt.url) {
+            return JSON.stringify({
+                parse: 0,
+                url: alt.url,
+                danmaku: dm.danmaku,
+                header: playHeaders(alt.url, alt.referer),
+            });
         }
     }
-    const m = mediaOf(html);
-    if (m) {
-        return JSON.stringify({ parse: 0, url: m, danmaku: dm.danmaku, header: { 'User-Agent': UA, Referer: url } });
+
+    if (primary && primary.url) {
+        return JSON.stringify({
+            parse: 1,
+            url: primary.url,
+            danmaku: dm.danmaku,
+            header: { 'User-Agent': UA, Referer: primary.referer || url },
+        });
     }
     return JSON.stringify({ parse: 1, url, danmaku: dm.danmaku, header: { 'User-Agent': UA, Referer: `${HOST}/` } });
 }

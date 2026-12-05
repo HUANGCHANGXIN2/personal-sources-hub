@@ -16,18 +16,31 @@
       }
     },
     {
-      "key": "pansou",
-      "name": "四盘聚合搜｜搜索",
+      "key": "ypanso",
+      "name": "夸克盘搜｜搜索",
       "type": 3,
-      "api": "csp_S_zpsGuard",
+      "api": "csp_YpanSoGuard",
       "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
       "timeout": 30,
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
       "ext": {
-        "Cloud-drive": "tvfan/Cloud-drive.txt",
-        "siteUrl": "https://so.252035.xyz/"
+        "Cloud-drive": "tvfan/Cloud-drive.txt"
+      }
+    },
+    {
+      "key": "kkss",
+      "name": "多多盘搜｜搜索",
+      "type": 3,
+      "api": "csp_KkSsGuard",
+      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
+      "timeout": 30,
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0,
+      "ext": {
+        "Cloud-drive": "tvfan/Cloud-drive.txt"
       }
     },
     {
