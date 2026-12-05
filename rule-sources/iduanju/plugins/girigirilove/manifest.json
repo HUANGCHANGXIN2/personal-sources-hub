@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.idj.girigirilove",
+  "name": "GiriGiriLove｜动漫",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "自建无广告 HLS 日漫/剧场版主力，支持类型/季度/年份/排序筛选与弹幕",
+  "type": "video",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.6",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "m3u8.girigirilove.com",
+      "pl.girigirilove.com",
+      "*.girigirilove.com",
+      "danmu.hcxdm26.dpdns.org"
+    ],
+    "media": [
+      "*.girigirilove.com",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "filterPanel",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-YBr1q1+NOJYbICqWs897RXwLJ38h89MthUJsaQDVDRE="
+    }
+  }
+}

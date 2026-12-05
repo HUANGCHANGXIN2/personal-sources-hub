@@ -15,13 +15,15 @@
 
 > 当前收录 4 款应用，详见 [app-sources/README.md](./app-sources/README.md)。
 
-### 二、规则源（当前为映匣专用）
+### 二、规则源（按客户端独立维护）
 
 | 适用客户端 | 配置入口 | 导入地址（推荐 jsDelivr CDN） |
 |---|---|---|
 | **映匣（Yingxia）专用** | `rule-sources/yingxia/api.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/api.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json` |
+| **i短剧（iDuanJu）全端专用** | `rule-sources/iduanju/subscription.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/iduanju/subscription.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/iduanju/subscription.json` |
 
-> 当前仅维护 **映匣专用** 订阅（10 个精选影视/动漫/有声片源 + 4 条去重直播源），详情与筛选能力见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。后续如新增其他客户端规则（如 i短剧插件源等），将按客户端独立分目录维护并同步更新文档。
+> - **映匣**：10 个精选影视/动漫/有声片源 + 4 条去重直播源，详见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。
+> - **i短剧（移动端 + PC 全端）**：15 个纯净 `idj1` 插件（6 自建影视/动漫含弹幕 + 9 官方短剧/小说/漫画/音乐源），详见 [rule-sources/iduanju/README.md](./rule-sources/iduanju/README.md)。
 
 ---
 
@@ -38,6 +40,10 @@ personal-sources-hub/
 │   │   ├── sites/                # 独立 JS 片源脚本（共享 _common.js）
 │   │   ├── jar/fan.txt           # 自托管 Spider JAR（玩偶哥哥4K / 热播APP）
 │   │   ├── tvfan/Cloud-drive.txt # 网盘配置空模板（不含个人 Cookie）
+│   │   └── README.md
+│   ├── iduanju/                  # i短剧（iDuanJu）全端专用 idj1 插件目录
+│   │   ├── subscription.json     # i短剧订阅主入口（6 自建 + 9 官方外链）
+│   │   ├── plugins/              # 独立单文件 idj1 插件（manifest.json + main.js）
 │   │   └── README.md
 │   └── README.md                 # 规则源目录导航与扩展规范
 ├── workers/tvbox-t4/             # 自托管 Cloudflare Worker（稀饭动漫限流兜底）

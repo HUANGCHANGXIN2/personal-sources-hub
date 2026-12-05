@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.idj.7sefun",
+  "name": "七色番｜动漫",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "优先 B 线 1080P MP4 直出 + 跨线自动回退，支持类型/地区/年份/排序筛选与弹幕",
+  "type": "video",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.6",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "www.7sefun.top",
+      "*.7sefun.top",
+      "danmu.hcxdm26.dpdns.org"
+    ],
+    "media": [
+      "www.7sefun.top",
+      "*.7sefun.top",
+      "*.ctyunxs.cn",
+      "*.kechuangai.com",
+      "*.jxdunrui.top",
+      "*.anibt.net",
+      "*.dytt-tupian.com",
+      "*.pan.kg",
+      "*.doubanio.com",
+      "*.sinaimg.cn",
+      "*.qpic.cn",
+      "*.meituan.net",
+      "*.adukwai.com",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "filterPanel",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-JZz48rrO1LaIwD86plva8njzj0GhkAj9Vl5eer20aOk="
+    }
+  }
+}

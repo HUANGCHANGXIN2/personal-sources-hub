@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.idj.nuomi",
+  "name": "糯米影视｜直连",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "电影/连续剧/综艺/动漫直连 m3u8 补充源，内置弹幕",
+  "type": "video",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.6",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "v.nmvod.cn",
+      "*.nmvod.cn",
+      "*.kukedy6.com",
+      "danmu.hcxdm26.dpdns.org"
+    ],
+    "media": [
+      "v.nmvod.cn",
+      "*.nmvod.cn",
+      "*.kukedy6.com",
+      "*.dytt-tupian.com",
+      "*.lzipic.com",
+      "*.alicdn.com",
+      "*.ykimg.com",
+      "*.bfp261112.com",
+      "*.pipi.cn",
+      "*.douyinpic.com",
+      "*.feifeixiang.com",
+      "*.qpic.cn",
+      "*.gtimg.com",
+      "*.qq.com",
+      "*.doubanic.com",
+      "*.doubanio.com",
+      "*.cdn5.vip",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-HU5yYwjA80kI6QNrqy0wfcmIYmWL4/IpRoRwKcKw958="
+    }
+  }
+}

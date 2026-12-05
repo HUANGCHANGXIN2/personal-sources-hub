@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.idj.bttwoo",
+  "name": "两个BT｜影视",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "两个BT 1080P 无广告高码直连，支持类型/地区/年份/画质/排序五维筛选与弹幕",
+  "type": "video",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.6",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "www.bttwo.life",
+      "*.bttwo.life",
+      "danmu.hcxdm26.dpdns.org"
+    ],
+    "media": [
+      "www.bttwo.life",
+      "*.bttwo.life",
+      "*.douyinbyte.com",
+      "*.byteimg.com",
+      "*.bytedance.com",
+      "*.volces.com",
+      "*.toutiaoimg.com",
+      "*.baidu.com",
+      "*.bdstatic.com",
+      "*.doubanio.com",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "filterPanel",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-A3DOT3rFq7bRA+WmDgeMpvxHFYMbAnq0dgAugI7b+EQ="
+    }
+  }
+}

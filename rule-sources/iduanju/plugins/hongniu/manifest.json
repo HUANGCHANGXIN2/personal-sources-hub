@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.idj.hongniu",
+  "name": "红牛影视｜直连",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "12 万全库兜底、高码无切片广告直连（已过滤低质分类），支持多分类筛选与弹幕",
+  "type": "video",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.6",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "www.hongniuzy2.com",
+      "*.hongniuzy2.com",
+      "danmu.hcxdm26.dpdns.org"
+    ],
+    "media": [
+      "www.hongniuzy2.com",
+      "*.hongniuzy2.com",
+      "hongniuzyimage.com",
+      "*.hongniuzyimage.com",
+      "*.bfvvs.com",
+      "*.hnm3u8.com",
+      "*.hongniuzy.com",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "filterPanel",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-WAI94SqWyjBPD656Eio0L0i48ZPAzk31zn/NZNAxcAU="
+    }
+  }
+}

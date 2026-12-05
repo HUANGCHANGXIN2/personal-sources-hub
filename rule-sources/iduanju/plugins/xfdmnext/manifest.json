@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.idj.xfdmnext",
+  "name": "稀饭动漫Next｜动漫",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "稀饭动漫 Next 1080P MP4 番剧主力，直连签发 + 自建 T4 限流兜底 + 多维筛选 + 弹幕",
+  "type": "video",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.6",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "next.xifanacg.com",
+      "api.xifanacg.com",
+      "*.xifanacg.com",
+      "tvbox.hcxdm26.dpdns.org",
+      "danmu.hcxdm26.dpdns.org"
+    ],
+    "media": [
+      "*.xifanacg.com",
+      "*.moedot.net",
+      "*.playxf.top",
+      "*.alicdn.com",
+      "*.aliyundrive.net",
+      "*.quark.cn",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "filterPanel",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-EitUb0kw3T/+6g+8pY4VYB8dXfybmjBaf2SXR0Jc43g="
+    }
+  }
+}

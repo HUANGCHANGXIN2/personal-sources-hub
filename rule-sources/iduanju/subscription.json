@@ -1,0 +1,140 @@
+{
+  "name": "Personal Sources Hub · iDuanJu",
+  "plugins": [
+    {
+      "id": "com.personalhub.idj.bttwoo",
+      "name": "两个BT｜影视",
+      "manifest": "./plugins/bttwoo/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "两个BT 1080P 无广告高码直连，支持类型/地区/年份/画质/排序五维筛选与弹幕"
+    },
+    {
+      "id": "com.personalhub.idj.hongniu",
+      "name": "红牛影视｜直连",
+      "manifest": "./plugins/hongniu/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "12 万全库兜底、高码无切片广告直连（已过滤低质分类），支持多分类筛选与弹幕"
+    },
+    {
+      "id": "com.personalhub.idj.nuomi",
+      "name": "糯米影视｜直连",
+      "manifest": "./plugins/nuomi/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "电影/连续剧/综艺/动漫直连 m3u8 补充源，内置弹幕"
+    },
+    {
+      "id": "com.personalhub.idj.xfdmnext",
+      "name": "稀饭动漫Next｜动漫",
+      "manifest": "./plugins/xfdmnext/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "稀饭动漫 Next 1080P MP4 番剧主力，直连签发 + 自建 T4 限流兜底 + 多维筛选 + 弹幕"
+    },
+    {
+      "id": "com.personalhub.idj.girigirilove",
+      "name": "GiriGiriLove｜动漫",
+      "manifest": "./plugins/girigirilove/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "自建无广告 HLS 日漫/剧场版主力，支持类型/季度/年份/排序筛选与弹幕"
+    },
+    {
+      "id": "com.personalhub.idj.7sefun",
+      "name": "七色番｜动漫",
+      "manifest": "./plugins/7sefun/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "优先 B 线 1080P MP4 直出 + 跨线自动回退，支持类型/地区/年份/排序筛选与弹幕"
+    },
+    {
+      "id": "com.iduanju.hongguo",
+      "name": "红果短剧",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/hongguo.idjplugin",
+      "type": "shortdrama",
+      "adult": false,
+      "version": "2.0.16",
+      "description": "红果免费短剧完整版：全维度榜单与筛选、搜索与联想、剧星榜与演员主页、多季切换、官方弹幕、扫码登录与云端同步"
+    },
+    {
+      "id": "com.iduanju.novel.fanqie",
+      "name": "番茄小说",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/fanqie.idjplugin",
+      "type": "novel",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "番茄小说官网（fanqienovel.com）只读源：书城推荐、排行榜、详情、目录与正文"
+    },
+    {
+      "id": "com.iduanju.comic.baozimh",
+      "name": "包子漫画",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/baozimh.idjplugin",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "国漫 / 日漫 / 韩漫中文漫画源（多镜像自动回退）"
+    },
+    {
+      "id": "com.iduanju.comic.mangadex",
+      "name": "MangaDex",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/mangadex.idjplugin",
+      "type": "comic",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "MangaDex 官方公开 API · 仅全年龄/轻度分级 · 中文与英文章节"
+    },
+    {
+      "id": "com.iduanju.music.catalog",
+      "name": "全平台音乐目录（洛雪伴侣）",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/music-catalog.idjplugin",
+      "type": "music",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "免登录聚合网易云/QQ/酷狗/汽水四平台搜歌、热榜、推荐歌单与歌词，搭配洛雪音源播放无损直链"
+    },
+    {
+      "id": "com.iduanju.music.netease",
+      "name": "网易云音乐",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/music-netease.idjplugin",
+      "type": "music",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "网易云音乐外部插件：搜歌、官方榜单、推荐歌单、日推与私人 FM、歌手/专辑、歌词翻译与云歌单同步"
+    },
+    {
+      "id": "com.iduanju.music.qq",
+      "name": "QQ 音乐",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/music-qq.idjplugin",
+      "type": "music",
+      "adult": false,
+      "version": "1.0.1",
+      "description": "QQ 音乐外部插件：搜歌、官方榜单、推荐歌单、歌词翻译、网页登录与音频解析"
+    },
+    {
+      "id": "com.iduanju.music.qishui",
+      "name": "汽水音乐",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/music-qishui.idjplugin",
+      "type": "music",
+      "adult": false,
+      "version": "1.0.2",
+      "description": "汽水音乐外部插件：官方热榜与歌单、原生扫码/网页登录、云歌单同步、歌词与高清音频直连解析"
+    },
+    {
+      "id": "com.iduanju.music.kugou",
+      "name": "酷狗音乐",
+      "manifest": "https://my-name-is-alan.github.io/idj-plugins/packages/music-kugou.idjplugin",
+      "type": "music",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "酷狗音乐外部插件：搜歌、官方榜单、精准歌词、网页登录与音频解析"
+    }
+  ]
+}
