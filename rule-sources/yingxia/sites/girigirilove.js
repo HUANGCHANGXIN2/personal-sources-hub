@@ -1,10 +1,10 @@
 // GiriGiriLove｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
 // 数据走站方 API（m3u8.girigirilove.com/api.php/Vod），自建无广告 m3u8/mp4 直链 + 弹幕
 
+import { MOBILE_UA as UA, dmOf, dmRoad, parseJson } from './_common.js';
+
 const API = 'https://m3u8.girigirilove.com/api.php/Vod';
 const SITE_REF = 'https://ani.girigirilove.com/';
-const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
 
 const GENRES = ['奇幻', '剧情', '校园', '冒险', '日常', '热血', '科幻', '异世界', '悬疑', '恋爱', '搞笑', '战斗', '治愈', '恐怖', '运动', '音乐', '魔法', '百合'];
 const SEASONS = ['一月', '四月', '七月', '十月'];
@@ -16,47 +16,12 @@ const SORTS = [
 ];
 const PAGE_SIZE = 24;
 
-function dmSuffix(title, year, ep) {
-    return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1);
-}
-
-function dmOf(id) {
-    const s = String(id || '');
-    const i = s.indexOf('@@dm@@');
-    if (i < 0) return { id: s, danmaku: '' };
-    const p = s.slice(i + 6).split('|');
-    return {
-        id: s.slice(0, i),
-        danmaku: `${DANMAKU_PROXY}/dm?title=${p[0] || ''}&year=${p[1] || ''}&ep=${p[2] || '1'}`,
-    };
-}
-
-function epNum(label, idx) {
-    const s = String(label || '');
-    const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/)
-        || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i)
-        || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
-    return m ? parseInt(m[1], 10) : idx + 1;
-}
-
-function dmRoad(road, title, year) {
-    return String(road || '')
-        .split('#')
-        .filter(Boolean)
-        .map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i)))
-        .join('#');
-}
-
 function getJson(url) {
     const r = req(url, {
         headers: { 'User-Agent': UA, Referer: SITE_REF },
         timeout: 15000,
     });
-    try {
-        return JSON.parse((r && r.content) || 'null');
-    } catch {
-        return null;
-    }
+    return parseJson(r && r.content, null);
 }
 
 function listUrl(params) {

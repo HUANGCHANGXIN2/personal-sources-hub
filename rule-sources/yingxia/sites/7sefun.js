@@ -1,40 +1,9 @@
 // 七色番｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
 // 站点: https://www.7sefun.top — 优先七色B线（ndx → art.php 直出 1080P MP4）+ A线自动直连 yun.92cj.com 播放器 + 弹幕
 
+import { MOBILE_UA as UA, absUrl, dmOf, dmRoad, extractPlayerAaaa } from './_common.js';
+
 const HOST = 'https://www.7sefun.top';
-const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
-
-function dmSuffix(title, year, ep) {
-    return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1);
-}
-
-function dmOf(id) {
-    const s = String(id || '');
-    const i = s.indexOf('@@dm@@');
-    if (i < 0) return { id: s, danmaku: '' };
-    const p = s.slice(i + 6).split('|');
-    return {
-        id: s.slice(0, i),
-        danmaku: `${DANMAKU_PROXY}/dm?title=${p[0] || ''}&year=${p[1] || ''}&ep=${p[2] || '1'}`,
-    };
-}
-
-function epNum(label, idx) {
-    const s = String(label || '');
-    const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/)
-        || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i)
-        || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
-    return m ? parseInt(m[1], 10) : idx + 1;
-}
-
-function dmRoad(road, title, year) {
-    return String(road || '')
-        .split('#')
-        .filter(Boolean)
-        .map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i)))
-        .join('#');
-}
 
 function fetchText(url, referer) {
     const r = req(url, {
@@ -45,15 +14,7 @@ function fetchText(url, referer) {
 }
 
 function abs(u, base) {
-    const raw = String(u || '').trim();
-    if (!raw) return '';
-    if (/^https?:\/\//i.test(raw)) return raw;
-    if (raw.startsWith('//')) return 'https:' + raw;
-    try {
-        return new URL(raw, base || `${HOST}/`).href;
-    } catch {
-        return `${HOST}${raw.startsWith('/') ? raw : '/' + raw}`;
-    }
+    return absUrl(u, base || HOST);
 }
 
 function picOf(html) {
@@ -130,24 +91,6 @@ function decodePlayer(u) {
     return raw;
 }
 
-function playerAaaa(html) {
-    const i = html.indexOf('player_aaaa');
-    if (i < 0) return null;
-    const j = html.indexOf('{', i);
-    if (j < 0) return null;
-    let depth = 0;
-    for (let k = j; k < html.length; k++) {
-        if (html[k] === '{') depth++;
-        else if (html[k] === '}') {
-            depth--;
-            if (depth === 0) {
-                try { return JSON.parse(html.slice(j, k + 1)); } catch { return null; }
-            }
-        }
-    }
-    return null;
-}
-
 function mediaOf(html) {
     const h = String(html || '').replace(/\\\//g, '/').replace(/\\u0026/g, '&');
     const matches = h.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/gi) || [];
@@ -181,7 +124,7 @@ function resolveLmmPage(lmmUrl, refPage) {
     const direct = mediaOf(lh);
     if (direct) return { url: direct, referer: lmmUrl };
 
-    const lp = playerAaaa(lh);
+    const lp = extractPlayerAaaa(lh);
     if (lp && lp.url) {
         const lfrom = String(lp.from || '').trim().toLowerCase();
         const lurl = decodePlayer(lp.url);
@@ -211,7 +154,7 @@ function resolveLmmPage(lmmUrl, refPage) {
 
 function resolvePlayPage(playPageUrl) {
     const html = fetchText(playPageUrl, `${HOST}/`);
-    const pa = playerAaaa(html);
+    const pa = extractPlayerAaaa(html);
     if (pa && pa.url) {
         const u = decodePlayer(pa.url);
         const from = String(pa.from || '');

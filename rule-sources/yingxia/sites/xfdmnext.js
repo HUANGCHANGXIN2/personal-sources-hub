@@ -1,5 +1,7 @@
-// 动漫｜稀饭动漫Next (xfdmnext) — 映匣 / TVBox 通用 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 直连稀饭动漫公开 Supabase 接口与播放签发接口，无 Node 专属依赖。
+// 稀饭动漫Next｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
+// 直连稀饭动漫公开 Supabase 接口与播放签发接口，含自建 T4 限流兜底与弹幕。
+
+import { MOBILE_UA as UA, clean, dmOf, dmRoad, parseJson } from './_common.js';
 
 const HOST = 'https://next.xifanacg.com';
 const REST = 'https://api.xifanacg.com/rest/v1';
@@ -7,7 +9,6 @@ const RPC = 'https://api.xifanacg.com/rest/v1/rpc';
 const PLAYBACK_API = 'https://api.xifanacg.com/functions/v1/issue-web-playback';
 const T4_FALLBACK = 'https://tvbox.hcxdm26.dpdns.org/t4/xfdmnext';
 const API_KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
-const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 const CLASSES = [
     { type_id: 'all', type_name: '全部' },
@@ -92,10 +93,6 @@ function json(value) {
     return JSON.stringify(value);
 }
 
-function clean(text) {
-    return String(text || '').replace(/\s+/g, ' ').trim();
-}
-
 function apiHeaders(extra) {
     return Object.assign(
         {
@@ -107,14 +104,6 @@ function apiHeaders(extra) {
         },
         extra || {}
     );
-}
-
-function parseJson(text, fallback) {
-    try {
-        return JSON.parse(text || '');
-    } catch {
-        return fallback;
-    }
 }
 
 function toVod(row) {
@@ -262,17 +251,19 @@ async function detail(id) {
         }
     }
 
+    const title = clean(anime.title);
+    const year = anime.release_year ? String(anime.release_year) : '';
     const tags = Array.isArray(anime.meta_tags) ? anime.meta_tags.join(' / ') : '';
     const vod = {
         vod_id: String(anime.id || numericId),
-        vod_name: clean(anime.title),
+        vod_name: title,
         vod_pic: String(anime.cover_url || ''),
-        vod_year: anime.release_year ? String(anime.release_year) : '',
+        vod_year: year,
         vod_remarks: clean(anime.remarks || (anime.is_finished ? `全${anime.total_episodes || ''}集` : '')),
         type_name: tags,
         vod_content: clean(anime.description || ''),
         vod_play_from: playFrom.join('$$$'),
-        vod_play_url: playUrl.join('$$$'),
+        vod_play_url: playUrl.map((u) => dmRoad(u, title, year)).join('$$$'),
     };
     return json({ list: [vod] });
 }
@@ -323,7 +314,6 @@ function tryIssuePlayback(episodeId, sourceId) {
     });
     const code = res ? res.code : 0;
     const data = parseJson(res && res.content, null);
-    console.log('[xfdmnext] issue-web-playback', `ep=${episodeId}`, `src=${sourceId || 0}`, `http=${code}`, `ok=${Boolean(data && data.ok)}`);
     if (data && data.ok) {
         const cands = Array.isArray(data.candidates) ? data.candidates : [];
         let chosen = null;
@@ -347,7 +337,6 @@ function tryT4Fallback(rawId, flag) {
         timeout: 15000,
     });
     const data = parseJson(res && res.content, null);
-    console.log('[xfdmnext] t4-fallback', `http=${res ? res.code : 0}`, `parse=${data ? data.parse : 'none'}`);
     if (data && Number(data.parse) === 0) {
         const streamUrl = safeMediaUrl(data.url || '');
         if (streamUrl) return streamUrl;
@@ -355,40 +344,42 @@ function tryT4Fallback(rawId, flag) {
     return '';
 }
 
-async function play(flag, id, flags) {
-    const rawId = String(id || '').split('@@dm@@')[0].trim();
+async function play(flag, id) {
+    const dm = dmOf(id);
+    const rawId = clean(dm.id);
     const parts = rawId.split(':');
     if (parts.length !== 3) {
-        return json({ parse: 0, url: '', msg: '无效的稀饭动漫剧集参数' });
+        return json({ parse: 0, url: '', danmaku: dm.danmaku, msg: '无效的稀饭动漫剧集参数' });
     }
     const animeId = parseInt(parts[0], 10);
     const episodeId = parseInt(parts[1], 10);
     const sourceId = parseInt(parts[2], 10);
 
     // 1. 优先直连稀饭官方播放签发接口
-    let first = tryIssuePlayback(episodeId, sourceId);
+    const first = tryIssuePlayback(episodeId, sourceId);
     if (first.url) {
-        return json({ parse: 0, url: first.url, header: buildPlayHeaders(first.url) });
+        return json({ parse: 0, url: first.url, danmaku: dm.danmaku, header: buildPlayHeaders(first.url) });
     }
 
     // 2. 非限流且指定线路无结果时，去掉 source_id 重试获取任意可用线路
     if (sourceId && first.code !== 429 && first.code !== 0) {
         const retry = tryIssuePlayback(episodeId, 0);
         if (retry.url) {
-            return json({ parse: 0, url: retry.url, header: buildPlayHeaders(retry.url) });
+            return json({ parse: 0, url: retry.url, danmaku: dm.danmaku, header: buildPlayHeaders(retry.url) });
         }
     }
 
     // 3. 直连受阻或限流（429/0）时，回退至自建 Cloudflare Worker T4 签发
     const t4Url = tryT4Fallback(rawId, flag);
     if (t4Url) {
-        return json({ parse: 0, url: t4Url, header: buildPlayHeaders(t4Url) });
+        return json({ parse: 0, url: t4Url, danmaku: dm.danmaku, header: buildPlayHeaders(t4Url) });
     }
 
     // 4. 最终兜底：交给映匣内置网页嗅探
     return json({
         parse: 1,
         url: `${HOST}/anime/${animeId}/play/${episodeId}`,
+        danmaku: dm.danmaku,
         header: { 'User-Agent': UA, Referer: `${HOST}/` },
     });
 }

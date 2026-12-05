@@ -1,15 +1,13 @@
 # Personal Sources Hub（个人软件源与规则源聚合仓库）
 
 > **重要声明：本项目所有内容仅供技术参考与个人学习自用，严禁用于商业用途或违法违规传播。**  
-> 本仓库不托管任何应用安装包（IPA）或受版权保护的音视频正文内容，仅整理公开的软件源元数据与通用协议解析规则。使用前请先阅读 [SECURITY.md](./SECURITY.md)。
+> 本仓库不托管任何应用安装包（IPA）或受版权保护的音视频正文内容，仅整理公开的软件源元数据与解析规则。使用前请先阅读 [SECURITY.md](./SECURITY.md)。
 
 ---
 
-## 快速导入地址（按协议通用）
+## 快速导入地址
 
-凡支持对应协议的客户端均可直接导入：
-
-### 一、App 源
+### 一、App 源（AltStore / SideStore）
 
 | 协议标准 | 相对路径 | 导入地址 |
 |---|---|---|
@@ -17,13 +15,36 @@
 
 > 当前收录 4 款应用，详见 [app-sources/README.md](./app-sources/README.md)。
 
-### 二、规则源
+### 二、规则源（当前为映匣专用）
 
-| 协议标准 | 内容说明 | 导入地址（Raw / jsDelivr CDN） |
+| 适用客户端 | 配置入口 | 导入地址（推荐 jsDelivr CDN） |
 |---|---|---|
-| **通用视频规则源（TVBox T4 + JAR + i短剧 `idj1`）** (`type: 4` T4 云端接口 / `type: 3` JAR + M3U + `idj1` 插件) | 单个链接通吃 **映匣 / MisaTV / FongMi / OK影视 / 影视仓 / i短剧全平台**：7 个站点由自托管 Cloudflare Worker T4 接口（`tvbox.hcxdm26.dpdns.org`）统一提供并自带弹幕 + 1 个 JAR 站点 + 5 条直播源 | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox-jar.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox-jar.json` |
+| **映匣（Yingxia）专用** | `rule-sources/yingxia/api.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/api.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json` |
 
-> 站点与脚本详情见 [rule-sources/README.md](./rule-sources/README.md)。
+> 当前仅维护 **映匣专用** 订阅（9 个精选影视/动漫片源 + 5 条直播源），详情与筛选能力见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。后续如新增其他客户端规则（如 i短剧插件源等），将按客户端独立分目录维护并同步更新文档。
+
+---
+
+## 仓库目录结构
+
+```text
+personal-sources-hub/
+├── app-sources/
+│   ├── altstore/source.json      # AltStore / SideStore 软件源
+│   └── README.md
+├── rule-sources/
+│   ├── yingxia/                  # 映匣（Yingxia）专用订阅目录
+│   │   ├── api.json              # 映匣订阅主入口
+│   │   ├── sites/                # 独立 JS 片源脚本（共享 _common.js）
+│   │   ├── jar/fan.txt           # 自托管 Spider JAR（玩偶哥哥4K / 热播APP）
+│   │   ├── tvfan/Cloud-drive.txt # 网盘配置空模板（不含个人 Cookie）
+│   │   └── README.md
+│   └── README.md                 # 规则源目录导航与扩展规范
+├── workers/tvbox-t4/             # 自托管 Cloudflare Worker（稀饭动漫限流兜底）
+├── scripts/validate_all.py       # 仓库完整性、MD5 与安全规范校验脚本
+├── SECURITY.md
+└── README.md
+```
 
 ---
 
@@ -34,6 +55,8 @@
 ```bash
 python3 scripts/validate_all.py
 ```
+
+校验覆盖 AltStore JSON 合法性、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查及敏感凭证扫描。
 
 ---
 

@@ -1,33 +1,67 @@
-# 映匣（Yingxia）独立订阅目录
+# 映匣（Yingxia）专用订阅（`rule-sources/yingxia/`）
 
-本目录专门维护给 **映匣（Yingxia / tvbox-silicon）** 使用的独立订阅清单与自维护片源，不修改仓库原有 `rule-sources/tvbox/` 文件。
+> **本配置为 [映匣（Yingxia / `jo32/tvbox-silicon`）](https://github.com/jo32/tvbox-silicon) 专用订阅**，兼容 macOS / iOS / iPadOS / tvOS 全端（Node + QuickJS + 本地 JAR）。
+
+---
 
 ## 订阅地址
 
-- **国内加速（推荐 jsDelivr）**：
+- **jsDelivr CDN（推荐，国内访问更稳）**：  
   `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/api.json`
-- **GitHub Raw（直连/代理备用）**：
+- **GitHub Raw（无 CDN 缓存延迟）**：  
   `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json`
 
-> 命名规范：映匣订阅入口统一使用 `api.json`（后续 iDuanJu 单独使用 `plugin`）；片源名称统一采用 **`片源名｜分类`** 格式。
+---
 
-## 当前片源清单（共 9 源：4K 网盘 + 高码 1080P 直连兜底 + 无广动漫）
+## 片源清单（共 9 个）
 
-| 片源名 | 类型 | 筛选支持 | 定位与特点 |
-| :--- | :--- | :--- | :--- |
-| **玩偶哥哥4K｜影视** | 自托管 JAR (`fan.txt`) | 类型 / 地区 / 年份 | 4K 网盘主力，自动复用你在映匣已登录的夸克 / UC 网盘账号 |
-| **两个BT｜影视** | 自托管 JAR (`fan.txt`) | 电影 / 电视剧 / 动漫 | 实测字节 CDN 1.75Mbps 高码、**0 贴片广告** `parse: 0` 秒播直连 |
-| **HDmoli茉莉｜影视** | 纯 JS (`sites/hdmoli.js`) | 类型 / 地区子分类 / 年份 / 排序 | 无广告高质量欧美 / 日韩电影剧集直连（自动优先直连线路）+ 弹幕 |
-| **红牛影视｜直连** | 纯 JS (`sites/hongniu.js`) | 类型 / 地区 / 年份 | 12 万全库兜底、实测 1.4Mbps 高码、**0 切片广告** HLS 直连 + 弹幕 |
-| **糯米影视｜直连** | 纯 JS (`sites/nuomi.js`) | 4 大分类（站方无多维筛选） | 电影 / 连续剧 / 综艺 / 动漫直连 m3u8 + 弹幕 |
-| **热播APP｜直连** | 自托管 JAR (`fan.txt`) | 10 大地区/分类 | 热播国产剧/电影/综艺更新快（若第 1 条测试线失败，切换 `lz` / `ff` 线路） |
-| **稀饭动漫Next｜动漫** | 纯 JS (`sites/xfdmnext.js`) | 地区 / 类型 / 年份 / 状态 / 排序 | Supabase 接口直连 MP4/M3U8 + 弹幕（内置多级兜底） |
-| **GiriGiriLove｜动漫** | 纯 JS (`sites/girigirilove.js`) | 类型 / 季度 / 年份 / 排序 | 站方 API 自建无水印 **0 广告**高画质日漫直连 + 弹幕 |
-| **七色番｜动漫** | 纯 JS (`sites/7sefun.js`) | 类型 / 地区 / 年份 / 排序 | 优先 B 线直出 **0 广告** 1080P MP4，A 线自动解析 `yun.92cj.com` 播放器 + 弹幕 |
+全部片源统一采用 **`片源名｜分类`** 命名规范；一级分类已按地区拆分的 Tab 不在二级重复放「地区」筛选。
 
-## 本地验证命令（Yingxia CLI）
+| 序号 | 名称 | Key | 引擎 | 定位与画质特性 | 二级筛选 |
+|---|---|---|---|---|---|
+| 1 | **玩偶哥哥4K｜影视** | `wogg` | JAR (`csp_WoGGGuard`) | 4K 原盘/高码网盘主力，自动复用映匣内已登录的夸克/UC 网盘账号 | 站点原生筛选 |
+| 2 | **两个BT｜影视** | `bttwoo` | JS (`./sites/bttwoo.js`) | 实测 ~1.75Mbps 1080P 无广告字节 CDN 直连 + 弹幕 | 类型 / 地区 / 年份 / 画质 / 排序 |
+| 3 | **HDmoli茉莉｜影视** | `hdmoli` | JS (`./sites/hdmoli.js`) | 无广告欧美/日韩/院线精品影视 + 弹幕 | 类型或地区 / 年份 / 排序 |
+| 4 | **红牛影视｜直连** | `hongniu` | JS (`./sites/hongniu.js`) | 12 万全库兜底、实测 ~1.4Mbps 高码无切片广告直连（过滤低质分类）+ 弹幕 | 类型 / 地区（仅电影）/ 年份 |
+| 5 | **糯米影视｜直连** | `nuomi` | JS (`./sites/nuomi.js`) | 电影/连续剧/综艺/动漫直连补充 + 弹幕 | 无（上游无筛选接口） |
+| 6 | **热播APP｜直连** | `rebo` | JAR (`csp_AppTTGuard` · Lite JS) | 热门剧集/短剧/动漫多线路直连补充（优先选 `lz`/`ff` 线路） | 站点原生筛选 |
+| 7 | **稀饭动漫Next｜动漫** | `xfdmnext` | JS (`./sites/xfdmnext.js`) | 1080P MP4 番剧主力，直连签发 + 自建 Worker T4 限流兜底 + 弹幕 | 排序 / 状态 / 年份 / 地区 / 类型 |
+| 8 | **GiriGiriLove｜动漫** | `girigirilove` | JS (`./sites/girigirilove.js`) | 自建无广告 HLS 日漫/剧场版主力 + 弹幕 | 类型 / 季度 / 年份 / 排序 |
+| 9 | **七色番｜动漫** | `7sefun` | JS (`./sites/7sefun.js`) | 优先 B 线 1080P 直出 MP4 + A 线播放器兜底 + 弹幕 | 类型 / 地区（国漫/美番已去重）/ 年份 / 排序 |
 
-```powershell
-# 验证全部 6 个纯 JS 源在 iPhone / iPad / Apple TV (QuickJS) 上的完整链路
-yingxia check .\rule-sources\yingxia\api.json --device iphone --site jianpian --site hdmoli --site nuomi --site xfdmnext --site girigirilove --site 7sefun --allow-unsafe local
+同时内置 **5 条直播源**（综合、IPTV精选、虎牙一起看、斗鱼一起看、YY轮播）、`hosts` 映射与阿里/360 DoH。
+
+---
+
+## 目录结构
+
+```text
+rule-sources/yingxia/
+├── api.json               # 映匣专用订阅主入口（相对路径自包含）
+├── jar/
+│   └── fan.txt            # 自托管 Spider JAR（供 wogg / rebo 使用）
+├── tvfan/
+│   └── Cloud-drive.txt    # 网盘配置空模板（严禁提交真实 Cookie）
+├── sites/
+│   ├── _common.js         # 共享公共工具模块（弹幕、清洗、URL/JSON/player_aaaa 解析）
+│   ├── bttwoo.js          # 两个BT｜影视
+│   ├── hdmoli.js          # HDmoli茉莉｜影视
+│   ├── hongniu.js         # 红牛影视｜直连
+│   ├── nuomi.js           # 糯米影视｜直连
+│   ├── xfdmnext.js        # 稀饭动漫Next｜动漫
+│   ├── girigirilove.js    # GiriGiriLove｜动漫
+│   └── 7sefun.js          # 七色番｜动漫
+└── README.md
 ```
+
+---
+
+## 使用提示
+
+1. **如何让 `玩偶哥哥4K｜影视` 排在最前面**：  
+   映匣默认排序会按引擎优先级排列（`JavaScript / Lite JS` 排在 `JAR 插件` 之前），因此尽管 `api.json` 里玩偶哥哥在第 1 位，默认显示仍会落在末尾。只需在映匣片源页**长按「玩偶哥哥4K｜影视」→ 置顶（Pin）**，或开启**自定义排序**将其拖到首位，即可永久生效。
+2. **网盘账号复用**：  
+   在映匣「片源 → 网盘」中登录夸克或 UC 网盘后，`玩偶哥哥4K｜影视` 会自动复用登录态，无需修改仓库内的 `tvfan/Cloud-drive.txt`。
+3. **验证与维护**：
+   - 结构与安全校验：`python3 scripts/validate_all.py`
+   - 映匣全链路检测：`yingxia check rule-sources/yingxia/api.json --device iphone`

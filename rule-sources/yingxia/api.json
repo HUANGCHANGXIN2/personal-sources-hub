@@ -1,13 +1,12 @@
 {
   "name": "Personal Sources Hub · Yingxia",
-  "spider": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
+  "spider": "./jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
   "sites": [
     {
       "key": "wogg",
       "name": "玩偶哥哥4K｜影视",
       "type": 3,
       "api": "csp_WoGGGuard",
-      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
       "timeout": 30,
       "searchable": 1,
       "quickSearch": 1,
@@ -21,9 +20,7 @@
       "key": "bttwoo",
       "name": "两个BT｜影视",
       "type": 3,
-      "api": "csp_BttwooGuard",
-      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
-      "timeout": 20,
+      "api": "./sites/bttwoo.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -64,7 +61,6 @@
       "name": "热播APP｜直连",
       "type": 3,
       "api": "csp_AppTTGuard",
-      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
       "timeout": 20,
       "searchable": 1,
       "quickSearch": 1,

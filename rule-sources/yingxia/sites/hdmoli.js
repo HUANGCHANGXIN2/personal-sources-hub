@@ -1,12 +1,12 @@
 // HDmoli茉莉｜影视 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.hdmoli.me（备用 https://www.hdmoli.org）— 无广告高清欧美/日韩电影剧集直连 + 类型/地区/年份/语言/排序全筛 + 弹幕
+// 站点: https://www.hdmoli.me（备用 https://www.hdmoli.org）— 无广告高清影视直连/嗅探 + 类型/地区/年份/排序全筛 + 弹幕
+
+import { DESKTOP_UA as UA, absUrl, clean, dmOf, dmRoad, extractPlayerAaaa } from './_common.js';
 
 const CANDIDATE_HOSTS = [
     'https://www.hdmoli.me',
     'https://www.hdmoli.org',
 ];
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
 
 let activeHost = '';
 
@@ -66,41 +66,6 @@ const FILTERS = {
     ],
 };
 
-function clean(text) {
-    return String(text || '').replace(/\s+/g, ' ').trim();
-}
-
-function dmSuffix(title, year, ep) {
-    return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1);
-}
-
-function dmOf(id) {
-    const s = String(id || '');
-    const i = s.indexOf('@@dm@@');
-    if (i < 0) return { id: s, danmaku: '' };
-    const p = s.slice(i + 6).split('|');
-    return {
-        id: s.slice(0, i),
-        danmaku: `${DANMAKU_PROXY}/dm?title=${p[0] || ''}&year=${p[1] || ''}&ep=${p[2] || '1'}`,
-    };
-}
-
-function epNum(label, idx) {
-    const s = String(label || '');
-    const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/)
-        || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i)
-        || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
-    return m ? parseInt(m[1], 10) : idx + 1;
-}
-
-function dmRoad(road, title, year) {
-    return String(road || '')
-        .split('#')
-        .filter(Boolean)
-        .map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i)))
-        .join('#');
-}
-
 function resolveHost(forceRefresh) {
     if (!forceRefresh && activeHost) return activeHost;
     if (!forceRefresh) {
@@ -142,16 +107,7 @@ function fetchHtml(path, referer) {
 }
 
 function abs(u, base) {
-    const raw = clean(u).replace(/&amp;/g, '&');
-    if (!raw) return '';
-    if (/^https?:\/\//i.test(raw)) return raw;
-    if (raw.startsWith('//')) return 'https:' + raw;
-    const host = resolveHost(false);
-    try {
-        return new URL(raw, base || `${host}/`).href;
-    } catch {
-        return `${host}${raw.startsWith('/') ? raw : '/' + raw}`;
-    }
+    return absUrl(u, base || resolveHost(false));
 }
 
 function parseVodId(href) {
@@ -195,24 +151,6 @@ function parseSearchCards(html) {
         list.push({ vod_id: vodId, vod_name: name, vod_pic: pic, vod_remarks: remarks });
     }
     return list.length ? list : parseCards(html);
-}
-
-function playerAaaa(html) {
-    const i = html.indexOf('player_aaaa');
-    if (i < 0) return null;
-    const j = html.indexOf('{', i);
-    if (j < 0) return null;
-    let depth = 0;
-    for (let k = j; k < html.length; k++) {
-        if (html[k] === '{') depth++;
-        else if (html[k] === '}') {
-            depth--;
-            if (depth === 0) {
-                try { return JSON.parse(html.slice(j, k + 1)); } catch { return null; }
-            }
-        }
-    }
-    return null;
 }
 
 function init(ext) {
@@ -344,7 +282,7 @@ function play(flag, id) {
     const host = resolveHost(false);
     const playUrl = abs(dm.id, `${host}/`);
     const html = fetchHtml(playUrl, `${host}/`);
-    const pa = playerAaaa(html);
+    const pa = extractPlayerAaaa(html);
 
     if (pa && pa.url) {
         let raw = String(pa.url || '').trim();

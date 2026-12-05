@@ -1,9 +1,9 @@
 // 红牛影视｜直连 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
 // 数据走红牛资源公开接口（hongniuzy2.com）：12 万全库兜底、实测 1.4Mbps 高码、0 切片广告（hnm3u8 直连优先）+ 类型/地区/年份全筛 + 弹幕
 
+import { MOBILE_UA as UA, clean, dmOf, dmRoad, parseJson } from './_common.js';
+
 const API = 'https://www.hongniuzy2.com/api.php/provide/vod';
-const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
 
 // 剔除伦理(21)/擦边短剧(50)，按 电影 / 连续剧 / 综艺 / 动漫 / 短剧 规范分组
 const GROUPS = [
@@ -50,41 +50,6 @@ const GROUPS = [
 const AREAS = ['中国大陆', '中国香港', '中国台湾', '美国', '韩国', '日本', '英国', '泰国', '法国', '印度'];
 const YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017', '2016', '2015'];
 
-function clean(text) {
-    return String(text || '').replace(/\s+/g, ' ').trim();
-}
-
-function dmSuffix(title, year, ep) {
-    return '@@dm@@' + encodeURIComponent(title || '') + '|' + (year || '') + '|' + (ep || 1);
-}
-
-function dmOf(id) {
-    const s = String(id || '');
-    const i = s.indexOf('@@dm@@');
-    if (i < 0) return { id: s, danmaku: '' };
-    const p = s.slice(i + 6).split('|');
-    return {
-        id: s.slice(0, i),
-        danmaku: `${DANMAKU_PROXY}/dm?title=${p[0] || ''}&year=${p[1] || ''}&ep=${p[2] || '1'}`,
-    };
-}
-
-function epNum(label, idx) {
-    const s = String(label || '');
-    const m = s.match(/第\s*(\d{1,4})\s*[集话話期回]/)
-        || s.match(/(?:^|[^a-z])e[p]?\s*(\d{1,4})/i)
-        || s.match(/^\D{0,4}?(\d{1,4})(?![\dpk])\D{0,4}$/i);
-    return m ? parseInt(m[1], 10) : idx + 1;
-}
-
-function dmRoad(road, title, year) {
-    return String(road || '')
-        .split('#')
-        .filter(Boolean)
-        .map((e, i) => e + dmSuffix(title, year, epNum(e.split('$')[0], i)))
-        .join('#');
-}
-
 function api(params) {
     const qs = Object.keys(params)
         .filter((k) => params[k] !== '' && params[k] !== undefined && params[k] !== null)
@@ -94,11 +59,7 @@ function api(params) {
         headers: { 'User-Agent': UA, Accept: 'application/json' },
         timeout: 15000,
     });
-    try {
-        return JSON.parse((r && r.content) || 'null');
-    } catch {
-        return null;
-    }
+    return parseJson(r && r.content, null);
 }
 
 function toVod(x) {
