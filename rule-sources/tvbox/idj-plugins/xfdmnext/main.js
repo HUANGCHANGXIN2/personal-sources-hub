@@ -100,73 +100,69 @@ async function issuePlayback(episodeId, sourceId) {
   try { return JSON.parse((res && res.body) || 'null'); } catch (e) { return null; }
 }
 
+const REST = 'https://api.xifanacg.com/rest/v1';
+
 function toItem(x) {
+  const epInfo = x.remarks || (x.is_finished && x.total_episodes ? ('全' + x.total_episodes + '集') : (x.current_episodes ? ('更新至' + x.current_episodes + '集') : ''));
+  const score = x.bangumi_score ? ('评分 ' + x.bangumi_score) : '';
   return {
     id: String(x.id),
     title: clean(x.title || ''),
-    cover: x.cover_url || '',
+    cover: (x.cover_url || '').replace('/r/1200/', '/r/400/'),
     year: x.release_year ? String(x.release_year) : '',
-    remarks: clean(x.remarks || (x.current_episodes ? ('更新至' + x.current_episodes + '集') : '')),
+    remarks: [clean(epInfo), score].filter(Boolean).join(' · '),
   };
-}
-
-function parseCards(html) {
-  const doc = host.html.parse(html || '', HOST + '/');
-  const seen = {};
-  const list = [];
-  for (const card of doc.select('a[aria-label][href^="/anime/"]')) {
-    const href = card.attr('href') || '';
-    const m = /\/anime\/(\d+)/.exec(href);
-    if (!m || seen[m[1]]) continue;
-    seen[m[1]] = 1;
-    const img = card.selectFirst('img');
-    const pic = absUrl((img && img.attr('src')) || '').replace('/r/1200/', '/r/400/');
-    const subEl = card.selectFirst('p.text-xs');
-    const ratingEl = card.selectFirst('div[aria-label^="评分"]');
-    const title = clean(card.attr('aria-label') || (img && img.attr('alt')) || '');
-    if (!title) continue;
-    const remarks = [clean(subEl ? subEl.text() : ''), clean(ratingEl ? ratingEl.attr('aria-label') : '')].filter(Boolean).join(' · ');
-    list.push({
-      id: m[1],
-      title: title,
-      cover: pic,
-      remarks: remarks,
-    });
-  }
-  return list;
 }
 
 async function fetchCategory(catId, page, filters) {
   const pg = parseInt(page, 10) || 1;
+  const pageSize = 24;
   const ex = filters || {};
-  const q = [];
-  if (catId && catId !== 'all') q.push('format=' + encodeURIComponent(catId));
-  if (ex.tag) q.push('tag=' + encodeURIComponent(ex.tag));
-  if (ex.year === 'older') q.push('older=1');
-  else if (ex.year) q.push('year=' + encodeURIComponent(ex.year));
-  if (ex.finished) q.push('finished=' + encodeURIComponent(ex.finished));
-  if (ex.sort) q.push('sort=' + encodeURIComponent(ex.sort));
-  if (pg > 1) q.push('page=' + pg);
-  const url = HOST + '/browse' + (q.length ? ('?' + q.join('&')) : '');
+  const q = [
+    'select=id,title,cover_url,release_year,remarks,current_episodes,total_episodes,is_finished,bangumi_score',
+    'is_published=eq.true',
+    'limit=' + pageSize,
+    'offset=' + ((pg - 1) * pageSize),
+  ];
+  if (catId && catId !== 'all') q.push('format=eq.' + encodeURIComponent(catId));
+  if (ex.tag) q.push('meta_tags=cs.' + encodeURIComponent('{"' + String(ex.tag).replace(/["\\]/g, '') + '"}'));
+  if (ex.year === 'older') q.push('release_year=lt.2007');
+  else if (ex.year) q.push('release_year=eq.' + encodeURIComponent(ex.year));
+  if (ex.finished === '1') q.push('is_finished=eq.true');
+  else if (ex.finished === '0') q.push('is_finished=eq.false');
+
+  const sortMap = {
+    bangumi_score: 'bangumi_score.desc.nullslast,id.desc',
+    release_date: 'release_date.desc.nullslast,id.desc',
+    view_count: 'view_count.desc.nullslast,id.desc',
+    created_at: 'created_at.desc.nullslast,id.desc',
+  };
+  q.push('order=' + (sortMap[ex.sort] || 'last_episode_available_at.desc.nullslast,updated_at.desc'));
+
+  const url = REST + '/animes?' + q.join('&');
   const res = await host.http.get(url, {
     responseType: 'text',
     timeout: 18000,
-    headers: { 'User-Agent': UA, 'Referer': HOST + '/' },
+    headers: {
+      'User-Agent': UA,
+      'Referer': HOST + '/',
+      'apikey': KEY,
+      'Authorization': 'Bearer ' + KEY,
+      'Prefer': 'count=exact',
+    },
   });
   if (!res || res.status < 200 || res.status >= 300) {
-    throw host.error('E_HTTP', '稀饭动漫浏览页返回 HTTP ' + (res ? res.status : 0));
+    throw host.error('E_HTTP', '稀饭动漫列表接口返回 HTTP ' + (res ? res.status : 0));
   }
-  const html = res.body || '';
-  const items = parseCards(html);
-  let total = items.length;
-  const tm = /共[^0-9]{0,10}(\d+)[^0-9]{0,10}部/.exec(html);
-  if (tm) total = parseInt(tm[1], 10);
-  let pagecount = Math.max(pg, Math.ceil(total / 24));
-  if (!tm) {
-    const pages = (html.match(/page=(\d+)/g) || []).map((s) => parseInt(s.slice(5), 10));
-    pagecount = pages.length ? Math.max(pg, Math.max.apply(null, pages)) : pg + (items.length >= 24 ? 1 : 0);
+  let rows = [];
+  try {
+    const parsed = JSON.parse(res.body || '[]');
+    if (Array.isArray(parsed)) rows = parsed;
+  } catch (e) {
+    rows = [];
   }
-  return { items: items, page: pg, hasMore: pg < pagecount };
+  const items = rows.map(toItem).filter((x) => x.id && x.title);
+  return { items: items, page: pg, hasMore: items.length >= pageSize };
 }
 
 export default {

@@ -108,28 +108,61 @@ export default {
   },
   category(tid, pg, filter, extend) {
     const page = parseInt(pg, 10) || 1;
+    const pageSize = 24;
     const ex = extend || {};
-    const q = [];
-    if (tid && tid !== 'all') q.push(`format=${encodeURIComponent(tid)}`);
-    if (ex.tag) q.push(`tag=${encodeURIComponent(ex.tag)}`);
-    if (ex.year === 'older') q.push('older=1');
-    else if (ex.year) q.push(`year=${encodeURIComponent(ex.year)}`);
-    if (ex.finished) q.push(`finished=${encodeURIComponent(ex.finished)}`);
-    if (ex.sort) q.push(`sort=${encodeURIComponent(ex.sort)}`);
-    if (page > 1) q.push(`page=${page}`);
-    const url = `${HOST}/browse${q.length ? '?' + q.join('&') : ''}`;
-    const r = req(url, { headers: { 'User-Agent': UA, 'Referer': HOST + '/' } });
-    const html = (r && r.content) || '';
-    const list = parseCards(html);
-    let total = list.length;
-    const tm = /共[^0-9]{0,10}(\d+)[^0-9]{0,10}部/.exec(html);
-    if (tm) total = parseInt(tm[1], 10);
-    let pagecount = Math.max(page, Math.ceil(total / 24));
-    if (!tm) {
-      const pages = (html.match(/page=(\d+)/g) || []).map((s) => parseInt(s.slice(5), 10));
-      pagecount = pages.length ? Math.max(page, Math.max.apply(null, pages)) : page + (list.length >= 24 ? 1 : 0);
+    const q = [
+      'select=id,title,cover_url,release_year,remarks,current_episodes,total_episodes,is_finished,bangumi_score',
+      'is_published=eq.true',
+      `limit=${pageSize}`,
+      `offset=${(page - 1) * pageSize}`,
+    ];
+    if (tid && tid !== 'all') q.push(`format=eq.${encodeURIComponent(tid)}`);
+    if (ex.tag) q.push(`meta_tags=cs.${encodeURIComponent(`{"${String(ex.tag).replace(/["\\]/g, '')}"}`)}`);
+    if (ex.year === 'older') q.push('release_year=lt.2007');
+    else if (ex.year) q.push(`release_year=eq.${encodeURIComponent(ex.year)}`);
+    if (ex.finished === '1') q.push('is_finished=eq.true');
+    else if (ex.finished === '0') q.push('is_finished=eq.false');
+    const sortMap = {
+      bangumi_score: 'bangumi_score.desc.nullslast,id.desc',
+      release_date: 'release_date.desc.nullslast,id.desc',
+      view_count: 'view_count.desc.nullslast,id.desc',
+      created_at: 'created_at.desc.nullslast,id.desc',
+    };
+    q.push(`order=${sortMap[ex.sort] || 'last_episode_available_at.desc.nullslast,updated_at.desc'}`);
+    const url = `https://api.xifanacg.com/rest/v1/animes?${q.join('&')}`;
+    const r = req(url, {
+      headers: {
+        'User-Agent': UA,
+        'Referer': HOST + '/',
+        'apikey': KEY,
+        'Authorization': `Bearer ${KEY}`,
+      },
+    });
+    let rows = [];
+    try {
+      const parsed = JSON.parse((r && r.content) || '[]');
+      if (Array.isArray(parsed)) rows = parsed;
+    } catch (e) {
+      rows = [];
     }
-    return { page, pagecount, limit: 24, total, list };
+    const list = rows.map((x) => {
+      const epInfo = x.remarks || (x.is_finished && x.total_episodes ? `全${x.total_episodes}集` : (x.current_episodes ? `更新至${x.current_episodes}集` : ''));
+      const score = x.bangumi_score ? `评分 ${x.bangumi_score}` : '';
+      return {
+        vod_id: String(x.id),
+        vod_name: x.title || '',
+        vod_pic: (x.cover_url || '').replace('/r/1200/', '/r/400/'),
+        vod_year: x.release_year ? String(x.release_year) : '',
+        vod_remarks: [epInfo, score].filter(Boolean).join(' · '),
+      };
+    });
+    return {
+      page,
+      pagecount: page + (list.length >= pageSize ? 1 : 0),
+      limit: pageSize,
+      total: (page - 1) * pageSize + list.length,
+      list,
+    };
   },
   search(wd) {
     const d = rpc('search_animes', { search_term: wd, page_number: 1, items_per_page: 24 });

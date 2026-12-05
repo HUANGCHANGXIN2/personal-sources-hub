@@ -153,7 +153,7 @@
       "manifest": "./idj-plugins/xfdmnext/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "稀饭动漫Next（Supabase 公开接口直连 + 弹幕）"
     },
     {
