@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Unified validator for Personal Sources Hub (AltStore App Source + TVBox JAR Config + Security Checks)."""
+import base64
 import hashlib
 import json
 import os
@@ -67,12 +68,69 @@ def _verify_tvbox_sites(base_dir, label, sites, allow_csp):
                     check(os.path.isfile(target), f"{label} site {site.get('key')} ext.{k} file missing: {v}")
 
 
+IDJ_ID_RE = re.compile(r"^[a-z0-9]+(\.[a-z0-9-]+){2,}$")
+IDJ_DOMAIN_RE = re.compile(r"^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
+
+
+def _verify_idj_plugins(base_dir, label, plugins):
+    check(isinstance(plugins, list) and len(plugins) > 0, f"{label} plugins must be non-empty list")
+    seen_ids = set()
+    for entry in plugins:
+        pid = str(entry.get("id", ""))
+        mrel = str(entry.get("manifest", ""))
+        check(bool(IDJ_ID_RE.match(pid)), f"{label} plugin invalid id: {pid}")
+        check(pid not in seen_ids, f"{label} duplicate plugin id: {pid}")
+        seen_ids.add(pid)
+        check(mrel.startswith("./"), f"{label} plugin {pid} manifest must be relative ./ path: {mrel}")
+        mpath = os.path.normpath(os.path.join(base_dir, mrel))
+        check(os.path.isfile(mpath), f"{label} plugin {pid} manifest missing: {mrel}")
+        if not os.path.isfile(mpath):
+            continue
+        with open(mpath, "r", encoding="utf-8") as mf:
+            manifest = json.load(mf)
+        check(manifest.get("schema") == 1, f"{mrel}: schema must be 1")
+        check(manifest.get("id") == pid, f"{mrel}: id mismatch ({manifest.get('id')} != {pid})")
+        name = str(manifest.get("name", "")).strip()
+        check(bool(name) and len(name) <= 40, f"{mrel}: invalid name")
+        check(bool(manifest.get("author", {}).get("name", "").strip()), f"{mrel}: missing author.name")
+        entry_file = str(manifest.get("entry", ""))
+        check(
+            entry_file.endswith(".js") and "/" not in entry_file and "\\" not in entry_file,
+            f"{mrel}: invalid entry filename: {entry_file}",
+        )
+        epath = os.path.join(os.path.dirname(mpath), entry_file)
+        check(os.path.isfile(epath), f"{mrel}: entry script missing: {entry_file}")
+        perms = manifest.get("permissions", {})
+        http_domains = perms.get("http", [])
+        check(isinstance(http_domains, list) and len(http_domains) > 0, f"{mrel}: permissions.http must be non-empty")
+        for d in list(http_domains) + list(perms.get("media") or []):
+            check(bool(IDJ_DOMAIN_RE.match(str(d).lower())), f"{mrel}: invalid domain rule: {d}")
+        caps = manifest.get("capabilities", [])
+        for req_cap in ("detail", "play"):
+            check(req_cap in caps, f"{mrel}: missing required capability {req_cap}")
+        if os.path.isfile(epath):
+            with open(epath, "rb") as ef:
+                raw_bytes = ef.read()
+            actual_hash = "sha256-" + base64.b64encode(hashlib.sha256(raw_bytes).digest()).decode("ascii")
+            expected_hash = (manifest.get("integrity") or {}).get("files", {}).get(entry_file)
+            check(
+                expected_hash == actual_hash,
+                f"{mrel}: integrity mismatch for {entry_file} (expected {expected_hash}, got {actual_hash})",
+            )
+            src = raw_bytes.decode("utf-8")
+            check(
+                src.count("export default") == 1,
+                f"{epath}: must contain exactly one 'export default' for iDuanJu desktop wrapper",
+            )
+
+
 def verify_tvbox():
-    print("--- Verifying Rule Source: rule-sources/tvbox (TVBox JSON with JAR) ---")
+    print("--- Verifying Rule Source: rule-sources/tvbox (Universal TVBox + iDuanJu idj1) ---")
     base_dir = os.path.join(REPO_ROOT, "rule-sources", "tvbox")
 
     jar_cfg_path = os.path.join(base_dir, "tvbox-jar.json")
     check(os.path.isfile(jar_cfg_path), "Missing rule-sources/tvbox/tvbox-jar.json")
+    plugin_count = 0
     if os.path.isfile(jar_cfg_path):
         with open(jar_cfg_path, "r", encoding="utf-8") as f:
             jar_cfg = json.load(f)
@@ -90,6 +148,9 @@ def verify_tvbox():
                     f"Spider JAR MD5 mismatch: expected {expected_md5}, got {actual_md5}",
                 )
         _verify_tvbox_sites(base_dir, "tvbox-jar.json", jar_cfg.get("sites", []), allow_csp=True)
+        plugins = jar_cfg.get("plugins", [])
+        _verify_idj_plugins(base_dir, "tvbox-jar.json", plugins)
+        plugin_count = len(plugins)
 
     cd_path = os.path.join(base_dir, "tvfan", "Cloud-drive.txt")
     check(os.path.isfile(cd_path), "Missing tvfan/Cloud-drive.txt template")
@@ -107,7 +168,7 @@ def verify_tvbox():
 
     rules_dir = os.path.join(base_dir, "rules")
     js_files = [fn for fn in os.listdir(rules_dir) if fn.endswith(".js")] if os.path.isdir(rules_dir) else []
-    print(f"TVBox config OK: tvbox-jar.json (JS + JAR, MD5 verified), {len(js_files)} JS scripts.")
+    print(f"TVBox config OK: tvbox-jar.json (JS + JAR MD5 verified + {plugin_count} idj1 plugins verified), {len(js_files)} JS scripts.")
 
 
 def verify_secret_hygiene():
@@ -122,6 +183,11 @@ def verify_secret_hygiene():
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvbox-jar.json"),
         os.path.join(REPO_ROOT, "rule-sources", "tvbox", "tvfan", "Cloud-drive.txt"),
     ]
+    idj_root = os.path.join(REPO_ROOT, "rule-sources", "tvbox", "idj-plugins")
+    if os.path.isdir(idj_root):
+        for root, _, files in os.walk(idj_root):
+            for fn in files:
+                scan_targets.append(os.path.join(root, fn))
     for path in scan_targets:
         if not os.path.isfile(path):
             continue

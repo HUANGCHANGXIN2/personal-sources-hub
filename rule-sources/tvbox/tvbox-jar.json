@@ -1,4 +1,5 @@
 {
+  "name": "Personal Sources Hub",
   "spider": "./jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
   "sites": [
     {
@@ -143,6 +144,71 @@
         "101.226.4.6",
         "218.30.118.6"
       ]
+    }
+  ],
+  "plugins": [
+    {
+      "id": "com.personalhub.tvbox.xfdmnext",
+      "name": "动漫｜稀饭动漫Next",
+      "manifest": "./idj-plugins/xfdmnext/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "稀饭动漫Next（Supabase 公开接口直连 + 弹幕）"
+    },
+    {
+      "id": "com.personalhub.tvbox.7sefun",
+      "name": "动漫｜七色番",
+      "manifest": "./idj-plugins/7sefun/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "七色番（直链线路优先 + 弹幕）"
+    },
+    {
+      "id": "com.personalhub.tvbox.mxdm",
+      "name": "动漫｜MX动漫",
+      "manifest": "./idj-plugins/mxdm/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "MX动漫（880nnn.com 直链解析 + 弹幕）"
+    },
+    {
+      "id": "com.personalhub.tvbox.girigirilove",
+      "name": "动漫｜giriGiriLove",
+      "manifest": "./idj-plugins/girigirilove/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "giriGiriLove（站方 API 直连 + 弹幕）"
+    },
+    {
+      "id": "com.personalhub.tvbox.nuomi",
+      "name": "影视｜糯米",
+      "manifest": "./idj-plugins/nuomi/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "糯米影视（v.nmvod.cn 直链解析 + 弹幕）"
+    },
+    {
+      "id": "com.personalhub.tvbox.maoyan",
+      "name": "影视｜猫眼",
+      "manifest": "./idj-plugins/maoyan/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "猫眼资源（MacCMS 直链优先 + 弹幕）"
+    },
+    {
+      "id": "com.personalhub.tvbox.ikun",
+      "name": "影视｜ikun",
+      "manifest": "./idj-plugins/ikun/manifest.json",
+      "type": "video",
+      "adult": false,
+      "version": "1.0.0",
+      "description": "iKun资源（MacCMS 直链优先 + 弹幕）"
     }
   ]
 }

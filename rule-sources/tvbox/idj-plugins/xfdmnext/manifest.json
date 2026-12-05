@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "com.personalhub.tvbox.xfdmnext",
+  "name": "动漫｜稀饭动漫Next",
+  "version": "1.0.0",
+  "author": {
+    "name": "HUANGCHANGXIN2"
+  },
+  "description": "稀饭动漫Next（Supabase 公开接口直连 + 弹幕）",
+  "type": "video",
+  "adult": false,
+  "minAppVersion": "1.0.0",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "next.xifanacg.com",
+      "api.xifanacg.com",
+      "*.xifanacg.com",
+      "danmu.hcxdm26.dpdns.org"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "play",
+    "danmaku"
+  ],
+  "integrity": {
+    "files": {
+      "main.js": "sha256-Qcm9D3WHkeezHjz1SeWVBVnKgN6RwwmurpJFk+mPx7I="
+    }
+  }
+}
