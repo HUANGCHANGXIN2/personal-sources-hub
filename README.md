@@ -21,7 +21,7 @@
 
 | 协议标准 | 内容说明 | 导入地址（Raw / jsDelivr CDN） |
 |---|---|---|
-| **通用视频规则源（TVBox + i短剧 `idj1`）** (`type: 3` JS / JAR + M3U + `idj1` 插件订阅) | 单个链接同时兼容 **映匣 (`tvbox-silicon`)** 与 **i短剧 (`iDuanJu` iOS / Android / Windows / macOS)**：点播 7 个纯 JS 站点（均带弹幕）+ 1 个 JAR 站点 + 5 条直播源；桌面端请用「URL 链接导入」安装 `idj1` 插件 | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox-jar.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox-jar.json` |
+| **通用视频规则源（TVBox T4 + JAR + i短剧 `idj1`）** (`type: 4` T4 云端接口 / `type: 3` JAR + M3U + `idj1` 插件) | 单个链接通吃 **映匣 / MisaTV / FongMi / OK影视 / 影视仓 / i短剧全平台**：7 个站点由自托管 Cloudflare Worker T4 接口（`tvbox.hcxdm26.dpdns.org`）统一提供并自带弹幕 + 1 个 JAR 站点 + 5 条直播源 | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/tvbox/tvbox-jar.json`<br>CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/tvbox-jar.json` |
 
 > 站点与脚本详情见 [rule-sources/README.md](./rule-sources/README.md)。
 

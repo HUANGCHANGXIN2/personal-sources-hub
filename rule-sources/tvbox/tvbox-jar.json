@@ -5,8 +5,8 @@
     {
       "key": "xfdmnext",
       "name": "动漫｜稀饭动漫Next",
-      "type": 3,
-      "api": "./rules/xfdmnext.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/xfdmnext",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -15,8 +15,8 @@
     {
       "key": "7sefun",
       "name": "动漫｜七色番",
-      "type": 3,
-      "api": "./rules/7sefun.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/7sefun",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -25,8 +25,8 @@
     {
       "key": "MXdm",
       "name": "动漫｜MX动漫",
-      "type": 3,
-      "api": "./rules/MXdm.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/mxdm",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -35,8 +35,8 @@
     {
       "key": "girigirilove",
       "name": "动漫｜giriGiriLove",
-      "type": 3,
-      "api": "./rules/girigirilove.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/girigirilove",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -58,8 +58,8 @@
     {
       "key": "nuomi",
       "name": "影视｜糯米",
-      "type": 3,
-      "api": "./rules/nuomi.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/nuomi",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
@@ -67,8 +67,8 @@
     {
       "key": "maoyan",
       "name": "影视｜猫眼",
-      "type": 3,
-      "api": "./rules/maoyan.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/maoyan",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -77,8 +77,8 @@
     {
       "key": "ikun",
       "name": "影视｜ikun",
-      "type": 3,
-      "api": "./rules/ikun.js",
+      "type": 4,
+      "api": "https://tvbox.hcxdm26.dpdns.org/t4/ikun",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
