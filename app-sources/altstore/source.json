@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.13",
+          "buildVersion": "14",
+          "date": "2026-12-04",
+          "localizedDescription": "1.0.13：三端分片增量同步 Sync v2（未变更分片免重复传输），云端观看历史保序，避免旧记录覆盖本机进度；详情页新增跨源换源并继承播放集数，插件域名自动白名单与一键放行；红果协议 v4 单集优先与高清流回退合并；iOS 自动模式无缝回退 MPV 修复，播放手势分区统一；小说阅读进度与番茄插件后段章节修复。本版 Android TV 与桌面端全屏为对应平台变化。包内版本为 1.0.13 build 14。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.13-release/STV-1.0.13b14-unsigned.ipa",
+          "size": 60525586,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.12",
           "buildVersion": "13",
           "date": "2026-12-03",
@@ -119,6 +128,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.41",
+          "buildVersion": "80",
+          "date": "2026-12-05",
+          "localizedDescription": "全新「现在观看」整页带主推封面颜色、主推封面轻动，视频加载点阵动画可选择；播放器双指缩放画面、进度滑动预览缩略图与片头片尾标记；直播播放器内节目单可回看；播放器可始终显示时间和电量；下载中已缓存剧集可继续观看并显示进度；发现评分更全、图片更快；受 Cloudflare 保护的 Python 源可通过验证；TTML 逐字歌词；设置玻璃卡片与搜索直达、订阅更新时间与多脚本一次添加，另有百度网盘 SVIP 原画等改进。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.41/Yingxia-1.8.41-ios.ipa",
+          "size": 200604450,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.40",
           "buildVersion": "79",
