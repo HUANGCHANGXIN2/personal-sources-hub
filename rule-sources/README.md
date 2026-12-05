@@ -8,7 +8,7 @@
 
 | 客户端 | 目录 | 订阅入口 | 说明 |
 |---|---|---|---|
-| **映匣（Yingxia）** | [`yingxia/`](./yingxia/) | [`yingxia/api.json`](./yingxia/api.json) | **当前主力（映匣专用）**：11 个精选片源（9 独立 JS + 2 JAR，覆盖影视/动漫/有声听书）+ 4 条去重直播源，全端适配 macOS / iOS / iPadOS / tvOS |
+| **映匣（Yingxia）** | [`yingxia/`](./yingxia/) | [`yingxia/api.json`](./yingxia/api.json) | **当前主力（映匣专用）**：10 个精选片源（8 独立 JS + 2 JAR，覆盖影视/动漫/有声听书）+ 4 条去重直播源，全端适配 macOS / iOS / iPadOS / tvOS |
 
 > 详细片源清单、画质特性、筛选维度与使用建议请查看 [yingxia/README.md](./yingxia/README.md)。
 

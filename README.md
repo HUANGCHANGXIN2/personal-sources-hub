@@ -21,7 +21,7 @@
 |---|---|---|
 | **映匣（Yingxia）专用** | `rule-sources/yingxia/api.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/api.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json` |
 
-> 当前仅维护 **映匣专用** 订阅（11 个精选影视/动漫/有声片源 + 4 条去重直播源），详情与筛选能力见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。后续如新增其他客户端规则（如 i短剧插件源等），将按客户端独立分目录维护并同步更新文档。
+> 当前仅维护 **映匣专用** 订阅（10 个精选影视/动漫/有声片源 + 4 条去重直播源），详情与筛选能力见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。后续如新增其他客户端规则（如 i短剧插件源等），将按客户端独立分目录维护并同步更新文档。
 
 ---
 

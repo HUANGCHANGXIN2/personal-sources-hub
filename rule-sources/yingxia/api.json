@@ -99,23 +99,13 @@
       "changeable": 1
     },
     {
-      "key": "ximalaya",
-      "name": "喜马拉雅｜听书",
+      "key": "shiyin",
+      "name": "拾音听书｜听书",
       "type": 3,
-      "api": "./sites/ximalaya.js",
+      "api": "./sites/shiyin.js",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
-      "key": "tingjinxia",
-      "name": "堇夏有声｜听书",
-      "type": 3,
-      "api": "./sites/tingjinxia.js",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
+      "filterable": 0,
       "changeable": 1
     }
   ],
