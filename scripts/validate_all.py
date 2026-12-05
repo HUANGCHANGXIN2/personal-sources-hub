@@ -57,6 +57,8 @@ def _verify_tvbox_sites(base_dir, label, sites, allow_csp):
         api = str(site.get("api", ""))
         if not allow_csp:
             check(not api.startswith("csp_"), f"{label} must not contain JAR spider site: {site.get('key')} ({api})")
+        if site.get("type") == 4:
+            check(api.startswith("https://"), f"{label} T4 site {site.get('key')} api must use HTTPS: {api}")
         if api.startswith("./"):
             target = os.path.normpath(os.path.join(base_dir, api))
             check(os.path.isfile(target), f"{label} site {site.get('key')} api file missing: {api}")

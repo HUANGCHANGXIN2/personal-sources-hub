@@ -9,6 +9,8 @@ __pycache__/
 *.py[cod]
 .venv/
 node_modules/
+.cloudflare/
+dist/
 
 # Local secrets & personal credentials (NEVER commit)
 .env
