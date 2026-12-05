@@ -99,13 +99,13 @@
       "changeable": 1
     },
     {
-      "key": "tingshijie",
-      "name": "听世界｜听书",
+      "key": "ximalaya",
+      "name": "喜马拉雅｜听书",
       "type": 3,
-      "api": "./sites/tingshijie.js",
+      "api": "./sites/ximalaya.js",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0,
+      "filterable": 1,
       "changeable": 1
     },
     {

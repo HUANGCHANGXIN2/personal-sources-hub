@@ -28,8 +28,8 @@
 | 7 | **稀饭动漫Next｜动漫** | `xfdmnext` | JS (`./sites/xfdmnext.js`) | 1080P MP4 番剧主力，直连签发 + 自建 Worker T4 限流兜底 + 弹幕 | 排序 / 状态 / 年份 / 地区 / 类型 |
 | 8 | **GiriGiriLove｜动漫** | `girigirilove` | JS (`./sites/girigirilove.js`) | 自建无广告 HLS 日漫/剧场版主力 + 弹幕 | 类型 / 季度 / 年份 / 排序 |
 | 9 | **七色番｜动漫** | `7sefun` | JS (`./sites/7sefun.js`) | 优先 B 线 1080P 直出 MP4 + A 线播放器兜底 + 弹幕 | 类型 / 地区（国漫/美番已去重）/ 年份 / 排序 |
-| 10 | **听世界｜听书** | `tingshijie` | JS (`./sites/tingshijie.js`) | 纯 JSON 接口直连，覆盖玄幻/都市/武侠/悬疑/历史等 10 类有声小说 | 无（按 10 大品类分区） |
-| 11 | **堇夏有声｜听书** | `tingjinxia` | JS (`./sites/tingjinxia.js`) | 覆盖武侠/悬疑/言情/经典评书/相声小品/曲艺戏曲/助眠音频 10 大品类 | 排序（默认 / 人气 / 时间） |
+| 10 | **喜马拉雅｜听书** | `ximalaya` | JS (`./sites/ximalaya.js`) | 直连喜马拉雅官方免费全库（十万级有声书 / 评书 / 相声 / 广播剧），1 秒直出官方 CDN M4A 音频 | 题材（有声书 Tab）/ 排序（最热 / 最新 / 综合） |
+| 11 | **堇夏有声｜听书** | `tingjinxia` | JS (`./sites/tingjinxia.js`) | 备用听书站，覆盖武侠/悬疑/言情/评书/相声/戏曲/助眠 10 大品类 | 排序（默认 / 人气 / 时间） |
 
 ---
 
@@ -64,7 +64,7 @@ rule-sources/yingxia/
 │   ├── xfdmnext.js        # 稀饭动漫Next｜动漫
 │   ├── girigirilove.js    # GiriGiriLove｜动漫
 │   ├── 7sefun.js          # 七色番｜动漫
-│   ├── tingshijie.js      # 听世界｜听书
+│   ├── ximalaya.js        # 喜马拉雅｜听书
 │   └── tingjinxia.js      # 堇夏有声｜听书
 └── README.md
 ```
