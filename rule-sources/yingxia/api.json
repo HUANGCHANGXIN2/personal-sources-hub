@@ -97,20 +97,40 @@
       "quickSearch": 1,
       "filterable": 1,
       "changeable": 1
+    },
+    {
+      "key": "tingshijie",
+      "name": "听世界｜听书",
+      "type": 3,
+      "api": "./sites/tingshijie.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1
+    },
+    {
+      "key": "tingjinxia",
+      "name": "堇夏有声｜听书",
+      "type": 3,
+      "api": "./sites/tingjinxia.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
     }
   ],
   "lives": [
     {
-      "name": "综合｜直播",
+      "name": "综合央卫视｜直播",
       "type": 0,
       "url": "http://193.123.86.190:14888/TV/iptv.php",
       "ua": "bingcha/1.1 (mianfeifenxiang)",
       "playerType": 2
     },
     {
-      "name": "IPTV精选｜直播",
+      "name": "全国IPTV｜直播",
       "type": 0,
-      "url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u",
       "playerType": 2
     },
     {
@@ -125,14 +145,6 @@
       "name": "斗鱼一起看｜直播",
       "type": 0,
       "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
-      "playerType": 2,
-      "timeout": 10,
-      "ua": "okHttp/Mod-1.5.0.0"
-    },
-    {
-      "name": "YY轮播｜直播",
-      "type": 0,
-      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
       "playerType": 2,
       "timeout": 10,
       "ua": "okHttp/Mod-1.5.0.0"
