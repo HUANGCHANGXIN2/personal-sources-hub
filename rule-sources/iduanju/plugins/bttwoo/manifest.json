@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.idj.bttwoo",
   "name": "两个BT｜影视",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -45,7 +45,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-A3DOT3rFq7bRA+WmDgeMpvxHFYMbAnq0dgAugI7b+EQ="
+      "main.js": "sha256-6cOhNK2vx0BmLUYa82D9lfva0K3JYXPqXLcCvCYYKpY="
     }
   }
 }

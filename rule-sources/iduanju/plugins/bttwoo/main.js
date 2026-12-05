@@ -292,25 +292,69 @@ export default {
     const ulMatch = html.match(/userlink:'([^']*)'/);
     const userlink = ulMatch ? ulMatch[1] : '';
 
-    const epLinks = doc.select('div[style] a[href*=play]');
-    const episodes = [];
+    const epLinks = doc.select('a[dataid]');
+    const lineMap = {};
+    const lineOrder = [];
+    const seenEp = {};
     for (let i = 0; i < epLinks.length; i++) {
       const a = epLinks[i];
-      const sp = a.selectFirst('span[x-show]');
-      const epName = clean((sp ? sp.text() : '') || a.text()) || ('第' + (i + 1) + '集');
       const epHref = clean(a.attr('href')).replace(/^\/+/, '');
-      const clickAttr = a.attr('@click.prevent') || a.outerHtml() || '';
-      const pm = clickAttr.match(/handleEpisodeClick\(.*?,\s*'(\d+)'.*?\)/);
-      const playId = pm ? pm[1] : '';
+      const playId = clean(a.attr('dataid'));
       if (!playId || !epHref) continue;
-      episodes.push({
-        id: encodeEp(playId + '|' + userlink + '|' + epHref, title, year, epNum(epName, i)),
+      const lineNo = clean(a.attr('data-line')) || '1';
+      const dedupKey = lineNo + ':' + playId + ':' + epHref;
+      if (seenEp[dedupKey]) continue;
+      seenEp[dedupKey] = true;
+      const sp = a.selectFirst('span[x-show]');
+      const epNoAttr = clean(a.attr('data-episode'));
+      let epName = clean((sp ? sp.text() : '') || a.text());
+      if (!epName) epName = epNoAttr ? ('第' + epNoAttr + '集') : ('第' + (i + 1) + '集');
+      if (!lineMap[lineNo]) {
+        lineMap[lineNo] = [];
+        lineOrder.push(lineNo);
+      }
+      lineMap[lineNo].push({
+        id: encodeEp(playId + '|' + userlink + '|' + epHref, title, year, epNoAttr ? (parseInt(epNoAttr, 10) || (i + 1)) : epNum(epName, i)),
         name: epName,
       });
     }
-    if (!episodes.length) throw host.error('E_PARSE', '两个BT未解析到剧集列表');
 
-    const res = { title, desc, lines: [{ name: '两个BT高码直连', episodes }] };
+    // 兜底：若 DOM 解析未命中，直接从原始 HTML 正则提取带 dataid 的剧集链接
+    if (!lineOrder.length) {
+      const re = /<a\b([^>]*\bdataid=["'](\d+)["'][^>]*)>([\s\S]*?)<\/a>/gi;
+      let m;
+      let idx = 0;
+      while ((m = re.exec(html)) !== null) {
+        const attrs = m[1] || '';
+        const playId = m[2];
+        const hrefM = attrs.match(/\bhref=["']([^"']+)["']/i);
+        const epHref = hrefM ? clean(hrefM[1]).replace(/^\/+/, '') : '';
+        if (!playId || !epHref) continue;
+        const lineM = attrs.match(/\bdata-line=["']([^"']+)["']/i);
+        const epM = attrs.match(/\bdata-episode=["']([^"']+)["']/i);
+        const lineNo = lineM ? clean(lineM[1]) : '1';
+        const dedupKey = lineNo + ':' + playId + ':' + epHref;
+        if (seenEp[dedupKey]) continue;
+        seenEp[dedupKey] = true;
+        const epName = clean(String(m[3] || '').replace(/<[^>]+>/g, '')) || (epM ? ('第' + epM[1] + '集') : ('第' + (++idx) + '集'));
+        if (!lineMap[lineNo]) {
+          lineMap[lineNo] = [];
+          lineOrder.push(lineNo);
+        }
+        lineMap[lineNo].push({
+          id: encodeEp(playId + '|' + userlink + '|' + epHref, title, year, epM ? (parseInt(epM[1], 10) || idx) : epNum(epName, idx)),
+          name: epName,
+        });
+      }
+    }
+
+    const lines = lineOrder.map((ln, idx) => ({
+      name: lineOrder.length === 1 ? '两个BT高码直连' : ('线路' + (idx + 1)),
+      episodes: lineMap[ln],
+    }));
+    if (!lines.length) throw host.error('E_PARSE', '两个BT未解析到剧集列表');
+
+    const res = { title, desc, lines };
     if (cover) res.cover = cover;
     if (year) res.year = year;
     return res;

@@ -7,7 +7,7 @@
       "manifest": "./plugins/bttwoo/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "两个BT 1080P 无广告高码直连，支持类型/地区/年份/画质/排序五维筛选与弹幕"
     },
     {
