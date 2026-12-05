@@ -156,11 +156,24 @@ function home(filter) {
         for (let i = 0; i < GROUPS.length; i++) {
             const g = GROUPS[i];
             const subVals = [{ n: '全部', v: '' }].concat(g.subs.map((s) => ({ n: s[1], v: String(s[0]) })));
-            filters[g.id] = [
-                { key: 'sub', name: '类型', value: subVals },
-                { key: 'area', name: '地区', value: areaVals },
-                { key: 'year', name: '年份', value: yearVals },
-            ];
+            // 连续剧/综艺/动漫的子分类本身已按地区划分，不再重复放「地区」筛选；短剧亦无地区筛选必要
+            if (g.id === 'movie') {
+                filters[g.id] = [
+                    { key: 'sub', name: '类型', value: subVals },
+                    { key: 'area', name: '地区', value: areaVals },
+                    { key: 'year', name: '年份', value: yearVals },
+                ];
+            } else if (g.id === 'tv' || g.id === 'variety' || g.id === 'anime') {
+                filters[g.id] = [
+                    { key: 'sub', name: '地区', value: subVals },
+                    { key: 'year', name: '年份', value: yearVals },
+                ];
+            } else {
+                filters[g.id] = [
+                    { key: 'sub', name: '类型', value: subVals },
+                    { key: 'year', name: '年份', value: yearVals },
+                ];
+            }
         }
     }
     const hotMovies = fetchLeaf(5, 1).list.slice(0, 12);

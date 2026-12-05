@@ -251,7 +251,7 @@ function playHeaders(streamUrl, referer) {
     return { 'User-Agent': UA };
 }
 
-const FILTERS = [
+const FILTERS_WITH_AREA = [
     {
         key: 'class',
         name: '类型',
@@ -289,6 +289,9 @@ const FILTERS = [
     },
 ];
 
+// 国漫(5)/美番(6) 一级 Tab 已按地区划分，二级不再重复显示「地区」
+const FILTERS_NO_AREA = FILTERS_WITH_AREA.filter((f) => f.key !== 'area');
+
 function showUrl(tid, page, ext) {
     const seg = [tid, '', '', '', '', '', '', '', '', '', '', ''];
     if (ext) {
@@ -314,7 +317,10 @@ function home(filter) {
     ];
     const filters = {};
     if (filter) {
-        for (let i = 0; i < cls.length; i++) filters[cls[i].type_id] = FILTERS;
+        for (let i = 0; i < cls.length; i++) {
+            const tid = cls[i].type_id;
+            filters[tid] = (tid === '5' || tid === '6') ? FILTERS_NO_AREA : FILTERS_WITH_AREA;
+        }
     }
     const list = cards(fetchText(`${HOST}/`)).slice(0, 36);
     return JSON.stringify({ class: cls, filters, list });
