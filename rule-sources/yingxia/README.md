@@ -1,22 +1,33 @@
-# 映匣专用片源（`rule-sources/yingxia/`）
+# 映匣（Yingxia）独立订阅目录
 
-面向 **映匣（Yingxia，`jo32/tvbox-silicon`）** 优化的订阅目录，独立于 `rule-sources/tvbox/`，不改动原有文件。
-
-## 为什么采用「JS 直连 + 单站 JAR 网盘」混合配置？
-
-- **直连动漫/影视站（如 `xfdmnext`）**：采用纯 JS（`type: 3`），兼容 macOS（Node）与 iPhone / iPad / Apple TV（QuickJS-ng），内置「直连签发 → 切默认线路重试 → 云端 T4 容灾 → 网页嗅探」四级播放兜底，并对含中文路径的播放地址做安全编码。
-- **4K 网盘站（`wogg` 玩偶哥哥4K）**：核对映匣源码可知，映匣 App 里已登录的夸克 / UC / 百度 / 115 账号（`CloudDriveAccounts`）目前**仅自动注入给 `JAR` / `CatPawOpen` 宿主，不透传给普通 `type: 3` JS 脚本**。因此在 `tvbox.json` 中仅对 `wogg` 单站配置 `"jar": "../tvbox/jar/fan.txt;..."`（不挂全局 `spider`），即可直接复用你在映匣中已登录的夸克账号播放 4K 原画，同时不影响其他 JS 站的秒开体验。
-- `sites/wogg.js` 保留作为纯 JS 参考版（如需脱离 JAR 使用，可在本地副本 `ext` 中自行填入 `quark_cookie` / `uc_cookie`）。
+本目录专门维护给 **映匣（Yingxia / tvbox-silicon）** 使用的独立订阅清单与自维护片源，不修改仓库原有 `rule-sources/tvbox/` 文件。
 
 ## 订阅地址
 
-- **jsDelivr**：`https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/tvbox.json`
+- **国内加速（推荐 jsDelivr）**：
+  `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/api.json`
+- **GitHub Raw（直连/代理备用）**：
+  `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json`
 
-## 本地调试（`yingxia` CLI）
+> 命名规范：映匣订阅入口统一使用 `api.json`（后续 iDuanJu 单独使用 `plugin`）；片源名称统一采用 **`片源名｜分类`** 格式。
+
+## 当前片源清单（共 9 源：4K 网盘 + 无广 1080P 直连兜底 + 无广动漫）
+
+| 片源名 | 类型 | 定位与特点 |
+| :--- | :--- | :--- |
+| **玩偶哥哥4K｜影视** | 自托管 JAR (`fan.txt`) | 4K 网盘主力，自动复用你在映匣已登录的夸克 / UC 网盘账号 |
+| **四盘聚合搜｜搜索** | 自托管 JAR (`fan.txt`) | 聚合搜索夸克 / 阿里 / UC / 百度 4K 网盘，补齐玩偶未收录资源 |
+| **荐片影视｜直连** | 纯 JS (`sites/jianpian.js`) | 公开 JSON 接口，电影/剧集/动漫/综艺全覆盖，实测 **0 贴片广告** HLS 直连 + 弹幕 |
+| **HDmoli茉莉｜影视** | 纯 JS (`sites/hdmoli.js`) | 无广告高质量欧美 / 日韩电影剧集直连（自动优先直连线路）+ 弹幕 |
+| **糯米影视｜直连** | 纯 JS (`sites/nuomi.js`) | 电影 / 连续剧 / 综艺 / 动漫直连 m3u8 + 弹幕 |
+| **热播APP｜直连** | 自托管 JAR (`fan.txt`) | 10 大热播影视分类（若第 1 条测试线失败，切换 `lz` / `ff` 线路即可直连播放） |
+| **稀饭动漫Next｜动漫** | 纯 JS (`sites/xfdmnext.js`) | Supabase 接口直连 MP4/M3U8 + 弹幕（内置多级兜底） |
+| **GiriGiriLove｜动漫** | 纯 JS (`sites/girigirilove.js`) | 站方 API 自建无水印 **0 广告**高画质日漫直连 + 弹幕 |
+| **七色番7sefun｜动漫** | 纯 JS (`sites/7sefun.js`) | 优先原生 **0 广告** MP4/M3U8 直链 + 弹幕 |
+
+## 本地验证命令（Yingxia CLI）
 
 ```powershell
-yingxia lint rule-sources\yingxia\tvbox.json
-yingxia check rule-sources\yingxia\tvbox.json --site xfdmnext --device iphone
-yingxia run rule-sources\yingxia\tvbox.json wogg home
-yingxia serve rule-sources\yingxia
+# 验证全部 6 个纯 JS 源在 iPhone / iPad / Apple TV (QuickJS) 上的完整链路
+yingxia check .\rule-sources\yingxia\api.json --device iphone --site jianpian --site hdmoli --site nuomi --site xfdmnext --site girigirilove --site 7sefun --allow-unsafe local
 ```

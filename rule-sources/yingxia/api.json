@@ -1,0 +1,165 @@
+{
+  "name": "Personal Sources Hub · Yingxia",
+  "sites": [
+    {
+      "key": "wogg",
+      "name": "玩偶哥哥4K｜影视",
+      "type": 3,
+      "api": "csp_WoGGGuard",
+      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
+      "timeout": 30,
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": {
+        "Cloud-drive": "tvfan/Cloud-drive.txt"
+      }
+    },
+    {
+      "key": "pansou",
+      "name": "四盘聚合搜｜搜索",
+      "type": 3,
+      "api": "csp_S_zpsGuard",
+      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
+      "timeout": 30,
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0,
+      "ext": {
+        "Cloud-drive": "tvfan/Cloud-drive.txt",
+        "siteUrl": "https://so.252035.xyz/"
+      }
+    },
+    {
+      "key": "jianpian",
+      "name": "荐片影视｜直连",
+      "type": 3,
+      "api": "./sites/jianpian.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "hdmoli",
+      "name": "HDmoli茉莉｜影视",
+      "type": 3,
+      "api": "./sites/hdmoli.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "nuomi",
+      "name": "糯米影视｜直连",
+      "type": 3,
+      "api": "./sites/nuomi.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "rebo",
+      "name": "热播APP｜直连",
+      "type": 3,
+      "api": "csp_AppTTGuard",
+      "jar": "https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/tvbox/jar/fan.txt;md5;fa149671d3bfb3a718b98c77f47cef45",
+      "timeout": 20,
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "uqGL1bNENExT7/hGxpSE5qU="
+    },
+    {
+      "key": "xfdmnext",
+      "name": "稀饭动漫Next｜动漫",
+      "type": 3,
+      "api": "./sites/xfdmnext.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "girigirilove",
+      "name": "GiriGiriLove｜动漫",
+      "type": 3,
+      "api": "./sites/girigirilove.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "7sefun",
+      "name": "七色番7sefun｜动漫",
+      "type": 3,
+      "api": "./sites/7sefun.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    }
+  ],
+  "lives": [
+    {
+      "name": "综合｜直播",
+      "type": 0,
+      "url": "http://193.123.86.190:14888/TV/iptv.php",
+      "ua": "bingcha/1.1 (mianfeifenxiang)",
+      "playerType": 2
+    },
+    {
+      "name": "IPTV精选｜直播",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "playerType": 2
+    },
+    {
+      "name": "虎牙一起看｜直播",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
+    },
+    {
+      "name": "斗鱼一起看｜直播",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
+    },
+    {
+      "name": "YY轮播｜直播",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
+    }
+  ],
+  "hosts": [
+    "fiizvfck.top=cmcc.vvvv.ee",
+    "sub.ottiptv.cc=cmcc.vvvv.ee"
+  ],
+  "doh": [
+    {
+      "name": "阿里 DoH",
+      "url": "https://dns.alidns.com/dns-query",
+      "ips": [
+        "223.5.5.5",
+        "223.6.6.6"
+      ]
+    },
+    {
+      "name": "360 DoH",
+      "url": "https://doh.360.cn/dns-query",
+      "ips": [
+        "101.226.4.6",
+        "218.30.118.6"
+      ]
+    }
+  ]
+}
