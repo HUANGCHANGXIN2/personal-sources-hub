@@ -1,38 +1,22 @@
-# 映匣原生 JS 片源（`rule-sources/yingxia/`）
+# 映匣专用片源（`rule-sources/yingxia/`）
 
-面向 **映匣（Yingxia，`jo32/tvbox-silicon`）** 打造的纯 JavaScript（`type: 3`）片源目录，零 JAR / 零加固壳，兼容 **macOS（Node）与 iPhone / iPad / Apple TV（QuickJS-ng）**，同时不影响原有的 `rule-sources/tvbox/`。
+面向 **映匣（Yingxia，`jo32/tvbox-silicon`）** 优化的订阅目录，独立于 `rule-sources/tvbox/`，不改动原有文件。
 
-## 目录结构
+## 为什么采用「JS 直连 + 单站 JAR 网盘」混合配置？
 
-```text
-rule-sources/yingxia/
-├── tvbox.json          # 订阅入口（已附带直播列表与 DoH）
-├── README.md
-└── sites/
-    ├── xfdmnext.js     # 动漫｜稀饭动漫Next（Supabase 公开接口 + 直链播放）
-    └── wogg.js         # 影视｜玩偶哥哥4K（多域名容灾 + 夸克/UC 目录展开与 4K 解析）
-```
+- **直连动漫/影视站（如 `xfdmnext`）**：采用纯 JS（`type: 3`），兼容 macOS（Node）与 iPhone / iPad / Apple TV（QuickJS-ng），内置「直连签发 → 切默认线路重试 → 云端 T4 容灾 → 网页嗅探」四级播放兜底，并对含中文路径的播放地址做安全编码。
+- **4K 网盘站（`wogg` 玩偶哥哥4K）**：核对映匣源码可知，映匣 App 里已登录的夸克 / UC / 百度 / 115 账号（`CloudDriveAccounts`）目前**仅自动注入给 `JAR` / `CatPawOpen` 宿主，不透传给普通 `type: 3` JS 脚本**。因此在 `tvbox.json` 中仅对 `wogg` 单站配置 `"jar": "../tvbox/jar/fan.txt;..."`（不挂全局 `spider`），即可直接复用你在映匣中已登录的夸克账号播放 4K 原画，同时不影响其他 JS 站的秒开体验。
+- `sites/wogg.js` 保留作为纯 JS 参考版（如需脱离 JAR 使用，可在本地副本 `ext` 中自行填入 `quark_cookie` / `uc_cookie`）。
 
-## 订阅地址（推送到 GitHub 后可用）
+## 订阅地址
 
 - **jsDelivr**：`https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub@main/rule-sources/yingxia/tvbox.json`
 
-## 本地开发与调试（`yingxia` CLI）
+## 本地调试（`yingxia` CLI）
 
 ```powershell
-# 静态检查（校验 QuickJS / iPhone / Apple TV 兼容性）
 yingxia lint rule-sources\yingxia\tvbox.json
-
-# 按 iPhone QuickJS 引擎全链路检测
-yingxia check rule-sources\yingxia\tvbox.json --device iphone
-
-# 局域网热重载推送到同一 Wi-Fi 下的映匣 App
+yingxia check rule-sources\yingxia\tvbox.json --site xfdmnext --device iphone
+yingxia run rule-sources\yingxia\tvbox.json wogg home
 yingxia serve rule-sources\yingxia
 ```
-
-## 玩偶哥哥 4K 网盘 Cookie 说明
-
-> **安全提示**：仓库内的 `tvbox.json` 中 `quark_cookie` / `uc_cookie` 必须保持为空字符串，**严禁提交个人真实 Cookie 到公开仓库**。
-
-- 不配置 Cookie 时，玩偶哥哥仍可正常浏览首页、分类、搜索，并在详情页自动展开夸克 / UC 4K 剧集列表与文件大小。
-- 如需实际播放 4K 原画 / 转码流，请仅在**本地副本**或本机 `yingxia serve` 调试时的 `ext.quark_cookie` / `ext.uc_cookie` 中填写你自己的网盘 Cookie。

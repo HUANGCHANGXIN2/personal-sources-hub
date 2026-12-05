@@ -5,6 +5,7 @@ const HOST = 'https://next.xifanacg.com';
 const REST = 'https://api.xifanacg.com/rest/v1';
 const RPC = 'https://api.xifanacg.com/rest/v1/rpc';
 const PLAYBACK_API = 'https://api.xifanacg.com/functions/v1/issue-web-playback';
+const T4_FALLBACK = 'https://tvbox.hcxdm26.dpdns.org/t4/xfdmnext';
 const API_KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
@@ -283,46 +284,100 @@ async function search(wd, quick, pg) {
     });
 }
 
-async function play(flag, id, flags) {
-    const parts = String(id || '').split(':');
-    if (parts.length !== 3) {
-        return json({ parse: 0, url: '', msg: '无效的稀饭动漫剧集参数' });
+function safeMediaUrl(raw) {
+    const u = String(raw || '').trim();
+    if (!/^https?:\/\//i.test(u)) return '';
+    // 仅编码非 ASCII 字符与空格，避免破坏已有的 %XX 签名参数（苹果 AVPlayer 不接受裸中文 URL）
+    return u.replace(/[^\x21-\x7e]/g, (ch) => encodeURIComponent(ch));
+}
+
+function buildPlayHeaders(streamUrl) {
+    // apn.moedot.net 携带 Referer 会返回 HTTP 400，因此播放直链默认仅带 User-Agent
+    if (/playxf\.top/i.test(streamUrl)) {
+        return { 'User-Agent': UA, Referer: `${HOST}/` };
     }
-    const episodeId = parseInt(parts[1], 10);
-    const sourceId = parseInt(parts[2], 10);
+    return { 'User-Agent': UA };
+}
+
+function tryIssuePlayback(episodeId, sourceId) {
     const payload = { action: 'fallback', episode_id: episodeId };
     if (sourceId) payload.source_id = sourceId;
-
     const res = req(PLAYBACK_API, {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
         timeout: 18000,
     });
+    const code = res ? res.code : 0;
     const data = parseJson(res && res.content, null);
+    console.log('[xfdmnext] issue-web-playback', `ep=${episodeId}`, `src=${sourceId || 0}`, `http=${code}`, `ok=${Boolean(data && data.ok)}`);
     if (data && data.ok) {
         const cands = Array.isArray(data.candidates) ? data.candidates : [];
         let chosen = null;
         for (let i = 0; i < cands.length; i++) {
-            if (cands[i].source_id === sourceId) {
+            if (Number(cands[i].source_id) === Number(sourceId)) {
                 chosen = cands[i];
                 break;
             }
         }
         if (!chosen && cands.length) chosen = cands[0];
+        const streamUrl = safeMediaUrl((chosen && chosen.url) || data.master_playlist || data.url || '');
+        if (streamUrl) return { url: streamUrl, code };
+    }
+    return { url: '', code, error: (data && data.error) || '' };
+}
 
-        const streamUrl = (chosen && chosen.url) || data.master_playlist || data.url || '';
-        if (/^https?:\/\//i.test(streamUrl)) {
-            return json({
-                parse: 0,
-                url: streamUrl,
-                header: {
-                    'User-Agent': UA,
-                },
-            });
+function tryT4Fallback(rawId, flag) {
+    const url = `${T4_FALLBACK}?play=${encodeURIComponent(rawId)}&flag=${encodeURIComponent(flag || '')}`;
+    const res = req(url, {
+        headers: { 'User-Agent': UA },
+        timeout: 15000,
+    });
+    const data = parseJson(res && res.content, null);
+    console.log('[xfdmnext] t4-fallback', `http=${res ? res.code : 0}`, `parse=${data ? data.parse : 'none'}`);
+    if (data && Number(data.parse) === 0) {
+        const streamUrl = safeMediaUrl(data.url || '');
+        if (streamUrl) return streamUrl;
+    }
+    return '';
+}
+
+async function play(flag, id, flags) {
+    const rawId = String(id || '').split('@@dm@@')[0].trim();
+    const parts = rawId.split(':');
+    if (parts.length !== 3) {
+        return json({ parse: 0, url: '', msg: '无效的稀饭动漫剧集参数' });
+    }
+    const animeId = parseInt(parts[0], 10);
+    const episodeId = parseInt(parts[1], 10);
+    const sourceId = parseInt(parts[2], 10);
+
+    // 1. 优先直连稀饭官方播放签发接口
+    let first = tryIssuePlayback(episodeId, sourceId);
+    if (first.url) {
+        return json({ parse: 0, url: first.url, header: buildPlayHeaders(first.url) });
+    }
+
+    // 2. 非限流且指定线路无结果时，去掉 source_id 重试获取任意可用线路
+    if (sourceId && first.code !== 429 && first.code !== 0) {
+        const retry = tryIssuePlayback(episodeId, 0);
+        if (retry.url) {
+            return json({ parse: 0, url: retry.url, header: buildPlayHeaders(retry.url) });
         }
     }
-    return json({ parse: 0, url: '', msg: '稀饭动漫未返回可直连播放地址，请切换其他线路' });
+
+    // 3. 直连受阻或限流（429/0）时，回退至自建 Cloudflare Worker T4 签发
+    const t4Url = tryT4Fallback(rawId, flag);
+    if (t4Url) {
+        return json({ parse: 0, url: t4Url, header: buildPlayHeaders(t4Url) });
+    }
+
+    // 4. 最终兜底：交给映匣内置网页嗅探
+    return json({
+        parse: 1,
+        url: `${HOST}/anime/${animeId}/play/${episodeId}`,
+        header: { 'User-Agent': UA, Referer: `${HOST}/` },
+    });
 }
 
 export default { init, home, homeVod, category, detail, search, play };
