@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.tvbox.xfdmnext",
   "name": "动漫｜稀饭动漫Next",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -29,7 +29,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-Qcm9D3WHkeezHjz1SeWVBVnKgN6RwwmurpJFk+mPx7I="
+      "main.js": "sha256-N2q8aGOYX/1IwzLBsDYthYPnURT506fpXrM3USycgf8="
     }
   }
 }
