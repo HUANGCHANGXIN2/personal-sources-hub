@@ -129,6 +129,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.42",
+          "buildVersion": "81",
+          "date": "2026-12-06",
+          "localizedDescription": "“正在播放”新增“玻璃”与“录音室”两种样式（Pro 会员使用，其他用户每种可试用 3 次）；播放控件新增“经典”样式，默认仍为液态玻璃；可在线查找逐字歌词，自选或导入的歌词优先；片源链接过期或被拒时自动获取新链接并从原位置续播；Pro 会员可选用黑金与粉色图标，反馈优先处理；另有 Apple TV 卡住线路不再一直缓冲、“发现”顶部横幅、置顶源显示在搜索范围、画中画下一集、屏蔽词下直播弹幕与观看页续播等改进（Mac 视频页加载卡片不再推动页面为 Mac 变化）。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.42/Yingxia-1.8.42-ios.ipa",
+          "size": 212620433,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.41",
           "buildVersion": "80",
           "date": "2026-12-05",
@@ -211,6 +220,15 @@
       "name": "文析助手",
       "subtitle": "聚合网盘解析与管理",
       "versions": [
+        {
+          "version": "2.6.0",
+          "buildVersion": "260",
+          "date": "2026-12-05",
+          "localizedDescription": "2.6.0：播放器保留双指缩放，三指、四指触摸立即撤回本轮变换；新增字幕文字颜色设置，同目录下一集可延续手动音轨与内嵌字幕选择，横竖屏切换、双击暂停与画面控制优化；FTP、SMB 支持文件浏览、上传、下载与分类备份恢复；收藏恢复后显示内容与分类，缺账号的收藏可从收藏页关联后打开；整文件夹下载按文件夹显示整体进度，重启后保留分组；夸克下载优先快传，新增默认开启的“夸克下载新接口”实验开关，夸克与 UC 游客受限提示改为引导登录对应网盘后重新解析；推荐资源预览支持文件下载与转存，下载管理布局改进；修复文件夹上传与跨盘传输兼容。本版 WebDAV 上传后清理 Android 文件选择器缓存、Android 局域网传输兼容修复为 Android 变化。包内版本为 2.6.0 build 260。IPA 未签名（最低 iOS 13，测试版），请自行重签侧载。",
+          "downloadURL": "https://github.com/z7786/wenxi/releases/download/v2.6.0%2B260/asterlink-2.6.0%2B260-ios-arm64-unsigned.ipa",
+          "size": 40347377,
+          "minOSVersion": "13.0"
+        },
         {
           "version": "2.4.5",
           "buildVersion": "245",
