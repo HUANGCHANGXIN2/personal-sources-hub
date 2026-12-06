@@ -44,6 +44,13 @@ function decodeEp(epId) {
   return { target: dec(p[1]), title: dec(p[2]), year: dec(p[3]), ep: parseInt(p[4], 10) || 1 };
 }
 
+function dmColor(v) {
+  if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) return v.trim().toUpperCase();
+  const n = parseInt(v, 10);
+  if (!isFinite(n) || n < 0) return '#FFFFFF';
+  return '#' + ('000000' + (n & 0xFFFFFF).toString(16).toUpperCase()).slice(-6);
+}
+
 function parseDandanComments(comments) {
   const out = [];
   for (let i = 0; i < comments.length && out.length < 12000; i++) {
@@ -52,26 +59,95 @@ function parseDandanComments(comments) {
     const f = String(c.p).split(',');
     const time = parseFloat(f[0]);
     const modeCode = parseInt(f[1], 10) || 1;
-    const color = parseInt(f[2], 10) || 16777215;
-    if (!isFinite(time) || time < 0) continue;
-    out.push({ time, text: String(c.m).slice(0, 200), color, mode: modeCode === 5 ? 'top' : modeCode === 4 ? 'bottom' : 'scroll' });
+    const text = String(c.m).replace(/[\x00-\x1F\x7F\u2028\u2029]+/g, ' ').trim().slice(0, 200);
+    if (!isFinite(time) || time < 0 || !text) continue;
+    const item = {
+      time,
+      text,
+      color: dmColor(f[2]),
+      mode: modeCode === 5 ? 'top' : modeCode === 4 ? 'bottom' : 'scroll',
+    };
+    const likes = parseInt(c.like != null ? c.like : c.likes, 10);
+    if (isFinite(likes) && likes > 0) item.likes = likes;
+    out.push(item);
   }
+  out.sort((a, b) => a.time - b.time);
   return out;
 }
 
+function danmakuCandidates(title, year) {
+  const rawTitle = clean(title);
+  const rawYear = /^\d{4}$/.test(String(year || '').trim()) ? String(year).trim() : '';
+  const list = [];
+  const seen = {};
+  const add = (t, y) => {
+    const tt = clean(t);
+    const yy = String(y || '').trim();
+    if (!tt) return;
+    const key = tt + '|' + yy;
+    if (seen[key]) return;
+    seen[key] = true;
+    list.push({ title: tt, year: yy });
+  };
+  add(rawTitle, rawYear);
+  const stripped = clean(
+    rawTitle
+      .replace(/[\[【（(][^\]】）)]*(?:国语|粤语|日语|中字|双语|HD|BD|4K|1080P|720P|TS|TC|抢先|修复|未删减|无删减|全\d+集|更新至|完结)[^\]】）)]*[\]】）)]/gi, ' ')
+      .replace(/^(?:新|新版|电影版|剧场版|动画版)\s+/i, '')
+      .replace(/\s+(?:HD|BD|4K|1080P|720P|国语版?|粤语版?|中字|未删减版?|无删减版?|修复版?)$/gi, '')
+  );
+  if (stripped && stripped !== rawTitle) add(stripped, '');
+  else if (rawYear) add(rawTitle, '');
+  const base = clean(
+    (stripped || rawTitle)
+      .replace(/\s*(?:第\s*[0-9一二三四五六七八九十百]+\s*[季部期]|Season\s*\d+|S\d{1,2})\s*$/i, '')
+      .replace(/[：:]\s*[^：:]+$/, '')
+  );
+  if (base && base.length >= 2 && base !== rawTitle && base !== stripped) add(base, '');
+  return list.slice(0, 3);
+}
+
 async function fetchDanmaku(title, year, ep) {
-  if (!title) return { items: [] };
-  const url = DANMAKU_PROXY + '/dm?title=' + encodeURIComponent(title) + '&year=' + encodeURIComponent(year || '') + '&ep=' + encodeURIComponent(String(ep || 1));
-  try {
-    const res = await host.http.get(url, { responseType: 'text', timeout: 12000, headers: { 'User-Agent': UA } });
-    const body = String((res && res.body) || '').trim();
-    if (!body) return { items: [] };
-    if (body.charAt(0) === '<') return { xml: body };
-    const j = JSON.parse(body);
-    if (j && Array.isArray(j.comments)) return { items: parseDandanComments(j.comments) };
-    if (j && Array.isArray(j.items)) return { items: j.items };
-  } catch (e) {}
-  return { items: [] };
+  const cands = danmakuCandidates(title, year);
+  if (!cands.length) return { items: [], truncated: false };
+  const epStr = String(ep || 1);
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i];
+    const url = DANMAKU_PROXY + '/dm?title=' + encodeURIComponent(c.title) + '&year=' + encodeURIComponent(c.year) + '&ep=' + encodeURIComponent(epStr);
+    try {
+      const res = await host.http.get(url, { responseType: 'text', timeout: 25000, headers: { 'User-Agent': UA } });
+      if (!res || res.status < 200 || res.status >= 300) {
+        host.log('[danmaku] HTTP ' + (res ? res.status : 0) + '：' + c.title + ' ep=' + epStr);
+        return { items: [], truncated: false };
+      }
+      const body = String(res.body || '').trim();
+      if (!body) continue;
+      if (body.charAt(0) === '<') {
+        if (body.indexOf('<d ') >= 0) {
+          host.log('[danmaku] 命中 XML 弹幕：' + c.title + ' ep=' + epStr);
+          return { xml: body };
+        }
+        continue;
+      }
+      const j = JSON.parse(body);
+      if (j && Array.isArray(j.comments) && j.comments.length) {
+        const items = parseDandanComments(j.comments);
+        if (items.length) {
+          host.log('[danmaku] 命中 ' + items.length + ' 条：' + c.title + ' ep=' + epStr);
+          return { items, truncated: j.comments.length > 12000 };
+        }
+      }
+      if (j && Array.isArray(j.items) && j.items.length) {
+        host.log('[danmaku] 命中 ' + j.items.length + ' 条：' + c.title + ' ep=' + epStr);
+        return { items: j.items, truncated: Boolean(j.truncated) };
+      }
+    } catch (e) {
+      host.log('[danmaku] 请求异常：' + (e && e.message ? e.message : e) + '（' + c.title + ' ep=' + epStr + '）');
+      return { items: [], truncated: false };
+    }
+  }
+  host.log('[danmaku] 未匹配到弹幕：' + clean(title) + ' ep=' + epStr);
+  return { items: [], truncated: false };
 }
 
 async function getHtml(url, referer) {

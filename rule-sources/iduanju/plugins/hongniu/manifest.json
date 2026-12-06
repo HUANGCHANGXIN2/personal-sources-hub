@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.idj.hongniu",
   "name": "红牛影视｜直连",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -42,7 +42,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-WAI94SqWyjBPD656Eio0L0i48ZPAzk31zn/NZNAxcAU="
+      "main.js": "sha256-Esh7L6WH7bb7GaofKWFCXILlIc25E7aCsMOkloyLztI="
     }
   }
 }

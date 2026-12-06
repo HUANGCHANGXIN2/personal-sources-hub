@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.idj.xfdmnext",
   "name": "稀饭动漫Next｜动漫",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -42,7 +42,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-bfvMuFiyUcGmSqRmEBgJ4lL9qN33wBPjUJ9zRZk0FvM="
+      "main.js": "sha256-O5qRJNkUxislcnlDP3ktJVeinHdalguaxA7BE6V8ZkM="
     }
   }
 }

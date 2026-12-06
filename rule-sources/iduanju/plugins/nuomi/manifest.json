@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.idj.nuomi",
   "name": "糯米影视｜直连",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -52,7 +52,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-HU5yYwjA80kI6QNrqy0wfcmIYmWL4/IpRoRwKcKw958="
+      "main.js": "sha256-CfGEMSfIe5yQ6F7HHeCR5jsg+KxZvDB3Hp/tqB+CDmw="
     }
   }
 }

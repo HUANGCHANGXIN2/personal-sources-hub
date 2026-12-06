@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.idj.7sefun",
   "name": "七色番｜动漫",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -48,7 +48,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-JZz48rrO1LaIwD86plva8njzj0GhkAj9Vl5eer20aOk="
+      "main.js": "sha256-jKEBlafTxB+m4esYKSlf0pGhen4MFqd8Bj62VRiEgs8="
     }
   }
 }

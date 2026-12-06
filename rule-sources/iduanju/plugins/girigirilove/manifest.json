@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.personalhub.idj.girigirilove",
   "name": "GiriGiriLove｜动漫",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HUANGCHANGXIN2"
   },
@@ -37,7 +37,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-YBr1q1+NOJYbICqWs897RXwLJ38h89MthUJsaQDVDRE="
+      "main.js": "sha256-/rRRXoo/dvhFuxkKlMxX4u+0ttL4j1ENZPf33ghu13U="
     }
   }
 }

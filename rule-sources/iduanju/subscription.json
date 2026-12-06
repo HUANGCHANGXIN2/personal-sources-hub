@@ -7,7 +7,7 @@
       "manifest": "./plugins/bttwoo/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "两个BT 1080P 无广告高码直连，支持类型/地区/年份/画质/排序五维筛选与弹幕"
     },
     {
@@ -16,7 +16,7 @@
       "manifest": "./plugins/hongniu/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "12 万全库兜底、高码无切片广告直连（已过滤低质分类），支持多分类筛选与弹幕"
     },
     {
@@ -25,7 +25,7 @@
       "manifest": "./plugins/nuomi/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "电影/连续剧/综艺/动漫直连 m3u8 补充源，内置弹幕"
     },
     {
@@ -34,7 +34,7 @@
       "manifest": "./plugins/xfdmnext/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "稀饭动漫 Next 1080P MP4 番剧主力，直连签发 + 多维筛选 + 弹幕"
     },
     {
@@ -43,7 +43,7 @@
       "manifest": "./plugins/girigirilove/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "自建无广告 HLS 日漫/剧场版主力，支持类型/季度/年份/排序筛选与弹幕"
     },
     {
@@ -52,7 +52,7 @@
       "manifest": "./plugins/7sefun/manifest.json",
       "type": "video",
       "adult": false,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "优先 B 线 1080P MP4 直出 + 跨线自动回退，支持类型/地区/年份/排序筛选与弹幕"
     },
     {
