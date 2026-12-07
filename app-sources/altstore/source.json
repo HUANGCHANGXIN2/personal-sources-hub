@@ -18,6 +18,24 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.15",
+          "buildVersion": "16",
+          "date": "2026-12-06",
+          "localizedDescription": "1.0.15：热修 WebDAV Sync v2 大体积书源/附件同步触发 OOM 与峰值内存放大：iOS 同步归档改为仅按顶层 prefs 键浅拷贝后编码，避免整份 Base64 书源/插件/附件深拷贝。Android 同步峰值内存优化与 largeHeap 为 Android 变化。包内版本为 1.0.15 build 16。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.15-release/STV-1.0.15b16-unsigned.ipa",
+          "size": 60637483,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.14",
+          "buildVersion": "15",
+          "date": "2026-12-06",
+          "localizedDescription": "1.0.14：修复 iOS 短剧播放中黑屏但声音/弹幕继续，新增渲染面健康检测与黑屏自愈，持续异常保留时间戳自动切内核或原地重开；修复偶发 -1004 与 MPV (-17) 代理异常，本地代理断开自动重建端口无缝续播；横竖屏与长时播放音画同步加固；三端 TVBox 多仓/多组 lives 直播源、音乐自动切源与沉浸全屏覆盖；红果观看进度双向同步与清空保护。本版 Android 原生 TDLib、Android 6 TLS 与 TV 模式优化为 Android 变化。包内版本为 1.0.14 build 15。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.14-release/STV-1.0.14b15-unsigned.ipa",
+          "size": 60637231,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.13",
           "buildVersion": "14",
           "date": "2026-12-04",
@@ -128,6 +146,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.43",
+          "buildVersion": "82",
+          "date": "2026-12-07",
+          "localizedDescription": "“正在播放”新增免费的“黑胶唱机”样式：3D 唱机旁是由播放队列排成的唱片架，封套取自歌曲封面，可选唱片播放；已登录网盘与媒体服务器归入“点播源 › 网盘”各占图块，全局搜索仍可搜；iPhone/iPad 播放器新增画面比例菜单（原始、16:9、4:3）；已下载剧集播放时可直接选集并保留弹幕，iPhone 可设离线缓存竖屏播放；片头片尾时间经 iCloud 同步；另有 FLAC 在线音频、哔哩哔哩约 20 分钟停止、特殊音轨 MKV、4K HLG 直播、发现/现在观看滚动、播出时间表默认全部地区、.srt/.ass 字幕识别等改进（Apple TV 打开失败自动重试为 tvOS 变化）。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.43/Yingxia-1.8.43-ios.ipa",
+          "size": 213325983,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.42",
           "buildVersion": "81",
