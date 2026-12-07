@@ -293,6 +293,41 @@
           "minOSVersion": "15.0"
         }
       ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [
+          "aps-environment"
+        ],
+        "privacy": {
+          "NSCameraUsageDescription": "Zangetsu uses the camera to scan the pairing QR code on your TV, and when you take a profile picture.",
+          "NSFaceIDUsageDescription": "Unlock a locked profile with Face ID or fingerprint.",
+          "NSLocalNetworkUsageDescription": "Connect your phone and TV to control Zangetsu and continue playback.",
+          "NSLocationWhenInUseUsageDescription": "Zangetsu does not use your location. A linked library references location APIs, so iOS requires this explanation.",
+          "NSMicrophoneUsageDescription": "Zangetsu uses the microphone only when you start voice search.",
+          "NSPhotoLibraryAddUsageDescription": "Zangetsu saves player screenshots and manga pages to your photo library when you choose Save.",
+          "NSPhotoLibraryUsageDescription": "Zangetsu uses your photo library so you can choose a profile picture and save screenshots or manga pages to Photos.",
+          "NSSpeechRecognitionUsageDescription": "Turn your spoken title into text for voice search. Speech may be processed by Apple’s speech service."
+        }
+      },
+      "bundleIdentifier": "com.spyou.zangetsu",
+      "category": "entertainment",
+      "developerName": "Spyou",
+      "iconURL": "https://raw.githubusercontent.com/Spyou/Zangetsu/main/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "localizedDescription": "免费开源的跨平台聚合客户端（iOS 15+）：动漫、影视、漫画与轻小说一站管理，自带 JavaScript 片源、播放器、下载与观看进度/追踪同步；iOS 版受系统限制不能加载 CloudStream、Aniyomi、Mihon 扩展。App 本身不托管任何内容，需自行添加片源。IPA 为官方 GitHub Release 发布包，侧载请自行重签。",
+      "name": "Zangetsu",
+      "subtitle": "动漫 / 影视 / 漫画 / 轻小说聚合客户端",
+      "versions": [
+        {
+          "version": "2.3.7",
+          "buildVersion": "23703",
+          "date": "2026-11-30",
+          "localizedDescription": "2.3.7：详情页新增 Overview 与 Episodes 页签，订阅剧集与通知列表可随账号同步，新增在线字幕搜索、字幕时序与翻译控制、睡眠定时，主页与资料库加载和布局改进（原生 Android 播放器、Android TV 遥控等为对应平台变化）。包内版本为 2.3.7 build 23703，最低 iOS 15，请自行重签侧载。",
+          "downloadURL": "https://github.com/Spyou/Zangetsu/releases/download/v2.3.7/Zangetsu-v2.3.7-iOS.ipa",
+          "size": 50443443,
+          "minOSVersion": "15.0"
+        }
+      ]
     }
   ],
   "description": "个人整理维护的 AltStore / SideStore 软件源，仅收录开源或官方发布的免费客户端，仅供参考和个人使用。",
@@ -300,7 +335,8 @@
     "com.local.STV",
     "com.jo32.yingxia.ios",
     "com.asterlink.app",
-    "dev.piko.pikpak.ios"
+    "dev.piko.pikpak.ios",
+    "com.spyou.zangetsu"
   ],
   "identifier": "com.personal.sources-hub.altstore",
   "name": "Personal Sources Hub",
