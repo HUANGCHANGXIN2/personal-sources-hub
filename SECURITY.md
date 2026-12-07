@@ -36,11 +36,11 @@
 
 ---
 
-## 4. 规则源（`rule-sources/tvbox/`）安全规范
+## 4. 规则源（`rule-sources/yingxia/` 与 `rule-sources/iduanju/`）安全规范
 
-1. **二进制 JAR 风险**：`jar/fan.txt` 由 `tvbox-jar.json` / `tvbox-fongmi.json` 引用（仅供 `csp_*` JAR 站点使用）；虽已在 `tvbox-jar.json` 中通过 `;md5;fa149671d3bfb3a718b98c77f47cef45` 锁定校验和防止篡改，但仍属于非源码构建的第三方二进制，仅建议在独立/受控播放器环境中使用。
-2. **网盘凭据红线**：`rule-sources/tvbox/tvfan/Cloud-drive.txt` 必须保持纯注释空模板，严禁提交真实网盘 Cookie / Token。
-3. **明文 HTTP 直播源提示**：`tvbox-jar.json` 中的部分第三方直播源（如 `http://193.123.86.190:14888/...`）使用明文 HTTP 或自定义 `hosts` 映射，存在链路劫持与可用性波动风险，请勿在其中传输任何个人敏感数据。
+1. **二进制 JAR 风险**：`yingxia/jar/fan.txt` 由 `yingxia/api.json` 引用（仅供 `csp_*` JAR 站点使用）；推送前校验脚本会核对 MD5 防止篡改，但仍属于非源码构建的第三方二进制，仅建议在独立/受控播放器环境中使用。
+2. **网盘凭据红线**：`rule-sources/yingxia/tvfan/Cloud-drive.txt` 必须保持纯注释空模板，严禁提交真实网盘 Cookie / Token。
+3. **明文 HTTP 直播源提示**：`yingxia/api.json` 中的部分第三方直播源使用明文 HTTP 或自定义 `hosts` 映射，存在链路劫持与可用性波动风险，请勿在其中传输任何个人敏感数据。
 
 ---
 
@@ -55,6 +55,6 @@ python3 scripts/validate_all.py
 确认以下检查全部通过：
 
 - [ ] `app-sources/altstore/source.json` 结构合法，所有 `downloadURL` 均为 HTTPS 且版本元数据完整。
-- [ ] `rule-sources/tvbox/tvbox-jar.json` 所有相对路径脚本存在，且 `jar/fan.txt` 的 MD5 与配置一致。
-- [ ] `rule-sources/tvbox/tvfan/Cloud-drive.txt` 不包含任何非注释行（无真实网盘凭据）。
+- [ ] `rule-sources/yingxia/api.json` 所有相对路径脚本存在，且 `yingxia/jar/fan.txt` 的 MD5 与配置一致；`rule-sources/iduanju/subscription.json` 插件 manifest 与 sha256 校验通过。
+- [ ] `rule-sources/yingxia/tvfan/Cloud-drive.txt` 不包含任何非注释行（无真实网盘凭据）。
 - [ ] 全仓库敏感信息扫描未检出 Token、私钥或个人凭据。
