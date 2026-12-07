@@ -328,6 +328,34 @@
           "minOSVersion": "15.0"
         }
       ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSFaceIDUsageDescription": "Authenticate to unlock HentaiPark.",
+          "NSPhotoLibraryAddUsageDescription": "Save selected images to your photo library.",
+          "NSPhotoLibraryUsageDescription": "Save selected images to the HentaiPark album in your photo library."
+        }
+      },
+      "bundleIdentifier": "com.hentaipark.hentaiPark",
+      "category": "entertainment",
+      "developerName": "twobirdsfly",
+      "iconURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "localizedDescription": "开源成人内容聚合客户端（18+，iOS 15+）：汇聚本子、里番、JAV、写真、视频、小说与游戏，跨站检索、阅读、观看与收藏一站完成；内容来自第三方站点，App 本身不托管原站内容。iOS 版功能尚不及 Android 版，IPA 为官方 GitHub Release 未签名包，侧载请自行重签。",
+      "name": "HentaiPark",
+      "subtitle": "成人内容聚合客户端（18+）",
+      "versions": [
+        {
+          "version": "0.15.6",
+          "buildVersion": "87",
+          "date": "2026-12-05",
+          "localizedDescription": "0.15.6：修复查看开源许可证后界面变英文、检查更新提示“软件版本信息无效”等问题，Pornhub 插件更新至 0.0.14（作者页逐页浏览完整视频列表）；Android 队列播放与 Windows 相关修复为对应平台变化。包内版本为 0.15.6 build 87，最低 iOS 15，请自行重签侧载。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.15.6/HentaiPark-0.15.6-87-ios-arm64-unsigned.ipa",
+          "size": 18053575,
+          "minOSVersion": "15.0"
+        }
+      ]
     }
   ],
   "description": "个人整理维护的 AltStore / SideStore 软件源，仅收录开源或官方发布的免费客户端，仅供参考和个人使用。",
@@ -336,7 +364,8 @@
     "com.jo32.yingxia.ios",
     "com.asterlink.app",
     "dev.piko.pikpak.ios",
-    "com.spyou.zangetsu"
+    "com.spyou.zangetsu",
+    "com.hentaipark.hentaiPark"
   ],
   "identifier": "com.personal.sources-hub.altstore",
   "name": "Personal Sources Hub",
