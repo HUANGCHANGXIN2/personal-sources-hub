@@ -13,7 +13,7 @@
 |---|---|---|
 | **AltStore Source JSON** | `app-sources/altstore/source.json` | Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/app-sources/altstore/source.json` |
 
-> 当前收录 4 款应用，详见 [app-sources/README.md](./app-sources/README.md)。
+> 当前收录 5 款应用，详见 [app-sources/README.md](./app-sources/README.md)。
 
 ### 二、规则源（按客户端独立维护）
 
