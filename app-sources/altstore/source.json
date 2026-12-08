@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.18",
+          "buildVersion": "19",
+          "date": "2026-12-07",
+          "localizedDescription": "1.0.18：移除首页底部 36pt 渐变遮罩，消除悬浮胶囊导航栏两侧露出底色残余的问题。含 1.0.16–1.0.17 的修复：iOS 浅色主题全屏状态栏异常与黑白闪烁、偶发底部导航栏消失、详情页右滑返回闪退、音乐页「每日推荐 / 私人 FM」卡片等高、汽水音乐扫码登录、长视频拖动进度条回跳，以及详情页换源取消片源数限制；HyperOS 冷启动与自动旋转等为 Android 变化。包内版本为 1.0.18 build 19。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.18-release/STV-1.0.18b19-unsigned.ipa",
+          "size": 60656020,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.15",
           "buildVersion": "16",
           "date": "2026-12-06",
@@ -146,6 +155,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.44",
+          "buildVersion": "83",
+          "date": "2026-12-08",
+          "localizedDescription": "搜索结果、观看记录、下载、漫画书架、缓存资料与电视节目单改存设备上的小型数据库，搜索上千个源不再因内存不足退出，保存进度写入更少；从迷你播放器打开“正在播放”更流畅，播放器样式关闭后释放内存；视频加载缓慢时点按提示可打开线路列表换线，锁定倍速延续到下一集，顶部和底部弹幕显示更及时；助手服务商可从列表选择并自动填好服务器地址与接口格式；订阅可上下移、作品源列表可直接隐藏源、分类标签可排序或隐藏，Telegram 频道可搜索历史消息且网盘链接可直接播放；iPhone/iPad 小说滚动更流畅，本地缓存列出已保存章节，漫画沿用上次阅读模式；有声书、电台和播客可调播放速度，简繁转换在所有播放器样式中可用；每个标签页保留自己的页面。Mac 右键播放器选项与 Mac/Apple TV 画面比例为对应平台变化。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.44/Yingxia-1.8.44-ios.ipa",
+          "size": 213679959,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.43",
           "buildVersion": "82",
@@ -284,6 +302,15 @@
       "subtitle": "PikPak 第三方客户端",
       "versions": [
         {
+          "version": "1.7.1",
+          "buildVersion": "1007001",
+          "date": "2026-12-07",
+          "localizedDescription": "1.7.1：修复 iOS 内置播放器解析音轨或字幕语言名称时闪退；分享预览面板支持关注或取消关注他人分享，「我的分享」新增「已关注」列表，可集中查看并定位已保存的文件或目录；修复部分网络请求提前取消或移交响应体时连接回收异常；iOS 包升级至 iOS 27.2 SDK 构建。macOS 播放窗口与 Android 视频双指缩放为对应平台变化。包内版本为 1.7.1 build 1007001。IPA 未签名（最低 iOS 15，实验性），请自行重签侧载。",
+          "downloadURL": "https://github.com/NihilDigit/piko/releases/download/v1.7.1/piko-ios-arm64-1.7.1.ipa",
+          "size": 28979681,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.7.0",
           "buildVersion": "1007000",
           "date": "2026-12-01",
@@ -334,8 +361,7 @@
         "entitlements": [],
         "privacy": {
           "NSFaceIDUsageDescription": "Authenticate to unlock HentaiPark.",
-          "NSPhotoLibraryAddUsageDescription": "Save selected images to your photo library.",
-          "NSPhotoLibraryUsageDescription": "Save selected images to the HentaiPark album in your photo library."
+          "NSPhotoLibraryAddUsageDescription": "Save the selected page to your photo library."
         }
       },
       "bundleIdentifier": "com.hentaipark.hentaiPark",
@@ -346,6 +372,15 @@
       "name": "HentaiPark",
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
+        {
+          "version": "0.16.1",
+          "buildVersion": "90",
+          "date": "2026-12-07",
+          "localizedDescription": "0.16.1：每个站点可单独设置 User-Agent、添加 HTTPS 请求头和手动导入 Cookie；修复 iOS 打开部分站点完成原站验证后仍无法重新读取内容，以及 SWAG 短视频在原生播放器中停在首帧或无法起播。含 0.16.0 的 iPhone/iPad 原生客户端（书库、收藏、阅读、播放与站点插件）、JMComic 插件更新至 0.0.14、色文网更新至 0.0.12；Android 与 Windows/Web 界面更新为对应平台变化。包内版本为 0.16.1 build 90，最低 iOS 15，请自行重签侧载。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.16.1/HentaiPark-0.16.1-90-ios-arm64-unsigned.ipa",
+          "size": 15545295,
+          "minOSVersion": "15.0"
+        },
         {
           "version": "0.15.6",
           "buildVersion": "87",
