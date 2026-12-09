@@ -1,13 +1,23 @@
 // 稀饭动漫Next｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 直连稀饭动漫公开 Supabase 接口与播放签发接口，含多线路重试与弹幕。
+// 直连稀饭动漫公开 Supabase 多镜像接口与播放签发接口，含缓存、限流切换、跨线路容灾与弹幕（纯 parse:0 直连）。
 
 import { MOBILE_UA as UA, clean, dmOf, dmRoad, parseJson } from './_common.js';
 
 const HOST = 'https://next.xifanacg.com';
-const REST = 'https://api.xifanacg.com/rest/v1';
-const RPC = 'https://api.xifanacg.com/rest/v1/rpc';
-const PLAYBACK_API = 'https://api.xifanacg.com/functions/v1/issue-web-playback';
 const API_KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
+
+// 稀饭动漫官网前端内置的公开 Supabase 多线路节点，任一节点限流或超时时自动无缝切换
+const API_BASES = [
+    'https://api.xifanacg.com',
+    'https://supa.xifanacg.com',
+    'https://api2.xifandm.net',
+    'https://rzmsnqblptbceicadbyd.galentwww.cn',
+];
+
+let activeApiIdx = 0;
+const rateLimitedUntil = {};
+const playbackCache = {};
+const playbackCacheOrder = [];
 
 const CLASSES = [
     { type_id: 'all', type_name: '全部' },
@@ -105,6 +115,52 @@ function apiHeaders(extra) {
     );
 }
 
+function orderedApiBases() {
+    const now = Date.now();
+    const healthy = [];
+    const cooled = [];
+    for (let i = 0; i < API_BASES.length; i++) {
+        const idx = (activeApiIdx + i) % API_BASES.length;
+        const base = API_BASES[idx];
+        const until = rateLimitedUntil[base] || 0;
+        if (until > now) cooled.push({ idx, base, until });
+        else healthy.push({ idx, base });
+    }
+    cooled.sort((a, b) => a.until - b.until);
+    return healthy.concat(cooled);
+}
+
+function markBaseRateLimited(base, retryAfterSec) {
+    const sec = Math.max(15, Math.min(Number(retryAfterSec) || 60, 1800));
+    rateLimitedUntil[base] = Date.now() + sec * 1000;
+}
+
+function requestApi(subpath, options) {
+    const candidates = orderedApiBases();
+    let lastRes = null;
+    for (let i = 0; i < candidates.length; i++) {
+        const cand = candidates[i];
+        const res = req(`${cand.base}${subpath}`, options);
+        lastRes = res;
+        const code = res ? res.code : 0;
+        if (code >= 200 && code < 300) {
+            activeApiIdx = cand.idx;
+            return res;
+        }
+        if (code === 429) {
+            const data = parseJson(res && res.content, null);
+            markBaseRateLimited(cand.base, data && data.retry_after);
+            continue;
+        }
+        if (code === 0 || code >= 500) {
+            continue;
+        }
+        // 4xx（除 429）属于业务状态，无需切换镜像重放
+        return res;
+    }
+    return lastRes;
+}
+
 function toVod(row) {
     const epInfo = row.remarks
         || (row.is_finished && row.total_episodes
@@ -123,11 +179,11 @@ function toVod(row) {
 }
 
 function postRpc(name, payload) {
-    const res = req(`${RPC}/${name}`, {
+    const res = requestApi(`/rest/v1/rpc/${name}`, {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
-        timeout: 18000,
+        timeout: 15000,
     });
     if (!res || res.code < 200 || res.code >= 300) {
         throw new Error(`稀饭动漫接口 ${name} 返回 HTTP ${res ? res.code : 0}`);
@@ -176,9 +232,9 @@ function queryCategory(tid, pg, extend) {
     };
     params.push(`order=${sortMap[ex.sort] || 'last_episode_available_at.desc.nullslast,updated_at.desc'}`);
 
-    const res = req(`${REST}/animes?${params.join('&')}`, {
+    const res = requestApi(`/rest/v1/animes?${params.join('&')}`, {
         headers: apiHeaders({ Prefer: 'count=exact' }),
-        timeout: 18000,
+        timeout: 15000,
     });
     if (!res || res.code < 200 || res.code >= 300) {
         throw new Error(`稀饭动漫列表接口返回 HTTP ${res ? res.code : 0}`);
@@ -230,6 +286,21 @@ async function detail(id) {
     const anime = data.anime || {};
     const sources = Array.isArray(data.sources) ? data.sources : [];
 
+    // 记录每集可用的全部 source_id，便于单线路失效时无感切线容灾
+    const epSourcesMap = {};
+    for (let si = 0; si < sources.length; si++) {
+        const s = sources[si];
+        const sid = Number(s && s.id);
+        if (!sid) continue;
+        const rawEps = Array.isArray(s.episodes) ? s.episodes : [];
+        for (let ei = 0; ei < rawEps.length; ei++) {
+            const epId = rawEps[ei] && rawEps[ei].id;
+            if (!epId) continue;
+            if (!epSourcesMap[epId]) epSourcesMap[epId] = [];
+            if (epSourcesMap[epId].indexOf(sid) < 0) epSourcesMap[epId].push(sid);
+        }
+    }
+
     const playFrom = [];
     const playUrl = [];
     for (let si = 0; si < sources.length; si++) {
@@ -241,7 +312,11 @@ async function detail(id) {
             const label = ep.episode_number != null
                 ? `第${ep.episode_number}集`
                 : clean(ep.title || `第${ei + 1}集`);
-            const playId = `${anime.id || numericId}:${ep.id}:${s.id}`;
+            const allSids = epSourcesMap[ep.id] || [s.id];
+            const altSids = allSids.filter((x) => Number(x) !== Number(s.id));
+            const playId = altSids.length
+                ? `${anime.id || numericId}:${ep.id}:${s.id}:${altSids.join(',')}`
+                : `${anime.id || numericId}:${ep.id}:${s.id}`;
             eps.push(`${label.replace(/[#\$]/g, ' ')}$${playId}`);
         }
         if (eps.length) {
@@ -302,14 +377,51 @@ function buildPlayHeaders(streamUrl) {
     return { 'User-Agent': UA };
 }
 
+function readCachedPlayback(episodeId, sourceId) {
+    const key = `${episodeId}:${sourceId}`;
+    const entry = playbackCache[key];
+    if (!entry) return null;
+    if (Date.now() >= entry.expiresAt) {
+        delete playbackCache[key];
+        return null;
+    }
+    return entry;
+}
+
+function writeCachedPlayback(episodeId, sourceId, url, expiresAtUnix) {
+    const key = `${episodeId}:${sourceId}`;
+    const now = Date.now();
+    const expMs = Number.isFinite(Number(expiresAtUnix)) && Number(expiresAtUnix) > 0
+        ? Math.max(now + 60 * 1000, Number(expiresAtUnix) * 1000 - 30 * 1000)
+        : now + 10 * 60 * 1000;
+    if (!playbackCache[key]) {
+        playbackCacheOrder.push(key);
+        if (playbackCacheOrder.length > 64) {
+            const oldest = playbackCacheOrder.shift();
+            if (oldest) delete playbackCache[oldest];
+        }
+    }
+    playbackCache[key] = {
+        url,
+        header: buildPlayHeaders(url),
+        expiresAt: expMs,
+    };
+}
+
 function tryIssuePlayback(episodeId, sourceId) {
+    const cached = readCachedPlayback(episodeId, sourceId);
+    if (cached) {
+        return { url: cached.url, header: cached.header, code: 200 };
+    }
+
     const payload = { action: 'fallback', episode_id: episodeId };
-    if (sourceId) payload.source_id = sourceId;
-    const res = req(PLAYBACK_API, {
+    if (sourceId > 0) payload.source_id = sourceId;
+
+    const res = requestApi('/functions/v1/issue-web-playback', {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
-        timeout: 18000,
+        timeout: 15000,
     });
     const code = res ? res.code : 0;
     const data = parseJson(res && res.content, null);
@@ -317,14 +429,21 @@ function tryIssuePlayback(episodeId, sourceId) {
         const cands = Array.isArray(data.candidates) ? data.candidates : [];
         let chosen = null;
         for (let i = 0; i < cands.length; i++) {
-            if (Number(cands[i].source_id) === Number(sourceId)) {
-                chosen = cands[i];
-                break;
+            const c = cands[i];
+            if (c && c.url && c.source_id) {
+                const cUrl = safeMediaUrl(c.url);
+                if (cUrl) writeCachedPlayback(episodeId, Number(c.source_id), cUrl, data.expires_at);
+            }
+            if (Number(c && c.source_id) === Number(sourceId)) {
+                chosen = c;
             }
         }
         if (!chosen && cands.length) chosen = cands[0];
         const streamUrl = safeMediaUrl((chosen && chosen.url) || data.master_playlist || data.url || '');
-        if (streamUrl) return { url: streamUrl, code };
+        if (streamUrl) {
+            writeCachedPlayback(episodeId, sourceId, streamUrl, data.expires_at);
+            return { url: streamUrl, header: buildPlayHeaders(streamUrl), code };
+        }
     }
     return { url: '', code, error: (data && data.error) || '' };
 }
@@ -333,33 +452,40 @@ async function play(flag, id) {
     const dm = dmOf(id);
     const rawId = clean(dm.id);
     const parts = rawId.split(':');
-    if (parts.length !== 3) {
+    if (parts.length < 3) {
         return json({ parse: 0, url: '', danmaku: dm.danmaku, msg: '无效的稀饭动漫剧集参数' });
     }
-    const animeId = parseInt(parts[0], 10);
     const episodeId = parseInt(parts[1], 10);
     const sourceId = parseInt(parts[2], 10);
+    const altSids = parts[3]
+        ? parts[3].split(',').map((s) => parseInt(s, 10)).filter((n) => n > 0 && n !== sourceId)
+        : [];
 
-    // 1. 优先直连稀饭官方播放签发接口
+    // 1. 优先签发当前选定线路（自动在 4 个官方 Supabase 节点间容灾切换）
     const first = tryIssuePlayback(episodeId, sourceId);
     if (first.url) {
-        return json({ parse: 0, url: first.url, danmaku: dm.danmaku, header: buildPlayHeaders(first.url) });
+        return json({ parse: 0, url: first.url, danmaku: dm.danmaku, header: first.header });
     }
 
-    // 2. 指定线路无结果时，去掉 source_id 重试获取任意可用线路
-    if (sourceId && first.code !== 429 && first.code !== 0) {
-        const retry = tryIssuePlayback(episodeId, 0);
-        if (retry.url) {
-            return json({ parse: 0, url: retry.url, danmaku: dm.danmaku, header: buildPlayHeaders(retry.url) });
+    // 2. 当前线路不可用时，依次尝试本集其他可用 source_id（绝不返回 parse:1 网页地址）
+    if (first.code !== 429) {
+        for (let i = 0; i < altSids.length; i++) {
+            const retry = tryIssuePlayback(episodeId, altSids[i]);
+            if (retry.url) {
+                return json({ parse: 0, url: retry.url, danmaku: dm.danmaku, header: retry.header });
+            }
+            if (retry.code === 429) break;
         }
     }
 
-    // 3. 最终兜底：交给映匣内置网页嗅探
+    const reason = first.code === 429
+        ? '稀饭动漫播放接口当前触发频率限制，请稍等片刻后重试'
+        : `稀饭动漫播放签发暂不可用（${first.error || `HTTP ${first.code}`}），请切换其他线路重试`;
     return json({
-        parse: 1,
-        url: `${HOST}/anime/${animeId}/play/${episodeId}`,
+        parse: 0,
+        url: '',
         danmaku: dm.danmaku,
-        header: { 'User-Agent': UA, Referer: `${HOST}/` },
+        msg: reason,
     });
 }
 

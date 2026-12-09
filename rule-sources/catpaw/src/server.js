@@ -10,6 +10,7 @@ function sendJson(res, status, data) {
   const payload = typeof data === 'string' ? data : JSON.stringify(data === undefined ? {} : data);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': String(Buffer.byteLength(payload, 'utf8')),
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
@@ -17,10 +18,14 @@ function sendJson(res, status, data) {
   res.end(payload);
 }
 
-async function readJsonBody(req) {
+async function readJsonBody(req, parsedUrl) {
   const method = String(req.method || 'GET').toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
-    return {};
+    const out = {};
+    if (parsedUrl && parsedUrl.searchParams) {
+      for (const [k, v] of parsedUrl.searchParams.entries()) out[k] = v;
+    }
+    return out;
   }
   const chunks = [];
   let total = 0;
@@ -32,7 +37,13 @@ async function readJsonBody(req) {
     chunks.push(chunk);
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim();
-  if (!raw) return {};
+  if (!raw) {
+    const out = {};
+    if (parsedUrl && parsedUrl.searchParams) {
+      for (const [k, v] of parsedUrl.searchParams.entries()) out[k] = v;
+    }
+    return out;
+  }
   try {
     return JSON.parse(raw);
   } catch (_) {
@@ -188,11 +199,13 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
     };
   }
 
-  async function handleSpiderAction(site, action, req, res) {
-    const body = await readJsonBody(req);
+  async function handleSpiderAction(site, action, req, res, parsedUrl) {
+    const body = await readJsonBody(req, parsedUrl);
     const ctx = buildContext();
+    const act = String(action || '').trim();
+    const actLower = act.toLowerCase();
 
-    if (action === 'init') {
+    if (actLower === 'init') {
       if (typeof site.init === 'function') {
         const result = await site.init(body, ctx);
         sendJson(res, 200, normalizeResult(result, {}));
@@ -202,7 +215,7 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
       return;
     }
 
-    if (action === 'home') {
+    if (actLower === 'home') {
       if (typeof site.home !== 'function') {
         sendJson(res, 200, { class: [], filters: {}, list: [] });
         return;
@@ -213,11 +226,19 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
         filters: {},
         list: [],
       });
+      if ((!Array.isArray(result.list) || result.list.length === 0) && typeof site.homeVod === 'function') {
+        try {
+          const hv = normalizeResult(await site.homeVod(ctx), { list: [] });
+          if (Array.isArray(hv.list) && hv.list.length > 0) {
+            result.list = hv.list;
+          }
+        } catch (_) {}
+      }
       sendJson(res, 200, result);
       return;
     }
 
-    if (action === 'homeVod') {
+    if (actLower === 'homevod') {
       if (typeof site.homeVod === 'function') {
         const result = normalizeResult(await site.homeVod(ctx), { list: [] });
         sendJson(res, 200, result);
@@ -232,7 +253,7 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
       return;
     }
 
-    if (action === 'category') {
+    if (actLower === 'category') {
       if (typeof site.category !== 'function') {
         sendJson(res, 200, { page: 1, pagecount: 1, limit: 0, total: 0, list: [] });
         return;
@@ -240,7 +261,10 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
       const id = body.id !== undefined ? body.id : (body.tid !== undefined ? body.tid : '');
       const page = body.page !== undefined ? body.page : (body.pg !== undefined ? body.pg : 1);
       const filter = body.filter !== undefined ? Boolean(body.filter) : true;
-      const filters = parseFilterObject(body.filters !== undefined ? body.filters : body.extend);
+      const rawFilters = body.filters !== undefined
+        ? body.filters
+        : (body.extend !== undefined ? body.extend : body.ext);
+      const filters = parseFilterObject(rawFilters);
       const result = normalizeResult(
         await site.category({ id, page, filter, filters }, ctx),
         { page: Number(page) || 1, pagecount: 1, limit: 0, total: 0, list: [] }
@@ -249,7 +273,7 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
       return;
     }
 
-    if (action === 'detail') {
+    if (actLower === 'detail') {
       if (typeof site.detail !== 'function') {
         sendJson(res, 200, { list: [] });
         return;
@@ -260,7 +284,7 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
       return;
     }
 
-    if (action === 'search') {
+    if (actLower === 'search') {
       if (typeof site.search !== 'function') {
         sendJson(res, 200, { page: 1, pagecount: 1, limit: 0, total: 0, list: [] });
         return;
@@ -276,7 +300,7 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
       return;
     }
 
-    if (action === 'play') {
+    if (actLower === 'play') {
       if (typeof site.play !== 'function') {
         sendJson(res, 200, { parse: 0, url: '' });
         return;
@@ -289,16 +313,28 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
         url: '',
       });
       if (result && typeof result === 'object') {
+        if (typeof result.header === 'string') {
+          try {
+            result.header = JSON.parse(result.header);
+          } catch (_) {}
+        }
         if (!result.header && result.headers && typeof result.headers === 'object') {
           result.header = result.headers;
         }
-        if (result.parse === undefined) result.parse = 0;
+        result.parse = Number(result.parse) ? 1 : 0;
+        if (
+          result.parse === 1 &&
+          typeof result.url === 'string' &&
+          /\.(?:m3u8|mp4|m4a|flv)(?:\?|$)/i.test(result.url)
+        ) {
+          result.parse = 0;
+        }
       }
       sendJson(res, 200, result);
       return;
     }
 
-    sendJson(res, 404, { code: 404, message: `Unknown spider action: ${action}` });
+    sendJson(res, 404, { code: 404, message: `Unknown spider action: ${act}` });
   }
 
   async function requestHandler(req, res) {
@@ -374,7 +410,7 @@ function createServerApp({ sites = [], configCenter = null } = {}) {
           sendJson(res, 404, { code: 404, message: `Site not found: ${key}` });
           return;
         }
-        await handleSpiderAction(site, action, req, res);
+        await handleSpiderAction(site, action, req, res, parsedUrl);
         return;
       }
 

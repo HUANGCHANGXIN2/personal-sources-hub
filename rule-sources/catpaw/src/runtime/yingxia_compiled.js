@@ -495,12 +495,15 @@ return { init, home, homeVod, category, detail, search, play };
 function create_hdmoli(__runtime, __common) {
   const { req, pdfa, pdfh, pd, local, base64Encode, base64Decode } = __runtime;
 // HDmoli茉莉｜影视 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.hdmoli.me（备用 https://www.hdmoli.org）— 无广告高清影视直连/嗅探 + 类型/地区/年份/排序全筛 + 弹幕
-const { DESKTOP_UA: UA, absUrl, clean, dmOf, dmRoad, extractPlayerAaaa } = __common;
+// 站点: https://www.hdmoli.me（备用 https://www.hdmoli.org）— 无广告高清影视直连解析（SmartPlay AES-128-CBC）+ 全筛 + 弹幕
+const { DESKTOP_UA: UA, absUrl, clean, dmOf, dmRoad, extractPlayerAaaa, parseJson } = __common;
 const CANDIDATE_HOSTS = [
     'https://www.hdmoli.me',
     'https://www.hdmoli.org',
 ];
+
+const SMARTPLAY_API_DEFAULT = 'https://hd.ticktockwow.com/smartplay-cache/api/webvideo_ty.php';
+const ARTPLAYER_SALT = 'RY7e48naFXPsLJC';
 
 let activeHost = '';
 
@@ -559,6 +562,284 @@ const FILTERS = {
         SORT_OPT,
     ],
 };
+
+// -------------------- 纯 JS 密码学原语（兼容 QuickJS 与 Node 18） --------------------
+
+function utf8ToBytes(str) {
+    const s = String(str || '');
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+        let code = s.charCodeAt(i);
+        if (code < 0x80) {
+            out.push(code);
+        } else if (code < 0x800) {
+            out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < s.length) {
+            const next = s.charCodeAt(++i);
+            const cp = ((code - 0xd800) << 10) + (next - 0xdc00) + 0x10000;
+            out.push(
+                0xf0 | (cp >> 18),
+                0x80 | ((cp >> 12) & 0x3f),
+                0x80 | ((cp >> 6) & 0x3f),
+                0x80 | (cp & 0x3f)
+            );
+        } else {
+            out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        }
+    }
+    return out;
+}
+
+function bytesToUtf8(bytes) {
+    let out = '';
+    let i = 0;
+    while (i < bytes.length) {
+        const c = bytes[i++];
+        if (c < 0x80) {
+            out += String.fromCharCode(c);
+        } else if (c >= 0xc0 && c < 0xe0 && i < bytes.length) {
+            out += String.fromCharCode(((c & 0x1f) << 6) | (bytes[i++] & 0x3f));
+        } else if (c >= 0xe0 && c < 0xf0 && i + 1 < bytes.length) {
+            const c2 = bytes[i++];
+            const c3 = bytes[i++];
+            out += String.fromCharCode(((c & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (c3 & 0x3f));
+        } else if (c >= 0xf0 && i + 2 < bytes.length) {
+            const c2 = bytes[i++];
+            const c3 = bytes[i++];
+            const c4 = bytes[i++];
+            const cp = (((c & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((c3 & 0x3f) << 6) | (c4 & 0x3f)) - 0x10000;
+            out += String.fromCharCode(0xd800 | (cp >> 10), 0xdc00 | (cp & 0x3ff));
+        }
+    }
+    return out;
+}
+
+function base64ToBytes(b64) {
+    const table = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const str = String(b64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
+    const out = [];
+    for (let i = 0; i < str.length; i += 4) {
+        const a = table.indexOf(str[i]);
+        const b = table.indexOf(str[i + 1]);
+        const c = str[i + 2] === '=' ? -1 : table.indexOf(str[i + 2]);
+        const d = str[i + 3] === '=' ? -1 : table.indexOf(str[i + 3]);
+        if (a < 0 || b < 0) break;
+        out.push((a << 2) | (b >> 4));
+        if (c >= 0) out.push(((b & 15) << 4) | (c >> 2));
+        if (d >= 0) out.push(((c & 3) << 6) | d);
+    }
+    return out;
+}
+
+const MD5_S = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+];
+const MD5_K = [];
+for (let i = 0; i < 64; i++) {
+    MD5_K.push(Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0);
+}
+
+function md5Hex(input) {
+    const msg = utf8ToBytes(input);
+    const bitLen = msg.length * 8;
+    msg.push(0x80);
+    while (msg.length % 64 !== 56) msg.push(0);
+    const lo = bitLen >>> 0;
+    const hi = Math.floor(bitLen / 0x100000000) >>> 0;
+    msg.push(
+        lo & 0xff, (lo >>> 8) & 0xff, (lo >>> 16) & 0xff, (lo >>> 24) & 0xff,
+        hi & 0xff, (hi >>> 8) & 0xff, (hi >>> 16) & 0xff, (hi >>> 24) & 0xff
+    );
+
+    let a0 = 0x67452301;
+    let b0 = 0xefcdab89;
+    let c0 = 0x98badcfe;
+    let d0 = 0x10325476;
+    const m = new Array(16);
+
+    for (let off = 0; off < msg.length; off += 64) {
+        for (let j = 0; j < 16; j++) {
+            const p = off + j * 4;
+            m[j] = (msg[p] | (msg[p + 1] << 8) | (msg[p + 2] << 16) | (msg[p + 3] << 24)) >>> 0;
+        }
+        let a = a0;
+        let b = b0;
+        let c = c0;
+        let d = d0;
+        for (let i = 0; i < 64; i++) {
+            let f;
+            let g;
+            if (i < 16) {
+                f = (b & c) | (~b & d);
+                g = i;
+            } else if (i < 32) {
+                f = (d & b) | (~d & c);
+                g = (5 * i + 1) % 16;
+            } else if (i < 48) {
+                f = b ^ c ^ d;
+                g = (3 * i + 5) % 16;
+            } else {
+                f = c ^ (b | ~d);
+                g = (7 * i) % 16;
+            }
+            const sum = (a + f + MD5_K[i] + m[g]) >>> 0;
+            const s = MD5_S[i];
+            const rot = ((sum << s) | (sum >>> (32 - s))) >>> 0;
+            a = d;
+            d = c;
+            c = b;
+            b = (b + rot) >>> 0;
+        }
+        a0 = (a0 + a) >>> 0;
+        b0 = (b0 + b) >>> 0;
+        c0 = (c0 + c) >>> 0;
+        d0 = (d0 + d) >>> 0;
+    }
+
+    const words = [a0, b0, c0, d0];
+    let hex = '';
+    for (let i = 0; i < 4; i++) {
+        const w = words[i];
+        for (let j = 0; j < 4; j++) {
+            const byte = (w >>> (j * 8)) & 0xff;
+            hex += (byte < 16 ? '0' : '') + byte.toString(16);
+        }
+    }
+    return hex;
+}
+
+const AES_SBOX = [
+    0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+    0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+    0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+    0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+    0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+    0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+    0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+    0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+    0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+    0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+    0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+    0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+    0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+    0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+    0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+    0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16,
+];
+const AES_INV_SBOX = new Array(256);
+for (let i = 0; i < 256; i++) AES_INV_SBOX[AES_SBOX[i]] = i;
+const AES_RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36];
+
+function gfMul(a, b) {
+    let p = 0;
+    let x = a;
+    let y = b;
+    for (let i = 0; i < 8; i++) {
+        if (y & 1) p ^= x;
+        const hi = x & 0x80;
+        x = (x << 1) & 0xff;
+        if (hi) x ^= 0x1b;
+        y >>>= 1;
+    }
+    return p;
+}
+
+function aes128ExpandKey(keyBytes) {
+    const rk = keyBytes.slice(0, 16);
+    for (let i = 4; i < 44; i++) {
+        let t0 = rk[(i - 1) * 4];
+        let t1 = rk[(i - 1) * 4 + 1];
+        let t2 = rk[(i - 1) * 4 + 2];
+        let t3 = rk[(i - 1) * 4 + 3];
+        if (i % 4 === 0) {
+            const tmp = t0;
+            t0 = AES_SBOX[t1] ^ AES_RCON[i / 4 - 1];
+            t1 = AES_SBOX[t2];
+            t2 = AES_SBOX[t3];
+            t3 = AES_SBOX[tmp];
+        }
+        rk.push(
+            rk[(i - 4) * 4] ^ t0,
+            rk[(i - 4) * 4 + 1] ^ t1,
+            rk[(i - 4) * 4 + 2] ^ t2,
+            rk[(i - 4) * 4 + 3] ^ t3
+        );
+    }
+    return rk;
+}
+
+function aes128DecryptBlock(block, rk) {
+    const s = block.slice(0, 16);
+    for (let i = 0; i < 16; i++) s[i] ^= rk[160 + i];
+
+    for (let round = 9; round >= 0; round--) {
+        // InvShiftRows
+        let t = s[13]; s[13] = s[9]; s[9] = s[5]; s[5] = s[1]; s[1] = t;
+        t = s[2]; s[2] = s[10]; s[10] = t;
+        t = s[6]; s[6] = s[14]; s[14] = t;
+        t = s[3]; s[3] = s[7]; s[7] = s[11]; s[11] = s[15]; s[15] = t;
+        // InvSubBytes + AddRoundKey
+        const base = round * 16;
+        for (let i = 0; i < 16; i++) s[i] = AES_INV_SBOX[s[i]] ^ rk[base + i];
+        // InvMixColumns (except after round 0)
+        if (round > 0) {
+            for (let c = 0; c < 4; c++) {
+                const idx = c * 4;
+                const a0 = s[idx];
+                const a1 = s[idx + 1];
+                const a2 = s[idx + 2];
+                const a3 = s[idx + 3];
+                s[idx] = gfMul(a0, 14) ^ gfMul(a1, 11) ^ gfMul(a2, 13) ^ gfMul(a3, 9);
+                s[idx + 1] = gfMul(a0, 9) ^ gfMul(a1, 14) ^ gfMul(a2, 11) ^ gfMul(a3, 13);
+                s[idx + 2] = gfMul(a0, 13) ^ gfMul(a1, 9) ^ gfMul(a2, 14) ^ gfMul(a3, 11);
+                s[idx + 3] = gfMul(a0, 11) ^ gfMul(a1, 13) ^ gfMul(a2, 9) ^ gfMul(a3, 14);
+            }
+        }
+    }
+    return s;
+}
+
+function aes128CbcDecrypt(cipherB64, keyStr, ivStr) {
+    const cipher = base64ToBytes(cipherB64);
+    if (!cipher.length || cipher.length % 16 !== 0) return '';
+    const keyBytes = utf8ToBytes(keyStr);
+    const ivBytes = utf8ToBytes(ivStr);
+    if (keyBytes.length < 16 || ivBytes.length < 16) return '';
+
+    const rk = aes128ExpandKey(keyBytes);
+    const out = [];
+    let prev = ivBytes.slice(0, 16);
+    for (let off = 0; off < cipher.length; off += 16) {
+        const blk = cipher.slice(off, off + 16);
+        const dec = aes128DecryptBlock(blk, rk);
+        for (let i = 0; i < 16; i++) out.push(dec[i] ^ prev[i]);
+        prev = blk;
+    }
+
+    const pad = out[out.length - 1];
+    if (pad < 1 || pad > 16 || pad > out.length) return '';
+    for (let i = out.length - pad; i < out.length; i++) {
+        if (out[i] !== pad) return '';
+    }
+    return bytesToUtf8(out.slice(0, out.length - pad));
+}
+
+function decryptMoliUrl(rawOrCipher, timestamp) {
+    const text = String(rawOrCipher || '').trim();
+    if (!text) return '';
+    if (/^https?:\/\//i.test(text)) return text;
+    if (!timestamp) return '';
+    const hash = md5Hex(`${timestamp}${ARTPLAYER_SALT}`);
+    const iv = hash.slice(0, 16);
+    const key = hash.slice(16, 32);
+    const plain = aes128CbcDecrypt(text, key, iv).trim();
+    return /^https?:\/\//i.test(plain) ? plain : '';
+}
+
+// -------------------- 站点请求与页面解析 --------------------
 
 async function resolveHost(forceRefresh) {
     if (!forceRefresh && activeHost) return activeHost;
@@ -734,7 +1015,8 @@ async function detail(id) {
     }
 
     const panes = pdfa(html, '.tab-pane');
-    const directRoads = [];
+    const primaryRoads = [];
+    const secondaryRoads = [];
     const fallbackRoads = [];
     for (let i = 0; i < panes.length; i++) {
         const pane = panes[i];
@@ -752,10 +1034,17 @@ async function detail(id) {
         }
         if (!eps.length) continue;
         const isPan = /夸克|百度|网盘|云盘|阿里|迅雷|115|UC/i.test(label);
-        if (isPan) fallbackRoads.push({ name: label, eps: eps.join('#') });
-        else directRoads.push({ name: label, eps: eps.join('#') });
+        if (isPan) {
+            fallbackRoads.push({ name: label, eps: eps.join('#') });
+        } else if (/^线路8$/i.test(label)) {
+            // 线路8（lbyy）常返回维护提示视频，排在主线路之后
+            secondaryRoads.push({ name: label, eps: eps.join('#') });
+        } else {
+            primaryRoads.push({ name: label, eps: eps.join('#') });
+        }
     }
 
+    const directRoads = primaryRoads.concat(secondaryRoads);
     const chosen = directRoads.length ? directRoads : fallbackRoads;
     return JSON.stringify({
         list: [{
@@ -771,6 +1060,60 @@ async function detail(id) {
     });
 }
 
+async function resolveArtplayerDirect(host, playUrl, rawUrl) {
+    const artUrl = `${host}/static/player/artplayer/?url=${encodeURIComponent(rawUrl)}`;
+    const artRes = (await req(artUrl, {
+        headers: { 'User-Agent': UA, Referer: playUrl },
+        timeout: 15000,
+    }));
+    const artHtml = (artRes && artRes.content) || '';
+    if (!artHtml) return '';
+
+    const isSmart = /const\s+isSmartPlay\s*=\s*true\b/.test(artHtml);
+    const playPageUrlMatch = artHtml.match(/const\s+playPageUrl\s*=\s*"([^"]*)"/);
+    const seedMatch = artHtml.match(/const\s+secretKeySeed\s*=\s*"([^"]*)"/);
+    const tsMatch = artHtml.match(/const\s+timestamp\s*=\s*"([^"]*)"/);
+    const qualsMatch = artHtml.match(/const\s+qualities\s*=\s*(\[[^\n]*\]);/);
+
+    const playPageUrl = playPageUrlMatch ? playPageUrlMatch[1].replace(/\\\//g, '/') : '';
+    const seed = seedMatch ? seedMatch[1].replace(/\\\//g, '/') : '';
+    const ts = tsMatch ? tsMatch[1] : '';
+
+    if (isSmart && playPageUrl) {
+        const t = Math.floor(Date.now() / 1000);
+        const signature = md5Hex(String(t));
+        const apiRes = (await req(SMARTPLAY_API_DEFAULT, {
+            method: 'POST',
+            headers: {
+                'User-Agent': UA,
+                'Content-Type': 'application/json',
+                Origin: host,
+            },
+            body: JSON.stringify({ vkey: playPageUrl, code: seed, t, signature }),
+            timeout: 15000,
+        }));
+        const data = parseJson(apiRes && apiRes.content, null);
+        if (data && data.url) {
+            const decrypted = decryptMoliUrl(data.url, ts);
+            if (decrypted) return decrypted;
+        }
+    }
+
+    if (qualsMatch) {
+        const quals = parseJson(qualsMatch[1], []);
+        if (Array.isArray(quals)) {
+            for (let i = 0; i < quals.length; i++) {
+                const candidate = quals[i] && quals[i].url;
+                if (!candidate) continue;
+                const decrypted = decryptMoliUrl(candidate, ts);
+                if (decrypted) return decrypted;
+            }
+        }
+    }
+
+    return '';
+}
+
 async function play(flag, id) {
     const dm = dmOf(id);
     const host = (await resolveHost(false));
@@ -781,30 +1124,47 @@ async function play(flag, id) {
     if (pa && pa.url) {
         let raw = String(pa.url || '').trim();
         try { raw = decodeURIComponent(raw); } catch {}
+        const from = String(pa.from || '').trim().toLowerCase();
+
+        // 1. 已经是直连流地址
         if (/^https?:\/\//i.test(raw) && /\.(m3u8|mp4)(\?|$)/i.test(raw)) {
             return JSON.stringify({
                 parse: 0,
                 url: raw,
                 danmaku: dm.danmaku,
-                header: { 'User-Agent': UA, Referer: `${host}/` },
+                header: { 'User-Agent': UA },
             });
         }
-        if (raw && !/^https?:\/\/pan\.(quark|baidu)/i.test(raw)) {
-            const artUrl = `${host}/static/player/artplayer/?url=${encodeURIComponent(raw)}`;
+
+        // 2. 网盘线路不返回 parse:1，直接提示切线
+        if (/^(quark|ucpan|baidu|ali|xunlei|115)$/.test(from) || /^https?:\/\/(?:pan\.(?:quark|baidu)|drive\.uc)/i.test(raw)) {
             return JSON.stringify({
-                parse: 1,
-                url: artUrl,
+                parse: 0,
+                url: '',
                 danmaku: dm.danmaku,
-                header: { 'User-Agent': UA, Referer: playUrl },
+                msg: '当前为网盘分享线路，请切换至其他在线直连线路播放',
             });
+        }
+
+        // 3. 通过 artplayer + SmartPlay 接口解密获取真实直连流（MP4 / M3U8）
+        if (raw) {
+            const directUrl = (await resolveArtplayerDirect(host, playUrl, raw));
+            if (directUrl) {
+                return JSON.stringify({
+                    parse: 0,
+                    url: directUrl,
+                    danmaku: dm.danmaku,
+                    header: { 'User-Agent': UA },
+                });
+            }
         }
     }
 
     return JSON.stringify({
-        parse: 1,
-        url: playUrl,
+        parse: 0,
+        url: '',
         danmaku: dm.danmaku,
-        header: { 'User-Agent': UA, Referer: `${host}/` },
+        msg: 'HDmoli 当前线路未获取到直连流地址，请切换其他线路重试',
     });
 }
 return { init, home, homeVod, category, detail, search, play };
@@ -814,11 +1174,23 @@ return { init, home, homeVod, category, detail, search, play };
 function create_hongniu(__runtime, __common) {
   const { req, pdfa, pdfh, pd, local, base64Encode, base64Decode } = __runtime;
 // 红牛影视｜直连 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 数据走红牛资源公开接口（hongniuzy2.com）：12 万全库兜底、实测 1.4Mbps 高码、0 切片广告（hnm3u8 直连优先）+ 类型/地区/年份全筛 + 弹幕
+// 数据走红牛资源公开接口（hongniuzy3/hongniuzy2 多镜像自动容灾）：12 万全库兜底、0 切片广告（仅保留 hnm3u8 高码直连）+ 类型/地区/年份全筛 + 弹幕
 const { MOBILE_UA: UA, clean, dmOf, dmRoad, parseJson } = __common;
-const API = 'https://www.hongniuzy2.com/api.php/provide/vod';
+// 优先直连源站镜像（规避 Cloudflare 移动端 TLS 抖动/拦截），失败自动顺延并记忆健康镜像
+const APIS = [
+    'https://www.hongniuzy3.com/api.php/provide/vod',
+    'https://www.hongniuzy2.com/api.php/provide/vod',
+    'https://hongniuzy3.com/api.php/provide/vod',
+    'http://www.hongniuzy3.com/api.php/provide/vod',
+];
+let activeApiIdx = 0;
 
-// 剔除伦理(21)/擦边短剧(50)，按 电影 / 连续剧 / 综艺 / 动漫 / 短剧 规范分组
+// 剔除伦理(21)/擦边短剧(50) 及非影视预告/体育杂项
+const BLOCKED_HOME_TYPES = { 21: 1, 50: 1, 29: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1 };
+const ADULT_TYPES = { 21: 1, 50: 1 };
+const ADULT_RE = /伦理|情色|色情|成人|福利|三级|写真|擦边|里番|无码|有码/i;
+
+// 按 电影 / 连续剧 / 综艺 / 动漫 / 短剧 规范分组
 const GROUPS = [
     {
         id: 'movie',
@@ -832,7 +1204,7 @@ const GROUPS = [
         id: 'tv',
         name: '连续剧',
         subs: [
-            [12, '国产剧'], [13, '港澳剧'], [15, '欧美剧'], [18, '韩剧'],
+            [12, '国产剧'], [15, '欧美剧'], [18, '韩剧'], [13, '港澳剧'],
             [14, '日剧'], [16, '台湾剧'], [17, '泰剧'],
         ],
     },
@@ -863,16 +1235,32 @@ const GROUPS = [
 const AREAS = ['中国大陆', '中国香港', '中国台湾', '美国', '韩国', '日本', '英国', '泰国', '法国', '印度'];
 const YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017', '2016', '2015'];
 
+function isCleanVod(x) {
+    if (!x) return false;
+    const tid = parseInt(x.type_id, 10);
+    if (ADULT_TYPES[tid]) return false;
+    if (ADULT_RE.test(String(x.type_name || '')) || ADULT_RE.test(String(x.vod_name || ''))) return false;
+    return Boolean(x.vod_id && x.vod_name);
+}
+
 async function api(params) {
     const qs = Object.keys(params)
         .filter((k) => params[k] !== '' && params[k] !== undefined && params[k] !== null)
         .map((k) => `${k}=${encodeURIComponent(params[k])}`)
         .join('&');
-    const r = (await req(`${API}?${qs}`, {
-        headers: { 'User-Agent': UA, Accept: 'application/json' },
-        timeout: 15000,
-    }));
-    return parseJson(r && r.content, null);
+    for (let attempt = 0; attempt < APIS.length; attempt++) {
+        const idx = (activeApiIdx + attempt) % APIS.length;
+        const r = (await req(`${APIS[idx]}?${qs}`, {
+            headers: { 'User-Agent': UA, Accept: 'application/json' },
+            timeout: 7000,
+        }));
+        const data = parseJson(r && r.content, null);
+        if (data && Array.isArray(data.list)) {
+            activeApiIdx = idx;
+            return data;
+        }
+    }
+    return null;
 }
 
 function toVod(x) {
@@ -886,10 +1274,23 @@ function toVod(x) {
 }
 
 function groupOf(tid) {
+    const id = String(tid || '').trim();
     for (let i = 0; i < GROUPS.length; i++) {
-        if (GROUPS[i].id === tid) return GROUPS[i];
+        if (GROUPS[i].id === id) return GROUPS[i];
     }
     return GROUPS[0];
+}
+
+function isAllowedLeaf(tid) {
+    const n = parseInt(tid, 10);
+    if (Number.isNaN(n) || ADULT_TYPES[n]) return false;
+    for (let i = 0; i < GROUPS.length; i++) {
+        const subs = GROUPS[i].subs;
+        for (let j = 0; j < subs.length; j++) {
+            if (subs[j][0] === n) return true;
+        }
+    }
+    return false;
 }
 
 function matchArea(vodArea, target) {
@@ -911,10 +1312,63 @@ function matchYear(vodYear, target) {
 async function fetchLeaf(t, pg) {
     const d = (await api({ ac: 'detail', t, pg })) || {};
     return {
-        list: Array.isArray(d.list) ? d.list : [],
+        list: (Array.isArray(d.list) ? d.list : []).filter(isCleanVod),
         pagecount: Math.max(1, parseInt(d.pagecount, 10) || 1),
         total: parseInt(d.total, 10) || 0,
     };
+}
+
+async function fetchHomeList() {
+    // 单次请求拉取全库最新 20 条（剔除伦理/擦边/体育杂项），显著降低首页耗时与移动端超时风险
+    const d = (await api({ ac: 'detail', pg: 1 })) || {};
+    const list = [];
+    const seen = {};
+    const raw = Array.isArray(d.list) ? d.list : [];
+    for (let i = 0; i < raw.length; i++) {
+        const it = raw[i];
+        const tid = parseInt(it && it.type_id, 10);
+        if (!isCleanVod(it) || BLOCKED_HOME_TYPES[tid] || seen[it.vod_id]) continue;
+        seen[it.vod_id] = true;
+        list.push(it);
+    }
+    // 若首页条数偏少（例如最新批次含较多杂项），补一次国产剧叶子
+    if (list.length < 14) {
+        const extra = (await fetchLeaf(12, 1)).list;
+        for (let i = 0; i < extra.length && list.length < 24; i++) {
+            const it = extra[i];
+            if (!seen[it.vod_id]) {
+                seen[it.vod_id] = true;
+                list.push(it);
+            }
+        }
+    }
+    return list;
+}
+
+function normalizeDirectUrl(rawUrl) {
+    const u = clean(rawUrl);
+    if (!u) return '';
+    if (/\.(m3u8|mp4)(\?|$)/i.test(u)) return u;
+    if (/^https?:\/\/[^/]+\/play\/[A-Za-z0-9_-]+\/?$/i.test(u)) {
+        return `${u.replace(/\/+$/, '')}/index.m3u8`;
+    }
+    return '';
+}
+
+function normalizeRoadDirect(road) {
+    const eps = String(road || '').split('#').filter(Boolean);
+    const out = [];
+    for (let i = 0; i < eps.length; i++) {
+        const seg = eps[i];
+        const idx = seg.indexOf('$');
+        const label = idx >= 0 ? seg.slice(0, idx) : `第${i + 1}集`;
+        const rawUrl = idx >= 0 ? seg.slice(idx + 1) : seg;
+        const direct = normalizeDirectUrl(rawUrl);
+        if (direct) {
+            out.push(`${label}$${direct}`);
+        }
+    }
+    return out.join('#');
 }
 
 function init() {}
@@ -950,63 +1404,65 @@ async function home(filter) {
             }
         }
     }
-    const hotMovies = (await fetchLeaf(5, 1)).list.slice(0, 12);
-    const hotDramas = (await fetchLeaf(12, 1)).list.slice(0, 12);
-    const hotUS = (await fetchLeaf(15, 1)).list.slice(0, 12);
-    const merged = hotMovies.concat(hotDramas).concat(hotUS);
-    return JSON.stringify({ class: classes, filters, list: merged.map(toVod) });
+    const list = (await fetchHomeList());
+    return JSON.stringify({ class: classes, filters, list: list.map(toVod) });
 }
 
 async function homeVod() {
-    const hotMovies = (await fetchLeaf(5, 1)).list.slice(0, 12);
-    const hotDramas = (await fetchLeaf(12, 1)).list.slice(0, 12);
-    const hotUS = (await fetchLeaf(15, 1)).list.slice(0, 12);
-    return JSON.stringify({ list: hotMovies.concat(hotDramas).concat(hotUS).map(toVod) });
+    const list = (await fetchHomeList());
+    return JSON.stringify({ list: list.map(toVod) });
 }
 
 async function category(tid, pg, filter, extend) {
     const page = Math.max(1, parseInt(pg, 10) || 1);
     const ex = extend && typeof extend === 'object' ? extend : {};
+    const directLeaf = isAllowedLeaf(tid) ? String(parseInt(tid, 10)) : '';
     const g = groupOf(tid);
-    const sub = ex.sub ? String(ex.sub) : '';
+    const sub = ex.sub ? String(ex.sub) : directLeaf;
     const area = ex.area ? String(ex.area) : '';
     const year = ex.year ? String(ex.year) : '';
     const needClientFilter = Boolean(area || year);
+    const startMs = Date.now();
 
-    // 选定了具体子类型时直接查单叶子分类；若有地区/年份筛选则顺扫最多 4 页凑齐结果
+    // 选定了具体子类型时直接查单叶子分类；若有地区/年份筛选则在时间预算内顺扫最多 3 页
     if (sub) {
         const picked = [];
         let maxPages = 1;
-        const scanMax = needClientFilter ? 4 : 1;
+        let maxTotal = 0;
+        const scanMax = needClientFilter ? 3 : 1;
         for (let offset = 0; offset < scanMax; offset++) {
             const p = needClientFilter ? (page - 1) * scanMax + offset + 1 : page;
             const res = (await fetchLeaf(sub, p));
             maxPages = res.pagecount;
+            if (res.total > maxTotal) maxTotal = res.total;
             for (let i = 0; i < res.list.length; i++) {
                 const it = res.list[i];
                 if (matchArea(it.vod_area, area) && matchYear(it.vod_year, year)) {
                     picked.push(it);
                 }
             }
-            if (p >= res.pagecount || picked.length >= 20) break;
+            if (p >= res.pagecount || picked.length >= 20 || (Date.now() - startMs) > 5500) break;
         }
         return JSON.stringify({
             page,
             pagecount: needClientFilter ? Math.max(page, Math.ceil(maxPages / scanMax)) : maxPages,
-            limit: picked.length,
-            total: picked.length,
+            limit: Math.max(20, picked.length),
+            total: Math.max(picked.length, maxTotal),
             list: picked.map(toVod),
         });
     }
 
-    // 选「全部」时按分组代表子分类合并并按更新时间排序
-    const repSubs = g.subs.slice(0, 4).map((s) => s[0]);
+    // 选「全部」时最多合并 2 个核心子分类（控制在 1~2 次请求内，避免移动端触发超时）
+    const repSubs = g.subs.slice(0, 2).map((s) => s[0]);
     const merged = [];
     const seen = {};
     let maxPc = 1;
+    let totalSum = 0;
     for (let i = 0; i < repSubs.length; i++) {
+        if (i > 0 && merged.length >= 16 && (Date.now() - startMs) > 3500) break;
         const res = (await fetchLeaf(repSubs[i], page));
         if (res.pagecount > maxPc) maxPc = res.pagecount;
+        totalSum += res.total;
         for (let j = 0; j < res.list.length; j++) {
             const it = res.list[j];
             if (seen[it.vod_id]) continue;
@@ -1015,12 +1471,25 @@ async function category(tid, pg, filter, extend) {
             merged.push(it);
         }
     }
+
+    // 若开启地区/年份筛选且首页未命中，在时间预算内补扫第 2 页
+    if (needClientFilter && merged.length === 0 && page === 1 && (Date.now() - startMs) < 5500) {
+        const res2 = (await fetchLeaf(repSubs[0], 2));
+        for (let j = 0; j < res2.list.length; j++) {
+            const it = res2.list[j];
+            if (seen[it.vod_id]) continue;
+            if (!matchArea(it.vod_area, area) || !matchYear(it.vod_year, year)) continue;
+            seen[it.vod_id] = true;
+            merged.push(it);
+        }
+    }
+
     merged.sort((a, b) => String(b.vod_time || '').localeCompare(String(a.vod_time || '')));
     return JSON.stringify({
         page,
         pagecount: maxPc,
-        limit: merged.length,
-        total: merged.length,
+        limit: Math.max(20, merged.length),
+        total: Math.max(merged.length, totalSum),
         list: merged.map(toVod),
     });
 }
@@ -1030,11 +1499,11 @@ async function search(wd, quick, pg) {
     const page = Math.max(1, parseInt(pg, 10) || 1);
     if (!keyword) return JSON.stringify({ page, pagecount: 1, limit: 20, total: 0, list: [] });
     const d = (await api({ ac: 'detail', wd: keyword, pg: page })) || {};
-    const rows = (Array.isArray(d.list) ? d.list : []).filter((x) => x.type_id !== 21 && x.type_id !== 50);
+    const rows = (Array.isArray(d.list) ? d.list : []).filter(isCleanVod);
     return JSON.stringify({
         page,
         pagecount: Math.max(1, parseInt(d.pagecount, 10) || 1),
-        limit: rows.length,
+        limit: Math.max(20, rows.length),
         total: parseInt(d.total, 10) || rows.length,
         list: rows.map(toVod),
     });
@@ -1044,26 +1513,39 @@ async function detail(id) {
     const vodId = Array.isArray(id) ? String(id[0] || '') : String(id || '');
     const d = (await api({ ac: 'detail', ids: vodId })) || {};
     const x = Array.isArray(d.list) ? d.list[0] : null;
-    if (!x) return JSON.stringify({ list: [] });
+    if (!x || !isCleanVod(x)) return JSON.stringify({ list: [] });
 
     const title = clean(x.vod_name || '');
     const year = x.vod_year ? String(x.vod_year) : '';
     const froms = String(x.vod_play_from || '').split('$$$');
     const urls = String(x.vod_play_url || '').split('$$$');
 
-    // 优先把直连无广 m3u8 线路（hnm3u8）排到第一位
-    const lines = [];
+    // 仅保留直连无广 m3u8 线路（优先 hnm3u8），自动过滤 hnyun 网页播放器线路；若仅存 hnyun 则转为 /index.m3u8 直链
+    const directLines = [];
+    const fallbackLines = [];
     for (let i = 0; i < froms.length; i++) {
         const f = clean(froms[i]);
         const u = clean(urls[i] || '');
         if (!f || !u) continue;
-        const isDirect = /m3u8/i.test(f) || /\.m3u8(\?|$|#)/i.test(u);
-        lines.push({
-            name: /hnm3u8/i.test(f) ? '红牛高码直连' : f,
-            url: dmRoad(u, title, year),
-            priority: isDirect ? 2 : 1,
-        });
+        const isNativeM3u8 = /m3u8/i.test(f) || /\.(m3u8|mp4)(\?|$|#)/i.test(u);
+        if (isNativeM3u8) {
+            directLines.push({
+                name: /hnm3u8/i.test(f) ? '红牛高码直连' : f,
+                url: dmRoad(u, title, year),
+                priority: /hnm3u8/i.test(f) ? 3 : 2,
+            });
+        } else {
+            const converted = normalizeRoadDirect(u);
+            if (converted) {
+                fallbackLines.push({
+                    name: '红牛直连备用',
+                    url: dmRoad(converted, title, year),
+                    priority: 1,
+                });
+            }
+        }
     }
+    const lines = directLines.length > 0 ? directLines : fallbackLines;
     lines.sort((a, b) => b.priority - a.priority);
 
     return JSON.stringify({
@@ -1084,20 +1566,35 @@ async function detail(id) {
     });
 }
 
-function play(flag, id) {
+async function play(flag, id) {
     const dm = dmOf(id);
-    const url = clean(dm.id);
-    if (/\.(m3u8|mp4)(\?|$)/i.test(url)) {
+    const rawUrl = clean(dm.id);
+    const direct = normalizeDirectUrl(rawUrl);
+    if (direct) {
         return JSON.stringify({
             parse: 0,
-            url,
+            url: direct,
             danmaku: dm.danmaku,
             header: { 'User-Agent': UA },
         });
     }
+    // 兜底：若传入非直链页面，尝试抓页提取直连 m3u8/mp4，确保始终返回 parse: 0
+    if (/^https?:\/\//i.test(rawUrl)) {
+        const r = (await req(rawUrl, { headers: { 'User-Agent': UA }, timeout: 8000 }));
+        const body = String((r && r.content) || '').replace(/\\\//g, '/');
+        const m = body.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/i);
+        if (m && m[0]) {
+            return JSON.stringify({
+                parse: 0,
+                url: m[0],
+                danmaku: dm.danmaku,
+                header: { 'User-Agent': UA, Referer: rawUrl },
+            });
+        }
+    }
     return JSON.stringify({
-        parse: 1,
-        url,
+        parse: 0,
+        url: rawUrl,
         danmaku: dm.danmaku,
         header: { 'User-Agent': UA },
     });
@@ -1291,13 +1788,23 @@ return { init, home, homeVod, category, detail, search, play };
 function create_xfdmnext(__runtime, __common) {
   const { req, pdfa, pdfh, pd, local, base64Encode, base64Decode } = __runtime;
 // 稀饭动漫Next｜动漫 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 直连稀饭动漫公开 Supabase 接口与播放签发接口，含多线路重试与弹幕。
+// 直连稀饭动漫公开 Supabase 多镜像接口与播放签发接口，含缓存、限流切换、跨线路容灾与弹幕（纯 parse:0 直连）。
 const { MOBILE_UA: UA, clean, dmOf, dmRoad, parseJson } = __common;
 const HOST = 'https://next.xifanacg.com';
-const REST = 'https://api.xifanacg.com/rest/v1';
-const RPC = 'https://api.xifanacg.com/rest/v1/rpc';
-const PLAYBACK_API = 'https://api.xifanacg.com/functions/v1/issue-web-playback';
 const API_KEY = 'sb_publishable_OBIVAWACIX6lPXrO98_z24_HcsmalkA';
+
+// 稀饭动漫官网前端内置的公开 Supabase 多线路节点，任一节点限流或超时时自动无缝切换
+const API_BASES = [
+    'https://api.xifanacg.com',
+    'https://supa.xifanacg.com',
+    'https://api2.xifandm.net',
+    'https://rzmsnqblptbceicadbyd.galentwww.cn',
+];
+
+let activeApiIdx = 0;
+const rateLimitedUntil = {};
+const playbackCache = {};
+const playbackCacheOrder = [];
 
 const CLASSES = [
     { type_id: 'all', type_name: '全部' },
@@ -1395,6 +1902,52 @@ function apiHeaders(extra) {
     );
 }
 
+function orderedApiBases() {
+    const now = Date.now();
+    const healthy = [];
+    const cooled = [];
+    for (let i = 0; i < API_BASES.length; i++) {
+        const idx = (activeApiIdx + i) % API_BASES.length;
+        const base = API_BASES[idx];
+        const until = rateLimitedUntil[base] || 0;
+        if (until > now) cooled.push({ idx, base, until });
+        else healthy.push({ idx, base });
+    }
+    cooled.sort((a, b) => a.until - b.until);
+    return healthy.concat(cooled);
+}
+
+function markBaseRateLimited(base, retryAfterSec) {
+    const sec = Math.max(15, Math.min(Number(retryAfterSec) || 60, 1800));
+    rateLimitedUntil[base] = Date.now() + sec * 1000;
+}
+
+async function requestApi(subpath, options) {
+    const candidates = orderedApiBases();
+    let lastRes = null;
+    for (let i = 0; i < candidates.length; i++) {
+        const cand = candidates[i];
+        const res = (await req(`${cand.base}${subpath}`, options));
+        lastRes = res;
+        const code = res ? res.code : 0;
+        if (code >= 200 && code < 300) {
+            activeApiIdx = cand.idx;
+            return res;
+        }
+        if (code === 429) {
+            const data = parseJson(res && res.content, null);
+            markBaseRateLimited(cand.base, data && data.retry_after);
+            continue;
+        }
+        if (code === 0 || code >= 500) {
+            continue;
+        }
+        // 4xx（除 429）属于业务状态，无需切换镜像重放
+        return res;
+    }
+    return lastRes;
+}
+
 function toVod(row) {
     const epInfo = row.remarks
         || (row.is_finished && row.total_episodes
@@ -1413,11 +1966,11 @@ function toVod(row) {
 }
 
 async function postRpc(name, payload) {
-    const res = (await req(`${RPC}/${name}`, {
+    const res = (await requestApi(`/rest/v1/rpc/${name}`, {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
-        timeout: 18000,
+        timeout: 15000,
     }));
     if (!res || res.code < 200 || res.code >= 300) {
         throw new Error(`稀饭动漫接口 ${name} 返回 HTTP ${res ? res.code : 0}`);
@@ -1466,9 +2019,9 @@ async function queryCategory(tid, pg, extend) {
     };
     params.push(`order=${sortMap[ex.sort] || 'last_episode_available_at.desc.nullslast,updated_at.desc'}`);
 
-    const res = (await req(`${REST}/animes?${params.join('&')}`, {
+    const res = (await requestApi(`/rest/v1/animes?${params.join('&')}`, {
         headers: apiHeaders({ Prefer: 'count=exact' }),
-        timeout: 18000,
+        timeout: 15000,
     }));
     if (!res || res.code < 200 || res.code >= 300) {
         throw new Error(`稀饭动漫列表接口返回 HTTP ${res ? res.code : 0}`);
@@ -1520,6 +2073,21 @@ async function detail(id) {
     const anime = data.anime || {};
     const sources = Array.isArray(data.sources) ? data.sources : [];
 
+    // 记录每集可用的全部 source_id，便于单线路失效时无感切线容灾
+    const epSourcesMap = {};
+    for (let si = 0; si < sources.length; si++) {
+        const s = sources[si];
+        const sid = Number(s && s.id);
+        if (!sid) continue;
+        const rawEps = Array.isArray(s.episodes) ? s.episodes : [];
+        for (let ei = 0; ei < rawEps.length; ei++) {
+            const epId = rawEps[ei] && rawEps[ei].id;
+            if (!epId) continue;
+            if (!epSourcesMap[epId]) epSourcesMap[epId] = [];
+            if (epSourcesMap[epId].indexOf(sid) < 0) epSourcesMap[epId].push(sid);
+        }
+    }
+
     const playFrom = [];
     const playUrl = [];
     for (let si = 0; si < sources.length; si++) {
@@ -1531,7 +2099,11 @@ async function detail(id) {
             const label = ep.episode_number != null
                 ? `第${ep.episode_number}集`
                 : clean(ep.title || `第${ei + 1}集`);
-            const playId = `${anime.id || numericId}:${ep.id}:${s.id}`;
+            const allSids = epSourcesMap[ep.id] || [s.id];
+            const altSids = allSids.filter((x) => Number(x) !== Number(s.id));
+            const playId = altSids.length
+                ? `${anime.id || numericId}:${ep.id}:${s.id}:${altSids.join(',')}`
+                : `${anime.id || numericId}:${ep.id}:${s.id}`;
             eps.push(`${label.replace(/[#\$]/g, ' ')}$${playId}`);
         }
         if (eps.length) {
@@ -1592,14 +2164,51 @@ function buildPlayHeaders(streamUrl) {
     return { 'User-Agent': UA };
 }
 
+function readCachedPlayback(episodeId, sourceId) {
+    const key = `${episodeId}:${sourceId}`;
+    const entry = playbackCache[key];
+    if (!entry) return null;
+    if (Date.now() >= entry.expiresAt) {
+        delete playbackCache[key];
+        return null;
+    }
+    return entry;
+}
+
+function writeCachedPlayback(episodeId, sourceId, url, expiresAtUnix) {
+    const key = `${episodeId}:${sourceId}`;
+    const now = Date.now();
+    const expMs = Number.isFinite(Number(expiresAtUnix)) && Number(expiresAtUnix) > 0
+        ? Math.max(now + 60 * 1000, Number(expiresAtUnix) * 1000 - 30 * 1000)
+        : now + 10 * 60 * 1000;
+    if (!playbackCache[key]) {
+        playbackCacheOrder.push(key);
+        if (playbackCacheOrder.length > 64) {
+            const oldest = playbackCacheOrder.shift();
+            if (oldest) delete playbackCache[oldest];
+        }
+    }
+    playbackCache[key] = {
+        url,
+        header: buildPlayHeaders(url),
+        expiresAt: expMs,
+    };
+}
+
 async function tryIssuePlayback(episodeId, sourceId) {
+    const cached = readCachedPlayback(episodeId, sourceId);
+    if (cached) {
+        return { url: cached.url, header: cached.header, code: 200 };
+    }
+
     const payload = { action: 'fallback', episode_id: episodeId };
-    if (sourceId) payload.source_id = sourceId;
-    const res = (await req(PLAYBACK_API, {
+    if (sourceId > 0) payload.source_id = sourceId;
+
+    const res = (await requestApi('/functions/v1/issue-web-playback', {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
-        timeout: 18000,
+        timeout: 15000,
     }));
     const code = res ? res.code : 0;
     const data = parseJson(res && res.content, null);
@@ -1607,14 +2216,21 @@ async function tryIssuePlayback(episodeId, sourceId) {
         const cands = Array.isArray(data.candidates) ? data.candidates : [];
         let chosen = null;
         for (let i = 0; i < cands.length; i++) {
-            if (Number(cands[i].source_id) === Number(sourceId)) {
-                chosen = cands[i];
-                break;
+            const c = cands[i];
+            if (c && c.url && c.source_id) {
+                const cUrl = safeMediaUrl(c.url);
+                if (cUrl) writeCachedPlayback(episodeId, Number(c.source_id), cUrl, data.expires_at);
+            }
+            if (Number(c && c.source_id) === Number(sourceId)) {
+                chosen = c;
             }
         }
         if (!chosen && cands.length) chosen = cands[0];
         const streamUrl = safeMediaUrl((chosen && chosen.url) || data.master_playlist || data.url || '');
-        if (streamUrl) return { url: streamUrl, code };
+        if (streamUrl) {
+            writeCachedPlayback(episodeId, sourceId, streamUrl, data.expires_at);
+            return { url: streamUrl, header: buildPlayHeaders(streamUrl), code };
+        }
     }
     return { url: '', code, error: (data && data.error) || '' };
 }
@@ -1623,33 +2239,40 @@ async function play(flag, id) {
     const dm = dmOf(id);
     const rawId = clean(dm.id);
     const parts = rawId.split(':');
-    if (parts.length !== 3) {
+    if (parts.length < 3) {
         return json({ parse: 0, url: '', danmaku: dm.danmaku, msg: '无效的稀饭动漫剧集参数' });
     }
-    const animeId = parseInt(parts[0], 10);
     const episodeId = parseInt(parts[1], 10);
     const sourceId = parseInt(parts[2], 10);
+    const altSids = parts[3]
+        ? parts[3].split(',').map((s) => parseInt(s, 10)).filter((n) => n > 0 && n !== sourceId)
+        : [];
 
-    // 1. 优先直连稀饭官方播放签发接口
+    // 1. 优先签发当前选定线路（自动在 4 个官方 Supabase 节点间容灾切换）
     const first = (await tryIssuePlayback(episodeId, sourceId));
     if (first.url) {
-        return json({ parse: 0, url: first.url, danmaku: dm.danmaku, header: buildPlayHeaders(first.url) });
+        return json({ parse: 0, url: first.url, danmaku: dm.danmaku, header: first.header });
     }
 
-    // 2. 指定线路无结果时，去掉 source_id 重试获取任意可用线路
-    if (sourceId && first.code !== 429 && first.code !== 0) {
-        const retry = (await tryIssuePlayback(episodeId, 0));
-        if (retry.url) {
-            return json({ parse: 0, url: retry.url, danmaku: dm.danmaku, header: buildPlayHeaders(retry.url) });
+    // 2. 当前线路不可用时，依次尝试本集其他可用 source_id（绝不返回 parse:1 网页地址）
+    if (first.code !== 429) {
+        for (let i = 0; i < altSids.length; i++) {
+            const retry = (await tryIssuePlayback(episodeId, altSids[i]));
+            if (retry.url) {
+                return json({ parse: 0, url: retry.url, danmaku: dm.danmaku, header: retry.header });
+            }
+            if (retry.code === 429) break;
         }
     }
 
-    // 3. 最终兜底：交给映匣内置网页嗅探
+    const reason = first.code === 429
+        ? '稀饭动漫播放接口当前触发频率限制，请稍等片刻后重试'
+        : `稀饭动漫播放签发暂不可用（${first.error || `HTTP ${first.code}`}），请切换其他线路重试`;
     return json({
-        parse: 1,
-        url: `${HOST}/anime/${animeId}/play/${episodeId}`,
+        parse: 0,
+        url: '',
         danmaku: dm.danmaku,
-        header: { 'User-Agent': UA, Referer: `${HOST}/` },
+        msg: reason,
     });
 }
 return { init, home, homeVod, category, detail, search, play };

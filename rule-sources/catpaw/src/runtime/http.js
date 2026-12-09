@@ -221,58 +221,79 @@ function singleRequest(targetUrl, options) {
 async function req(url, options = {}) {
   const opts = options && typeof options === 'object' ? options : {};
   const maxRedirects = opts.redirect === false || opts.redirect === 0 ? 0 : 8;
-  let currentUrl = String(url || '').trim();
-  let currentOpts = { ...opts };
+  const methodUpper = String(opts.method || 'GET').toUpperCase();
+  const maxAttempts = methodUpper === 'GET' && opts.retry !== false ? 2 : 1;
+  const initialUrl = String(url || '').trim();
 
-  if (!/^https?:\/\//i.test(currentUrl)) {
+  if (!/^https?:\/\//i.test(initialUrl)) {
     return { code: 0, headers: {}, content: '', body: '', error: 'Invalid URL' };
   }
 
-  for (let hop = 0; hop <= maxRedirects; hop++) {
-    try {
-      const res = await singleRequest(currentUrl, currentOpts);
-      const isRedirect =
-        res.code === 301 ||
-        res.code === 302 ||
-        res.code === 303 ||
-        res.code === 307 ||
-        res.code === 308;
+  let lastError = 'Network error';
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (opts.signal && opts.signal.aborted) {
+      return { code: 0, headers: {}, content: '', body: '', error: 'The operation was aborted.' };
+    }
+    if (attempt > 0) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
 
-      if (isRedirect && hop < maxRedirects && res.headers.location) {
-        const nextUrl = new URL(res.headers.location, currentUrl).href;
-        const method = String(currentOpts.method || 'GET').toUpperCase();
-        const nextOpts = { ...currentOpts };
-        if (
+    let currentUrl = initialUrl;
+    let currentOpts = { ...opts };
+    let networkFailed = false;
+
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      try {
+        const res = await singleRequest(currentUrl, currentOpts);
+        const isRedirect =
+          res.code === 301 ||
+          res.code === 302 ||
           res.code === 303 ||
-          ((res.code === 301 || res.code === 302) && method === 'POST')
-        ) {
-          nextOpts.method = 'GET';
-          delete nextOpts.body;
-          delete nextOpts.data;
-          if (nextOpts.headers) {
-            const cleaned = {};
-            for (const [k, v] of Object.entries(nextOpts.headers)) {
-              const lk = k.toLowerCase();
-              if (lk !== 'content-length' && lk !== 'content-type') {
-                cleaned[k] = v;
-              }
-            }
-            nextOpts.headers = cleaned;
-          }
-        }
-        currentUrl = nextUrl;
-        currentOpts = nextOpts;
-        continue;
-      }
+          res.code === 307 ||
+          res.code === 308;
 
-      return res;
-    } catch (err) {
+        if (isRedirect && hop < maxRedirects && res.headers.location) {
+          const nextUrl = new URL(res.headers.location, currentUrl).href;
+          const method = String(currentOpts.method || 'GET').toUpperCase();
+          const nextOpts = { ...currentOpts };
+          if (
+            res.code === 303 ||
+            ((res.code === 301 || res.code === 302) && method === 'POST')
+          ) {
+            nextOpts.method = 'GET';
+            delete nextOpts.body;
+            delete nextOpts.data;
+            if (nextOpts.headers) {
+              const cleaned = {};
+              for (const [k, v] of Object.entries(nextOpts.headers)) {
+                const lk = k.toLowerCase();
+                if (lk !== 'content-length' && lk !== 'content-type') {
+                  cleaned[k] = v;
+                }
+              }
+              nextOpts.headers = cleaned;
+            }
+          }
+          currentUrl = nextUrl;
+          currentOpts = nextOpts;
+          continue;
+        }
+
+        return res;
+      } catch (err) {
+        lastError = String((err && err.message) || err || 'Network error');
+        networkFailed = true;
+        break;
+      }
+    }
+
+    if (!networkFailed) {
       return {
         code: 0,
         headers: {},
         content: '',
         body: '',
-        error: String((err && err.message) || err || 'Network error'),
+        error: 'Too many redirects',
       };
     }
   }
@@ -282,7 +303,7 @@ async function req(url, options = {}) {
     headers: {},
     content: '',
     body: '',
-    error: 'Too many redirects',
+    error: lastError,
   };
 }
 
