@@ -10,8 +10,9 @@
 |---|---|---|---|
 | **映匣（Yingxia）** | [`yingxia/`](./yingxia/) | [`yingxia/api.json`](./yingxia/api.json) | **映匣专用**：10 个精选片源（8 独立 JS + 2 JAR，覆盖影视/动漫/有声听书）+ 4 条去重直播源，全端适配 macOS / iOS / iPadOS / tvOS |
 | **i短剧（iDuanJu）** | [`iduanju/`](./iduanju/) | [`iduanju/subscription.json`](./iduanju/subscription.json) | **i短剧全端专用（移动端 + PC）**：15 个全年龄 `idj1` 插件（6 自建影视/动漫含弹幕 + 9 官方短剧/小说/漫画/音乐源） |
+| **CatPawOpen / ReelFlow2** | [`catpaw/`](./catpaw/) | [`catpaw/index.js`](./catpaw/index.js) | **CatPawOpen / ReelFlow2 专用**：单文件零依赖 Node.js 18 CommonJS 服务端包，集成 11 个精选片源（含玩偶哥哥4K、热播APP、红果短剧与 8 个直连/动漫/听书源）+ `⚙配置·中枢` |
 
-> 详情请分别查看 [yingxia/README.md](./yingxia/README.md) 与 [iduanju/README.md](./iduanju/README.md)。
+> 详情请分别查看 [yingxia/README.md](./yingxia/README.md)、[iduanju/README.md](./iduanju/README.md) 与 [catpaw/README.md](./catpaw/README.md)。
 
 ---
 

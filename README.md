@@ -21,9 +21,11 @@
 |---|---|---|
 | **映匣（Yingxia）专用** | `rule-sources/yingxia/api.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/yingxia/api.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json` |
 | **i短剧（iDuanJu）全端专用** | `rule-sources/iduanju/subscription.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/iduanju/subscription.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/iduanju/subscription.json` |
+| **CatPawOpen / ReelFlow2 专用** | `rule-sources/catpaw/index.js` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/catpaw/index.js`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js` |
 
 > - **映匣**：10 个精选影视/动漫/有声片源 + 4 条去重直播源，详见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。
 > - **i短剧（移动端 + PC 全端）**：15 个纯净 `idj1` 插件（6 自建影视/动漫含弹幕 + 9 官方短剧/小说/漫画/音乐源），详见 [rule-sources/iduanju/README.md](./rule-sources/iduanju/README.md)。
+> - **CatPawOpen / ReelFlow2**：单文件零外部依赖 Node.js 18 CommonJS 服务端包，集成 11 个全年龄片源（玩偶哥哥4K / 热播APP / 红果短剧 + 8 个直连/动漫/听书源）与 `⚙配置·中枢`，详见 [rule-sources/catpaw/README.md](./rule-sources/catpaw/README.md)。
 
 ---
 
@@ -45,6 +47,12 @@ personal-sources-hub/
 │   │   ├── subscription.json     # i短剧订阅主入口（6 自建 + 9 官方外链）
 │   │   ├── plugins/              # 独立单文件 idj1 插件（manifest.json + main.js）
 │   │   └── README.md
+│   ├── catpaw/                   # CatPawOpen / ReelFlow2 专用 Node.js 18 CommonJS 包
+│   │   ├── index.js              # 单文件独立服务端包（含 index.js.md5）
+│   │   ├── index.config.js       # 零凭据默认配置（含 index.config.js.md5）
+│   │   ├── build.mjs             # 纯 Node 零依赖打包与异步转换脚本
+│   │   ├── src/                  # 服务端、运行时、网盘解析与片源源码
+│   │   └── README.md
 │   └── README.md                 # 规则源目录导航与扩展规范
 ├── scripts/validate_all.py       # 仓库完整性、MD5/SHA256 与安全规范校验脚本
 ├── SECURITY.md
@@ -61,7 +69,7 @@ personal-sources-hub/
 python3 scripts/validate_all.py
 ```
 
-校验覆盖 AltStore JSON 合法性、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查及敏感凭证扫描。
+校验覆盖 AltStore JSON 合法性、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查、i短剧 `idj1` 插件 SHA256 核对、CatPawOpen `index.js` / `index.config.js` MD5 与 `start()` 导出校验及敏感凭证扫描。
 
 ---
 

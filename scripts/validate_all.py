@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Unified validator for Personal Sources Hub (AltStore + Yingxia + iDuanJu idj1 + Security Checks)."""
+"""Unified validator for Personal Sources Hub (AltStore + Yingxia + iDuanJu idj1 + CatPawOpen + Security Checks)."""
 import base64
 import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,6 +15,14 @@ failures = 0
 IDJ_ID_RE = re.compile(r"^[a-z0-9]+(\.[a-z0-9-]+){2,}$")
 IDJ_DOMAIN_RE = re.compile(r"^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
 IDJ_FORBIDDEN_RE = re.compile(r"\b(?:eval|Function|require|fetch|XMLHttpRequest|WebSocket)\s*\(|^\s*import\s+", re.M)
+MD5_HEX_RE = re.compile(r"^[0-9a-f]{32}$")
+NODE18_SAFE_BUILTINS = {
+    "assert", "async_hooks", "buffer", "crypto", "dgram", "dns", "events", "fs",
+    "http", "http2", "https", "net", "os", "path", "perf_hooks", "punycode",
+    "querystring", "readline", "stream", "string_decoder", "timers", "tls",
+    "tty", "url", "util", "zlib",
+}
+REQUIRE_LITERAL_RE = re.compile(r"(?<![.\w$])require\s*\(\s*(['\"])([^'\"]+)\1\s*\)")
 
 
 def check(cond, msg):
@@ -232,17 +242,129 @@ def verify_iduanju():
     print(f"iDuanJu config OK: {len(plugins)} plugins ({local_count} local idj1 sha256-verified + {remote_count} official remote).")
 
 
+def verify_catpaw():
+    print("--- Verifying Rule Source: rule-sources/catpaw/ (CatPawOpen / ReelFlow2) ---")
+    base_dir = os.path.join(REPO_ROOT, "rule-sources", "catpaw")
+    check(os.path.isdir(base_dir), "Missing rule-sources/catpaw/ directory")
+    if not os.path.isdir(base_dir):
+        return
+
+    check(
+        not os.path.exists(os.path.join(base_dir, "node_modules")),
+        "rule-sources/catpaw/node_modules must NEVER be committed",
+    )
+    check(
+        not os.path.exists(os.path.join(base_dir, "catvod.json")),
+        "SECURITY: rule-sources/catpaw/catvod.json (runtime user credentials) must NEVER be committed",
+    )
+
+    required = ["index.js", "index.js.md5", "index.config.js", "index.config.js.md5", "build.mjs", "README.md"]
+    for fn in required:
+        check(os.path.isfile(os.path.join(base_dir, fn)), f"Missing rule-sources/catpaw/{fn}")
+
+    for target_name in ("index.js", "index.config.js"):
+        target_path = os.path.join(base_dir, target_name)
+        md5_path = os.path.join(base_dir, f"{target_name}.md5")
+        if os.path.isfile(target_path) and os.path.isfile(md5_path):
+            with open(target_path, "rb") as tf:
+                actual_md5 = hashlib.md5(tf.read()).hexdigest()
+            with open(md5_path, "r", encoding="utf-8") as mf:
+                expected_md5 = mf.read().strip().lower()
+            check(bool(MD5_HEX_RE.match(expected_md5)), f"catpaw/{target_name}.md5 invalid hex digest: {expected_md5}")
+            check(
+                actual_md5 == expected_md5,
+                f"catpaw/{target_name} MD5 mismatch: expected {expected_md5}, got {actual_md5}",
+            )
+
+    index_path = os.path.join(base_dir, "index.js")
+    if os.path.isfile(index_path):
+        with open(index_path, "r", encoding="utf-8") as f:
+            bundle_src = f.read()
+
+        check(len(bundle_src) > 1000, "catpaw/index.js appears unexpectedly small")
+        check(
+            "child_process" not in bundle_src,
+            "catpaw/index.js must not reference child_process (incompatible with iOS nodejs-mobile)",
+        )
+        check(
+            "WebAssembly" not in bundle_src,
+            "catpaw/index.js must not reference WebAssembly (incompatible with iOS --jitless)",
+        )
+
+        # Verify every require('...') literal targets a safe Node.js 18 built-in only
+        bad_requires = []
+        for m in REQUIRE_LITERAL_RE.finditer(bundle_src):
+            spec = m.group(2)
+            norm = spec[5:] if spec.startswith("node:") else spec
+            if norm not in NODE18_SAFE_BUILTINS:
+                bad_requires.append(spec)
+        check(
+            len(bad_requires) == 0,
+            f"catpaw/index.js contains non-builtin or forbidden require(): {sorted(set(bad_requires))}",
+        )
+
+        # Verify start() and stop() CommonJS exports
+        node_bin = shutil.which("node")
+        if node_bin:
+            probe = (
+                "const m = require(process.argv[1]);"
+                "const c = require(process.argv[2]);"
+                "const cfg = m.getConfig ? m.getConfig() : null;"
+                "console.log(JSON.stringify({"
+                "hasStart: typeof m.start === 'function',"
+                "hasStop: typeof m.stop === 'function',"
+                "configObj: Boolean(c && typeof c === 'object'),"
+                "quarkEmpty: !((c && c.quark && c.quark.cookie) || ''),"
+                "ucEmpty: !((c && c.uc && (c.uc.cookie || c.uc.token)) || ''),"
+                "siteKeys: cfg && cfg.video && Array.isArray(cfg.video.sites) ? cfg.video.sites.map(s => s.key) : []"
+                "}));"
+            )
+            config_path = os.path.join(base_dir, "index.config.js")
+            proc = subprocess.run(
+                [node_bin, "-e", probe, index_path, config_path],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            check(proc.returncode == 0, f"catpaw/index.js failed to load in Node: {proc.stderr.strip()}")
+            if proc.returncode == 0:
+                info = json.loads(proc.stdout.strip() or "{}")
+                check(info.get("hasStart") is True, "catpaw/index.js must export start() function")
+                check(info.get("hasStop") is True, "catpaw/index.js must export stop() function")
+                check(info.get("configObj") is True, "catpaw/index.config.js must export a config object")
+                check(info.get("quarkEmpty") is True, "SECURITY: catpaw/index.config.js must not contain Quark cookie")
+                check(info.get("ucEmpty") is True, "SECURITY: catpaw/index.config.js must not contain UC cookie/token")
+                site_keys = info.get("siteKeys") or []
+                expected_keys = {
+                    "wogg", "bttwoo", "hdmoli", "hongniu", "nuomi",
+                    "rebo", "hongguo", "xfdmnext", "girigirilove",
+                    "7sefun", "shiyin", "baseset",
+                }
+                missing_keys = sorted(expected_keys - set(site_keys))
+                check(len(missing_keys) == 0, f"catpaw/index.js missing expected sites: {missing_keys}")
+                print(
+                    f"CatPawOpen config OK: {len(site_keys)} sites ({', '.join(site_keys)}), "
+                    "start()/stop() verified, MD5s verified."
+                )
+        else:
+            check("start" in bundle_src and "stop" in bundle_src, "catpaw/index.js missing start/stop exports")
+            print("CatPawOpen config OK: MD5s and static bundle hygiene verified (node not installed).")
+
+
 def verify_secret_hygiene():
     print("--- Verifying Security & Secret Hygiene ---")
     secret_patterns = [
         (re.compile(r"ghp_[A-Za-z0-9]{36}"), "GitHub Personal Access Token"),
         (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "GitHub Fine-Grained PAT"),
         (re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "Private Key"),
+        (re.compile(r"__puus=[A-Za-z0-9%+/=._-]{16,}"), "Quark/UC Personal Session Cookie (__puus)"),
+        (re.compile(r"__pus=[A-Za-z0-9%+/=._-]{16,}"), "Quark/UC Personal Session Cookie (__pus)"),
     ]
     scan_dirs = [
         os.path.join(REPO_ROOT, "app-sources"),
         os.path.join(REPO_ROOT, "rule-sources", "yingxia"),
         os.path.join(REPO_ROOT, "rule-sources", "iduanju"),
+        os.path.join(REPO_ROOT, "rule-sources", "catpaw"),
     ]
     for root_dir in scan_dirs:
         if not os.path.isdir(root_dir):
@@ -266,6 +388,7 @@ def main():
     verify_altstore()
     verify_yingxia()
     verify_iduanju()
+    verify_catpaw()
     verify_secret_hygiene()
 
     if failures > 0:
