@@ -21,11 +21,11 @@
 |---|---|---|
 | **映匣（Yingxia）专用** | `rule-sources/yingxia/api.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/yingxia/api.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/yingxia/api.json` |
 | **i短剧（iDuanJu）全端专用** | `rule-sources/iduanju/subscription.json` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/iduanju/subscription.json`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/iduanju/subscription.json` |
-| **CatPawOpen / ReelFlow2 专用** | `rule-sources/catpaw/index.js` | CDN: `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/catpaw/index.js`<br>Raw: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js` |
+| **CatPawOpen / ReelFlow2 专用** | `rule-sources/catpaw/index.js.md5` | Raw（推荐，ReelFlow2 内置 GitHub API 兜底）: `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js.md5`<br>国内直连镜像（ghfast.top）: `https://ghfast.top/https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js.md5` |
 
 > - **映匣**：10 个精选影视/动漫/有声片源 + 4 条去重直播源，详见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。
 > - **i短剧（移动端 + PC 全端）**：15 个纯净 `idj1` 插件（6 自建影视/动漫含弹幕 + 9 官方短剧/小说/漫画/音乐源），详见 [rule-sources/iduanju/README.md](./rule-sources/iduanju/README.md)。
-> - **CatPawOpen / ReelFlow2**：单文件零外部依赖 Node.js 18 CommonJS 服务端包，集成 11 个全年龄片源（玩偶哥哥4K / 热播APP / 红果短剧 + 8 个直连/动漫/听书源）与 `⚙配置·中枢`，详见 [rule-sources/catpaw/README.md](./rule-sources/catpaw/README.md)。
+> - **CatPawOpen / ReelFlow2**：单文件零外部依赖 Node.js 18 CommonJS 服务端包，集成 11 个全年龄片源（玩偶哥哥4K / 热播APP / 红果短剧 + 8 个直连/动漫/听书源）与 `⚙配置·中枢`。请勿对 `.md5` 入口使用 jsDelivr（`cdn.jsdelivr.net` 全局拦截 `.md5` 后缀并返回 HTTP 403），详见 [rule-sources/catpaw/README.md](./rule-sources/catpaw/README.md)。
 
 ---
 

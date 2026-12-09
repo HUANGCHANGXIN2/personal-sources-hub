@@ -16,6 +16,7 @@ IDJ_ID_RE = re.compile(r"^[a-z0-9]+(\.[a-z0-9-]+){2,}$")
 IDJ_DOMAIN_RE = re.compile(r"^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
 IDJ_FORBIDDEN_RE = re.compile(r"\b(?:eval|Function|require|fetch|XMLHttpRequest|WebSocket)\s*\(|^\s*import\s+", re.M)
 MD5_HEX_RE = re.compile(r"^[0-9a-f]{32}$")
+JSDELIVR_MD5_RE = re.compile(r"(?:https?://)?cdn\.jsdelivr\.net/[^\s`'\")>]*\.md5\b", re.I)
 NODE18_SAFE_BUILTINS = {
     "assert", "async_hooks", "buffer", "crypto", "dgram", "dns", "events", "fs",
     "http", "http2", "https", "net", "os", "path", "perf_hooks", "punycode",
@@ -384,11 +385,33 @@ def verify_secret_hygiene():
     print("Secret hygiene scan OK.")
 
 
+def verify_markdown_links():
+    print("--- Verifying Markdown Subscription Links ---")
+    checked = 0
+    for root, dirs, files in os.walk(REPO_ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        for fn in sorted(files):
+            if not fn.lower().endswith(".md"):
+                continue
+            path = os.path.join(root, fn)
+            checked += 1
+            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+            matches = JSDELIVR_MD5_RE.findall(content)
+            check(
+                len(matches) == 0,
+                f"DOC: {os.path.relpath(path, REPO_ROOT)} must not reference cdn.jsdelivr.net with .md5 "
+                f"(jsDelivr returns HTTP 403 for .md5): {matches}",
+            )
+    print(f"Markdown link hygiene OK: {checked} markdown files checked (zero cdn.jsdelivr.net .md5 URLs).")
+
+
 def main():
     verify_altstore()
     verify_yingxia()
     verify_iduanju()
     verify_catpaw()
+    verify_markdown_links()
     verify_secret_hygiene()
 
     if failures > 0:

@@ -6,10 +6,12 @@
 
 ## 订阅地址
 
-- **jsDelivr CDN（推荐，不带 `@main` 避免分支缓存）**：  
-  `https://cdn.jsdelivr.net/gh/HUANGCHANGXIN2/personal-sources-hub/rule-sources/catpaw/index.js`
-- **GitHub Raw（无 CDN 缓存延迟）**：  
-  `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js`
+- **GitHub Raw（首选推荐，ReelFlow2 内置 GitHub API 兜底）**：  
+  `https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js.md5`
+- **国内直连镜像（`ghfast.top`，免代理直连全部 4 个文件）**：  
+  `https://ghfast.top/https://raw.githubusercontent.com/HUANGCHANGXIN2/personal-sources-hub/main/rule-sources/catpaw/index.js.md5`
+
+> **注意：严禁使用 `cdn.jsdelivr.net` 导入 `.md5` 订阅地址**。jsDelivr 全局策略会以 **HTTP 403 Forbidden** 拦截所有 `.md5` 后缀文件，导致客户端校验与拉取失败；请使用上述 GitHub Raw 或 `ghfast.top` 镜像（实测对 `index.js`、`index.js.md5`、`index.config.js`、`index.config.js.md5` 全部返回 HTTP 200）。
 
 同目录提供完整校验与默认配置资产：
 - `index.js` / `index.js.md5`：单文件独立 CommonJS 服务端包与 MD5 校验文件
