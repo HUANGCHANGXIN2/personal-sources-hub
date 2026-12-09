@@ -400,6 +400,33 @@
           "minOSVersion": "15.0"
         }
       ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSFaceIDUsageDescription": "使用面容 ID 解锁 iPadn。",
+          "NSLocalNetworkUsageDescription": "通过本机回环地址加载签名资源和提供安装包文件，查找本机的安装服务，并在你开启「Wi‑Fi 传输」时向同一网络的电脑提供安装包。"
+        }
+      },
+      "bundleIdentifier": "app.local.iPadn",
+      "category": "utilities",
+      "developerName": "mengangs",
+      "iconURL": "https://raw.githubusercontent.com/mengangs/ipadn/main/docs/images/icon.png",
+      "localizedDescription": "在 iPhone 和 iPad 上搜索、下载、安装你拥有的 App（iOS 16+），支持 iPhone、iPad、Apple TV 与 Mac 应用，包括历史版本与已下架应用。公开仓库归档留存于 v2.3.5，后续版本经爱发电与 Telegram 机器人发布。IPA 为官方 GitHub Release 未签名完整版，侧载请自行重签。",
+      "name": "iPadn",
+      "subtitle": "搜索、下载、安装你拥有的 App",
+      "versions": [
+        {
+          "version": "2.3.5",
+          "buildVersion": "41",
+          "date": "2026-11-23",
+          "localizedDescription": "2.3.5：公开仓库归档留存版本。包内版本为 2.3.5 build 41，最低 iOS 16，未签名完整版，请自行重签侧载。",
+          "downloadURL": "https://github.com/mengangs/ipadn/releases/download/v2.3.5/iPadn-2.3.5-unsigned.ipa",
+          "size": 50052300,
+          "minOSVersion": "16.0"
+        }
+      ]
     }
   ],
   "description": "个人整理维护的 AltStore / SideStore 软件源，仅收录开源或官方发布的免费客户端，仅供参考和个人使用。",
@@ -409,7 +436,8 @@
     "com.asterlink.app",
     "dev.piko.pikpak.ios",
     "com.spyou.zangetsu",
-    "com.hentaipark.hentaiPark"
+    "com.hentaipark.hentaiPark",
+    "app.local.iPadn"
   ],
   "identifier": "com.personal.sources-hub.altstore",
   "name": "Personal Sources Hub",
