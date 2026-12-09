@@ -156,6 +156,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.45",
+          "buildVersion": "84",
+          "date": "2026-12-09",
+          "localizedDescription": "1.8.45：无损音轨保持无损、「现在观看」更整洁，新增小说阅读器与音乐相关改进，播放器与其他修复。包内版本为 1.8.45 build 84，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.45/Yingxia-1.8.45-ios.ipa",
+          "size": 214091951,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.44",
           "buildVersion": "83",
           "date": "2026-12-08",
