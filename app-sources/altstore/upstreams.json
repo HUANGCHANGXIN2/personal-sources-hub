@@ -1,0 +1,45 @@
+{
+  "upstreams": {
+    "com.local.STV": {
+      "type": "github_releases",
+      "repo": "my-name-is-alan/iDuanJu",
+      "assetPattern": "^STV-.*-unsigned\\.ipa$"
+    },
+    "com.jo32.yingxia.ios": {
+      "type": "altstore_feed",
+      "url": "https://yingxia.getmegaportal.com/altstore.json"
+    },
+    "com.asterlink.app": {
+      "type": "github_releases",
+      "repo": "z7786/wenxi",
+      "assetPattern": ".*-ios-.*\\.ipa$"
+    },
+    "dev.piko.pikpak.ios": {
+      "type": "github_releases",
+      "repo": "NihilDigit/piko",
+      "assetPattern": ".*ios.*\\.ipa$"
+    },
+    "com.spyou.zangetsu": {
+      "type": "github_releases",
+      "repo": "Spyou/Zangetsu",
+      "assetPattern": ".*-iOS\\.ipa$",
+      "excludePattern": "apple-tv"
+    },
+    "com.hentaipark.hentaiPark": {
+      "type": "github_releases",
+      "repo": "twobirdsfly/Hentai-Park",
+      "assetPattern": ".*-ios-.*\\.ipa$"
+    },
+    "app.local.iPadn": {
+      "type": "github_releases",
+      "repo": "mengangs/ipadn",
+      "assetPattern": "^iPadn-.*-unsigned\\.ipa$",
+      "excludePattern": "lite"
+    },
+    "com.pxx917144686.App": {
+      "type": "github_releases",
+      "repo": "pxx917144686/APP",
+      "assetPattern": "^APP_.*\\.ipa$"
+    }
+  }
+}

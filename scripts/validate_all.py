@@ -153,6 +153,26 @@ def verify_altstore(online=False, inspect_ipa=False):
         check(entry not in seen_featured, f"Duplicate featuredApps entry: {entry}")
         seen_featured.add(entry)
 
+    # Verify upstreams.json covers every app in source.json without orphans
+    upstreams_path = os.path.join(REPO_ROOT, "app-sources", "altstore", "upstreams.json")
+    check(os.path.isfile(upstreams_path), "Missing app-sources/altstore/upstreams.json")
+    if os.path.isfile(upstreams_path):
+        with open(upstreams_path, "r", encoding="utf-8") as uf:
+            up_map = json.load(uf).get("upstreams", {})
+        check(isinstance(up_map, dict), "upstreams.json must contain an 'upstreams' object")
+        if isinstance(up_map, dict):
+            missing_up = sorted(bundle_ids - set(up_map.keys()))
+            orphan_up = sorted(set(up_map.keys()) - bundle_ids)
+            check(len(missing_up) == 0, f"upstreams.json missing entries for apps: {missing_up}")
+            check(len(orphan_up) == 0, f"upstreams.json has orphaned entries not in source.json: {orphan_up}")
+            for ubid, ucfg in up_map.items():
+                utype = (ucfg or {}).get("type")
+                check(utype in ("github_releases", "altstore_feed"), f"upstreams.json invalid type for {ubid}: {utype}")
+                if utype == "github_releases":
+                    check("/" in str(ucfg.get("repo", "")), f"upstreams.json invalid repo for {ubid}")
+                elif utype == "altstore_feed":
+                    check(str(ucfg.get("url", "")).startswith("https://"), f"upstreams.json invalid HTTPS url for {ubid}")
+
     # Verify README app counts stay in sync with source.json
     root_readme = os.path.join(REPO_ROOT, "README.md")
     if os.path.isfile(root_readme):
@@ -576,7 +596,7 @@ def verify_geb():
 
     l2_count = 0
     for root, dirs, files in os.walk(REPO_ROOT):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__")]
         if root == REPO_ROOT or "CLAUDE.md" not in files:
             continue
         l2_count += 1
@@ -625,10 +645,14 @@ def verify_geb():
         missing = sorted(actual_children - members)
         check(len(missing) == 0, f"GEB: {rel_doc} missing direct member(s): {missing}")
 
-    # Verify scripts/validate_all.py carries L3 protocol marker
-    self_path = os.path.abspath(__file__)
-    with open(self_path, "r", encoding="utf-8") as sf:
-        check(GEB_PROTOCOL_MARKER in sf.read(1024), "GEB: scripts/validate_all.py missing L3 header marker")
+    # Verify every Python script under scripts/ carries L3 protocol marker
+    scripts_dir = os.path.join(REPO_ROOT, "scripts")
+    for fn in sorted(os.listdir(scripts_dir)):
+        if not fn.endswith(".py"):
+            continue
+        sp = os.path.join(scripts_dir, fn)
+        with open(sp, "r", encoding="utf-8") as sf:
+            check(GEB_PROTOCOL_MARKER in sf.read(1024), f"GEB: scripts/{fn} missing L3 header marker")
 
     print(f"GEB isomorphism OK: L1 + {l2_count} L2 maps verified.")
 
