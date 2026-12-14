@@ -34,7 +34,9 @@
 ```text
 personal-sources-hub/
 ├── app-sources/
-│   ├── altstore/source.json      # AltStore / SideStore 软件源
+│   ├── altstore/
+│   │   ├── source.json           # AltStore / SideStore 软件源
+│   │   └── upstreams.json        # 上游发布源映射表
 │   └── README.md
 ├── rule-sources/
 │   ├── yingxia/                  # 映匣（Yingxia）专用订阅目录
@@ -54,7 +56,10 @@ personal-sources-hub/
 │   │   ├── src/                  # 服务端、运行时、网盘解析与片源源码
 │   │   └── README.md
 │   └── README.md                 # 规则源目录导航与扩展规范
-├── scripts/validate_all.py       # 仓库完整性、MD5/SHA256 与安全规范校验脚本
+├── .github/workflows/validate.yml # CI 离线门禁与每日定时在线探活/上游巡检
+├── scripts/
+│   ├── validate_all.py           # 仓库完整性、MD5/SHA256、GEB 同构与安全规范校验脚本
+│   └── check_altstore_updates.py # AltStore 上游版本一键巡检与草稿生成脚本
 ├── SECURITY.md
 └── README.md
 ```
@@ -74,6 +79,9 @@ python3 scripts/validate_all.py --online
 
 # 远程 IPA Info.plist 核验（HTTP Range 零全量下载核对包内版本与 Bundle ID）
 python3 scripts/validate_all.py --online --inspect-ipa
+
+# 一键巡检 AltStore 全部应用上游新版本（支持 --markdown / --json）
+python3 scripts/check_altstore_updates.py
 ```
 
 校验覆盖 AltStore JSON 合法性（含 Bundle ID 唯一性、`iconURL` HTTPS 与 README 计数同步）、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查、i短剧 `idj1` 插件 SHA256 核对、CatPawOpen `index.js` / `index.config.js` MD5 与 `start()` 导出校验、GEB `CLAUDE.md` 同构校验及敏感凭证扫描。

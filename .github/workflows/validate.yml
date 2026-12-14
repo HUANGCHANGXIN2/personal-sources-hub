@@ -1,0 +1,58 @@
+name: Validate & Upstream Probe
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Daily at 01:00 UTC (09:00 Asia/Shanghai)
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-offline:
+    name: Offline Repository Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Run offline validator
+        run: python3 scripts/validate_all.py
+
+  probe-online-and-updates:
+    name: Online Probe & Upstream Updates
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: validate-offline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Run online & remote IPA Info.plist gate
+        run: python3 scripts/validate_all.py --online --inspect-ipa
+
+      - name: Check AltStore upstream updates
+        run: |
+          python3 scripts/check_altstore_updates.py --markdown | tee -a "$GITHUB_STEP_SUMMARY"
