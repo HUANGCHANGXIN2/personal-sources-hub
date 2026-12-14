@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.28",
+          "buildVersion": "29",
+          "date": "2026-12-13",
+          "localizedDescription": "1.0.28：iOS 升级至 iOS 27.1+ SDK 适配折叠屏原生全屏展开；播放器严格内核锁定、自动模式 4K（VP9 / DV Profile 7 / AV1 / DTS / TrueHD）预判直走 MPVKit 与解码失败记忆，并修复有声无画首帧检测盲区。含 1.0.20–1.0.27 的 iOS 改进：4K 字节区间 HLS 代理与加密封面修复、首页可展开筛选面板、音乐模块重构与同心圆角、CADisplayLink 弹幕引擎（7 档速/大字号）、视频与听书后台/息屏播放、顶底栏双击回顶、隐私锁重锁与版本列表；Android 音乐重构、TVBox 与桌面端代理等为对应平台变化。包内版本为 1.0.28 build 29。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.28-release/STV-1.0.28b29-unsigned.ipa",
+          "size": 61604786,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.18",
           "buildVersion": "19",
           "date": "2026-12-07",
@@ -155,6 +164,51 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.51",
+          "buildVersion": "90",
+          "date": "2026-12-14",
+          "localizedDescription": "1.8.51：新增 mpv 播放内核、音乐源移至点播源页面、支持为插件源设置 Cookie，搜索与 RSS、小说与漫画、静音网站人机验证、设置与备份及其他修复。包内版本为 1.8.51 build 90，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.51/Yingxia-1.8.51-ios.ipa",
+          "size": 236105004,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.50",
+          "buildVersion": "89",
+          "date": "2026-12-13",
+          "localizedDescription": "1.8.50：新增朗读功能。包内版本为 1.8.50 build 89，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.50/Yingxia-1.8.50-ios.ipa",
+          "size": 234214482,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.49",
+          "buildVersion": "88",
+          "date": "2026-12-13",
+          "localizedDescription": "1.8.49：新增映匣热评、RSS 订阅与脚本加密；全局搜索更快，音乐播放器更简洁，YouTube 4K 等播放改进及其他修复。包内版本为 1.8.49 build 88，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.49/Yingxia-1.8.49-ios.ipa",
+          "size": 217172139,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.48",
+          "buildVersion": "87",
+          "date": "2026-12-12",
+          "localizedDescription": "1.8.48：新增映匣热播、播放控件排成一行、音乐随机播放；片源管理更整洁，网盘登录由本地掌控及其他修复。包内版本为 1.8.48 build 87，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.48/Yingxia-1.8.48-ios.ipa",
+          "size": 216699123,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "1.8.47",
+          "buildVersion": "86",
+          "date": "2026-12-11",
+          "localizedDescription": "1.8.47：新增「看看谁看过」、推荐与分享、图片徽章、音乐细节改进与自定义订阅更新节奏及其他修复。包内版本为 1.8.47 build 86，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.47/Yingxia-1.8.47-ios.ipa",
+          "size": 216445024,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.45",
           "buildVersion": "84",
@@ -355,6 +409,15 @@
       "subtitle": "动漫 / 影视 / 漫画 / 轻小说聚合客户端",
       "versions": [
         {
+          "version": "2.3.6",
+          "buildVersion": "23704",
+          "date": "2026-12-12",
+          "localizedDescription": "2.3.8.1（2.3.8 热修，上游打包误将包内版本号标为 2.3.6 build 23704）：修复首页黑块与滚动卡顿、分离音轨流下载无声、深色模式启动闪灰、字幕描边与横屏环境光掉帧，新增 Zangetsu 加载页、液态玻璃开关与顶栏模式；含 2.3.8 的 iOS 自研 mpv 引擎、Nuvio 插件、Stremio 扩展、Up Next 与小说朗读（Android TV 为对应平台变化）。注意：因上游 IPA 包内版本标为 2.3.6（低于 2.3.7），已装 2.3.7 用户不会自动弹出更新，请从版本历史手动安装。最低 iOS 15，请自行重签侧载。",
+          "downloadURL": "https://github.com/Spyou/Zangetsu/releases/download/v2.3.8.1/Zangetsu-v2.3.6+23704-iOS.ipa",
+          "size": 69038309,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.3.7",
           "buildVersion": "23703",
           "date": "2026-11-30",
@@ -376,7 +439,7 @@
       "bundleIdentifier": "com.hentaipark.hentaiPark",
       "category": "entertainment",
       "developerName": "twobirdsfly",
-      "iconURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "iconURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/branding/app_icon.png",
       "localizedDescription": "开源成人内容聚合客户端（18+，iOS 15+）：汇聚本子、里番、JAV、写真、视频、小说与游戏，跨站检索、阅读、观看与收藏一站完成；内容来自第三方站点，App 本身不托管原站内容。iOS 版功能尚不及 Android 版，IPA 为官方 GitHub Release 未签名包，侧载请自行重签。",
       "name": "HentaiPark",
       "subtitle": "成人内容聚合客户端（18+）",
@@ -427,6 +490,36 @@
           "minOSVersion": "16.0"
         }
       ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSCameraUsageDescription": "需要访问相机以扫描二维码下载应用。",
+          "NSFaceIDUsageDescription": "用于解锁隐藏的签名记录和签名库。",
+          "NSLocalNetworkUsageDescription": "需要访问本地网络以启动临时服务器，用于安装下载的应用程序。"
+        }
+      },
+      "bundleIdentifier": "com.pxx917144686.App",
+      "category": "utilities",
+      "developerName": "pxx917144686",
+      "iconURL": "https://raw.githubusercontent.com/pxx917144686/APP/main/APP/Resources/AppIcons/AppIcon1024x1024.png",
+      "localizedDescription": "免费开源（Unlicense）的 iOS 应用下载与侧载签名工具（iOS 17+）：支持 Apple ID 多账号登录、App Store 搜索与历史版本下载、已购应用与 TestFlight 管理、多线程分段下载与灵动岛进度展示，内置脱壳处理与 Zsign IPA 本地重签安装。本 IPA 未签名，需自行重签侧载。",
+      "name": "APP",
+      "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
+      "versions": [
+        {
+          "version": "3.1.6",
+          "buildVersion": "1",
+          "date": "2026-12-14",
+          "localizedDescription": "3.1.6：改进下载任务缓存预热（cache prewarming）以缩短初始加载时间，并调整若干细节。包内版本为 3.1.6 build 1。IPA 未签名（最低 iOS 17），请自行重签侧载。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.1.6/APP_3.1.6.ipa",
+          "size": 74832004,
+          "minOSVersion": "17.0"
+        }
+      ]
     }
   ],
   "description": "个人整理维护的 AltStore / SideStore 软件源，仅收录开源或官方发布的免费客户端，仅供参考和个人使用。",
@@ -437,7 +530,8 @@
     "dev.piko.pikpak.ios",
     "com.spyou.zangetsu",
     "com.hentaipark.hentaiPark",
-    "app.local.iPadn"
+    "app.local.iPadn",
+    "com.pxx917144686.App"
   ],
   "identifier": "com.personal.sources-hub.altstore",
   "name": "Personal Sources Hub",
