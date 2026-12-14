@@ -23,11 +23,22 @@ function getExtension(fileName) {
   return name.slice(dot + 1).toLowerCase();
 }
 
+const NON_VIDEO_EXTENSIONS = new Set([
+  'zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz',
+  'srt', 'ass', 'ssa', 'vtt', 'sub', 'idx', 'sup',
+  'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg',
+  'nfo', 'txt', 'md', 'pdf', 'doc', 'docx', 'apk', 'exe', 'dmg', 'torrent',
+]);
+
+const DISGUISED_VIDEO_MIN_BYTES = 50 * 1024 * 1024;
+
 function isVideoFile(item) {
   if (!item || item.dir) return false;
   const ext = getExtension(item.file_name || item.name);
   if (ext && VIDEO_EXTENSIONS.has(ext)) return true;
   if (Number(item.category) === 1 && !SUBTITLE_EXTENSIONS.has(ext)) return true;
+  // Support anti-censorship disguised large video files (e.g. 12GB .mp3)
+  if (Number(item.size) >= DISGUISED_VIDEO_MIN_BYTES && (!ext || !NON_VIDEO_EXTENSIONS.has(ext))) return true;
   return false;
 }
 

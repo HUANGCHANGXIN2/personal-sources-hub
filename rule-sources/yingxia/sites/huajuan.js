@@ -1,11 +1,14 @@
 // 花卷4K｜影视 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.huanjuanwp.shop — 4K 夸克/UC 网盘直连（通过映匣原生 ENV 读取网盘登录态，支持多网盘切线与原画/转码回退）+ 弹幕
+// 站点: https://www.huanjuanwp.shop — 4K 夸克 / UC / 百度多网盘直连（ENV 原生读取登录态，兼容伪装后缀 .iso/.mp3 大视频与原画/转码回退）+ 弹幕
 
 import { DESKTOP_UA as UA, absUrl, clean, dmOf, dmRoad, parseJson, toOptions } from './_common.js';
 
 const DEFAULT_HOST = 'https://www.huanjuanwp.shop';
 const TEMP_DIR_NAME = 'YingxiaTemp';
-const VIDEO_EXT_RE = /\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v|ts|m2ts|rmvb|mpg|mpeg)$/i;
+const VIDEO_EXT_RE = /\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v|ts|m2ts|mts|rmvb|rm|mpg|mpeg|3gp|vob|ogv|iso)$/i;
+const NON_VIDEO_EXT_RE = /\.(?:zip|rar|7z|tar|gz|bz2|xz|srt|ass|ssa|sup|sub|idx|vtt|jpg|jpeg|png|gif|webp|bmp|svg|nfo|txt|md|pdf|doc|docx|xls|xlsx|apk|exe|dmg|pkg|url|lnk|torrent|html|htm|json|xml)$/i;
+const DISGUISED_VIDEO_MIN_BYTES = 50 * 1024 * 1024;
+const NOISE_DIR_RE = /^(?:字幕|外挂字幕|sub|subs|subtitles?)$|(?:^|[\s_\-[【(])(?:广告|宣传|推广|关注|公众号|加群|群聊|二维码|福利|免责|说明|教程|防失联)(?:$|[\s_\-\]】)])/i;
 
 const PROVIDERS = {
     quark: {
@@ -58,6 +61,20 @@ const SORTS = [
 
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isPlayableVideo(fileName, category, sizeBytes) {
+    const name = String(fileName || '').trim();
+    if (!name) return false;
+    if (VIDEO_EXT_RE.test(name)) return true;
+    if (Number(category) === 1 && !NON_VIDEO_EXT_RE.test(name)) return true;
+    // Anti-censorship disguised 4K video files (e.g. 12GB .mp3 or extensionless media)
+    if (Number(sizeBytes) >= DISGUISED_VIDEO_MIN_BYTES && !NON_VIDEO_EXT_RE.test(name)) return true;
+    return false;
+}
+
+function isNoiseDir(dirName) {
+    return NOISE_DIR_RE.test(String(dirName || '').trim());
 }
 
 function buildFilters() {
@@ -213,7 +230,6 @@ function mergeRenewedCookie(providerKey, currentCookie, resHeaders) {
     return updated;
 }
 
-// IMPORTANT: Yingxia prelude.js passes raw JSON via `body:` (NOT `data:`, which URL-encodes without postType:'json').
 function panReq(providerKey, path, method, cookie, bodyObj) {
     const cfg = PROVIDERS[providerKey];
     const headers = {
@@ -240,26 +256,40 @@ function panReq(providerKey, path, method, cookie, bodyObj) {
     return parseJson(res && res.content, {}) || {};
 }
 
-function extractPanShares(html) {
+function extractAllPanShares(html) {
     const out = [];
     const seen = {};
-    const re = /https?:\/\/(pan\.quark\.cn|drive\.uc\.cn)\/s\/([a-zA-Z0-9]+)(?:\?[^"'\s<>]*)?/gi;
+    const src = String(html || '');
+
+    // 1. Quark & UC shares
+    const qRe = /https?:\/\/(pan\.quark\.cn|drive\.uc\.cn)\/s\/([a-zA-Z0-9]+)(?:\?[^"'\s<>]*)?/gi;
     let m;
-    while ((m = re.exec(String(html || ''))) !== null) {
+    while ((m = qRe.exec(src)) !== null) {
         const provider = m[1].toLowerCase().indexOf('quark') >= 0 ? 'quark' : 'uc';
         const pwdId = m[2];
         const key = `${provider}:${pwdId}`;
         if (seen[key]) continue;
         seen[key] = 1;
-        const full = m[0];
-        const pm = full.match(/[?&](?:pwd|passcode)=([a-zA-Z0-9]+)/i);
+        const pm = m[0].match(/[?&](?:pwd|passcode)=([a-zA-Z0-9]+)/i);
         out.push({ provider, pwdId, passcode: pm ? pm[1] : '' });
-        if (out.length >= 6) break;
     }
-    return out;
+
+    // 2. Baidu Netdisk shares
+    const bRe = /https?:\/\/pan\.baidu\.com\/s\/([a-zA-Z0-9_-]+)(?:\?[^"'\s<>]*)?/gi;
+    while ((m = bRe.exec(src)) !== null) {
+        const rawCode = m[1];
+        const surl = rawCode.startsWith('1') && rawCode.length > 10 ? rawCode.slice(1) : rawCode;
+        const key = `baidu:${surl}`;
+        if (seen[key]) continue;
+        seen[key] = 1;
+        const pm = m[0].match(/[?&](?:pwd|passcode)=([a-zA-Z0-9]+)/i);
+        out.push({ provider: 'baidu', surl, rawCode, passcode: pm ? pm[1] : '' });
+    }
+
+    return out.slice(0, 8);
 }
 
-function listShareVideos(share, cookie) {
+function listQuarkOrUcShare(share, cookie) {
     const cfg = PROVIDERS[share.provider];
     const tokRes = panReq(
         share.provider,
@@ -275,19 +305,19 @@ function listShareVideos(share, cookie) {
     const videos = [];
 
     function walk(pdirFid, depth) {
-        if (depth > 3 || videos.length >= 120) return;
+        if (depth > 4 || videos.length >= 160) return;
         const qs = `pr=${cfg.pr}&fr=${cfg.fr}&pwd_id=${encodeURIComponent(share.pwdId)}&stoken=${encodeURIComponent(stoken)}&pdir_fid=${encodeURIComponent(pdirFid)}&force=0&_page=1&_size=100&_fetch_banner=0&_fetch_share=0&_fetch_total=1&_sort=file_type:asc,file_name:asc`;
         const pageRes = panReq(share.provider, `/1/clouddrive/share/sharepage/detail?${qs}`, 'GET', cookie);
         const items = (pageRes && pageRes.data && pageRes.data.list) || [];
-        for (let i = 0; i < items.length && videos.length < 120; i++) {
+        for (let i = 0; i < items.length && videos.length < 160; i++) {
             const it = items[i];
             if (!it || !it.fid) continue;
             const fname = String(it.file_name || '');
             if (it.dir) {
-                if (!/广告|宣传|字幕|福利|二维码|关注/i.test(fname)) {
+                if (!isNoiseDir(fname)) {
                     walk(String(it.fid), depth + 1);
                 }
-            } else if (VIDEO_EXT_RE.test(fname) || Number(it.category) === 1) {
+            } else if (isPlayableVideo(fname, it.category, it.size)) {
                 videos.push({
                     fid: String(it.fid),
                     token: String(it.share_fid_token || ''),
@@ -301,6 +331,91 @@ function listShareVideos(share, cookie) {
     walk('0', 0);
     videos.sort((a, b) => naturalCompare(a.name, b.name));
     return { ok: true, provider: share.provider, pwdId: share.pwdId, stoken, videos };
+}
+
+function listBaiduShare(share) {
+    const shareUrl = `https://pan.baidu.com/s/${share.rawCode}`;
+    let randsk = '';
+    if (share.passcode) {
+        const vRes = req(
+            `https://pan.baidu.com/share/verify?surl=${encodeURIComponent(share.surl)}&pwd=${encodeURIComponent(share.passcode)}&channel=chunlei&web=1&app_id=250528&clienttype=0`,
+            {
+                method: 'POST',
+                headers: {
+                    'User-Agent': UA,
+                    Referer: shareUrl,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `pwd=${encodeURIComponent(share.passcode)}&vcode=&vcode_str=`,
+                cookies: false,
+                timeout: 10000,
+            }
+        );
+        const vj = parseJson(vRes && vRes.content, {});
+        if (!vj || Number(vj.errno) !== 0 || !vj.randsk) {
+            return { ok: false, message: '百度分享提取码验证失败或已失效' };
+        }
+        randsk = String(vj.randsk);
+    }
+
+    const bdCookie = randsk ? `BDCLND=${randsk}` : '';
+    const pageRes = req(shareUrl, {
+        headers: {
+            'User-Agent': UA,
+            ...(bdCookie ? { Cookie: bdCookie } : {}),
+        },
+        cookies: false,
+        timeout: 10000,
+    });
+    const html = (pageRes && pageRes.content) || '';
+    const mUk = html.match(/"share_uk"\s*:\s*"?(\d+)"?/);
+    const mSid = html.match(/"shareid"\s*:\s*"?(\d+)"?/);
+    if (!mUk || !mSid) {
+        return { ok: false, message: '百度分享页已失效或无法解析' };
+    }
+    const shareUk = mUk[1];
+    const shareId = mSid[1];
+    const videos = [];
+
+    function walkBaidu(dirPath, depth) {
+        if (depth > 4 || videos.length >= 160) return;
+        const extra = dirPath
+            ? `dir=${encodeURIComponent(dirPath)}`
+            : 'root=1';
+        const lUrl = `https://pan.baidu.com/share/list?uk=${encodeURIComponent(shareUk)}&shareid=${encodeURIComponent(shareId)}&${extra}&order=name&desc=0&showempty=0&web=1&page=1&num=100&channel=chunlei&app_id=250528&clienttype=0`;
+        const lRes = req(lUrl, {
+            headers: {
+                'User-Agent': UA,
+                Referer: shareUrl,
+                ...(bdCookie ? { Cookie: bdCookie } : {}),
+            },
+            cookies: false,
+            timeout: 10000,
+        });
+        const lj = parseJson(lRes && lRes.content, {});
+        if (!lj || Number(lj.errno) !== 0) return;
+        const items = Array.isArray(lj.list) ? lj.list : [];
+        for (let i = 0; i < items.length && videos.length < 160; i++) {
+            const it = items[i];
+            if (!it) continue;
+            const fname = String(it.server_filename || '');
+            if (Number(it.isdir) === 1) {
+                if (!isNoiseDir(fname) && it.path) {
+                    walkBaidu(String(it.path), depth + 1);
+                }
+            } else if (isPlayableVideo(fname, it.category, it.size)) {
+                videos.push({
+                    fsId: String(it.fs_id || ''),
+                    name: fname,
+                    size: Number(it.size || 0),
+                });
+            }
+        }
+    }
+
+    walkBaidu('', 0);
+    videos.sort((a, b) => naturalCompare(a.name, b.name));
+    return { ok: true, provider: 'baidu', shareUk, shareId, randsk, rawCode: share.rawCode, videos };
 }
 
 function ensureSaveDir(providerKey, cookie) {
@@ -454,6 +569,97 @@ async function resolvePanDirectUrl(providerKey, pwdId, stoken, fid, shareFidToke
     return { url: playUrl, msg: playUrl ? '' : `${cfg.label}直链获取失败，请稍后重试。` };
 }
 
+async function resolveBaiduDirectUrl(shareUk, shareId, randsk, rawCode, fsId, baiduCookie) {
+    const fullCookie = randsk ? `${baiduCookie}; BDCLND=${randsk}` : baiduCookie;
+    const shareReferer = `https://pan.baidu.com/s/${rawCode}`;
+
+    // 1. Get bdstoken
+    const tkRes = req('https://pan.baidu.com/api/gettemplatevariable?fields=%5B%22bdstoken%22%5D', {
+        headers: { 'User-Agent': UA, Cookie: baiduCookie, Referer: 'https://pan.baidu.com/disk/main' },
+        cookies: false,
+        timeout: 10000,
+    });
+    const tkJson = parseJson(tkRes && tkRes.content, {});
+    const bdstoken = (tkJson && tkJson.result && tkJson.result.bdstoken) || '';
+    if (!bdstoken) {
+        return { url: '', msg: '百度网盘登录态失效，请在映匣「设置 › 网盘账号」重新登录百度网盘。' };
+    }
+
+    // 2. Ensure /YingxiaTemp folder exists (ignore errno=-8 already exists)
+    const dirPath = `/${TEMP_DIR_NAME}`;
+    req(`https://pan.baidu.com/api/create?a=commit&channel=chunlei&web=1&app_id=250528&bdstoken=${encodeURIComponent(bdstoken)}&clienttype=0`, {
+        method: 'POST',
+        headers: {
+            'User-Agent': UA,
+            Cookie: baiduCookie,
+            Referer: 'https://pan.baidu.com/disk/main',
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `path=${encodeURIComponent(dirPath)}&isdir=1&block_list=%5B%5D`,
+        cookies: false,
+        timeout: 10000,
+    });
+
+    // 3. Transfer shared file into /YingxiaTemp
+    const trRes = req(
+        `https://pan.baidu.com/share/transfer?shareid=${encodeURIComponent(shareId)}&from=${encodeURIComponent(shareUk)}&ondup=newcopy&async=1&channel=chunlei&web=1&app_id=250528&bdstoken=${encodeURIComponent(bdstoken)}&clienttype=0`,
+        {
+            method: 'POST',
+            headers: {
+                'User-Agent': UA,
+                Cookie: fullCookie,
+                Referer: shareReferer,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `fsidlist=${encodeURIComponent('[' + fsId + ']')}&path=${encodeURIComponent(dirPath)}`,
+            cookies: false,
+            timeout: 12000,
+        }
+    );
+    const trJson = parseJson(trRes && trRes.content, {});
+    const extraList = (trJson && trJson.extra && trJson.extra.list) || [];
+    const savedPath = (extraList[0] && extraList[0].to) || '';
+    const savedFsId = (extraList[0] && extraList[0].to_fs_id) || '';
+    if (!savedPath) {
+        return { url: '', msg: `百度网盘转存失败（errno=${trJson.errno ?? '?'}），请检查网盘容量或登录态。` };
+    }
+
+    // 4. Resolve dlink (original high-bitrate) or M3U8 streaming fallback
+    let playUrl = '';
+    if (savedFsId) {
+        const metaRes = req(
+            `https://pan.baidu.com/api/filemetas?dlink=1&target=${encodeURIComponent(JSON.stringify([savedPath]))}&bdstoken=${encodeURIComponent(bdstoken)}`,
+            {
+                headers: { 'User-Agent': 'netdisk', Cookie: baiduCookie },
+                cookies: false,
+                timeout: 10000,
+            }
+        );
+        const metaJson = parseJson(metaRes && metaRes.content, {});
+        const dlink = (metaJson && metaJson.info && metaJson.info[0] && metaJson.info[0].dlink) || '';
+        if (dlink) {
+            const rdRes = req(dlink, {
+                method: 'HEAD',
+                headers: { 'User-Agent': 'netdisk', Cookie: baiduCookie },
+                cookies: false,
+                redirect: false,
+                timeout: 10000,
+            });
+            const loc = rdRes && rdRes.headers && (rdRes.headers.location || rdRes.headers.Location);
+            playUrl = loc ? String(loc) : dlink;
+        }
+    }
+    if (!playUrl) {
+        playUrl = `https://pan.baidu.com/api/streaming?path=${encodeURIComponent(savedPath)}&app_id=250528&clienttype=0&type=M3U8_AUTO_1080&vip=2`;
+    }
+
+    return {
+        url: playUrl,
+        header: { 'User-Agent': 'netdisk', Cookie: baiduCookie, Referer: 'https://pan.baidu.com/' },
+        msg: '',
+    };
+}
+
 function init(cfg) {
     const ext = typeof cfg === 'string' ? cfg.trim() : '';
     if (/^https?:\/\//i.test(ext)) {
@@ -530,39 +736,62 @@ function detail(id) {
     const cm = html.match(/class="module-info-introduction-content"[^>]*>([\s\S]*?)<\/div>/i);
 
     const year = ym ? ym[1] : '';
-    const shares = extractPanShares(html);
+    const shares = extractAllPanShares(html);
 
-    // Public Quark/UC share listing works without cookie; only read ENV in play() to avoid spurious prompts.
     const playFrom = [];
     const playUrl = [];
-    const counts = { quark: 0, uc: 0 };
+    const counts = { quark: 0, uc: 0, baidu: 0 };
     let lastErr = '';
 
     for (let i = 0; i < shares.length; i++) {
         const share = shares[i];
-        const listed = listShareVideos(share, '');
-        if (!listed.ok || !listed.videos.length) {
-            if (listed.message) lastErr = listed.message;
-            continue;
+        if (share.provider === 'baidu') {
+            const listed = listBaiduShare(share);
+            if (!listed.ok || !listed.videos.length) {
+                if (listed.message) lastErr = listed.message;
+                continue;
+            }
+            counts.baidu += 1;
+            const lineName = counts.baidu > 1 ? `百度4K#${counts.baidu}` : '百度4K';
+            const eps = [];
+            for (let j = 0; j < listed.videos.length; j++) {
+                const v = listed.videos[j];
+                const base = v.name.replace(VIDEO_EXT_RE, '').replace(/[$#]/g, ' ').trim() || `第${j + 1}集`;
+                const sz = formatSize(v.size);
+                const label = sz ? `${base} [${sz}]` : base;
+                const payload = ['baidu', listed.shareUk, listed.shareId, listed.randsk, listed.rawCode, v.fsId]
+                    .map(encodeURIComponent)
+                    .join('|');
+                eps.push(`${label}$${payload}`);
+            }
+            playFrom.push(lineName);
+            playUrl.push(dmRoad(eps.join('#'), vodName, year));
+        } else {
+            const listed = listQuarkOrUcShare(share, '');
+            if (!listed.ok || !listed.videos.length) {
+                if (listed.message) lastErr = listed.message;
+                continue;
+            }
+            counts[share.provider] += 1;
+            const baseLabel = PROVIDERS[share.provider].label;
+            const lineName = counts[share.provider] > 1 ? `${baseLabel}#${counts[share.provider]}` : baseLabel;
+            const eps = [];
+            for (let j = 0; j < listed.videos.length; j++) {
+                const v = listed.videos[j];
+                const base = v.name.replace(VIDEO_EXT_RE, '').replace(/[$#]/g, ' ').trim() || `第${j + 1}集`;
+                const sz = formatSize(v.size);
+                const label = sz ? `${base} [${sz}]` : base;
+                const payload = [share.provider, listed.pwdId, listed.stoken, v.fid, v.token]
+                    .map(encodeURIComponent)
+                    .join('|');
+                eps.push(`${label}$${payload}`);
+            }
+            playFrom.push(lineName);
+            playUrl.push(dmRoad(eps.join('#'), vodName, year));
         }
-        counts[share.provider] = (counts[share.provider] || 0) + 1;
-        const baseLabel = PROVIDERS[share.provider].label;
-        const lineName = counts[share.provider] > 1 ? `${baseLabel}#${counts[share.provider]}` : baseLabel;
-
-        const eps = [];
-        for (let j = 0; j < listed.videos.length; j++) {
-            const v = listed.videos[j];
-            const base = v.name.replace(VIDEO_EXT_RE, '').replace(/[$#]/g, ' ').trim() || `第${j + 1}集`;
-            const sz = formatSize(v.size);
-            const label = sz ? `${base} [${sz}]` : base;
-            const payload = [share.provider, listed.pwdId, listed.stoken, v.fid, v.token].map(encodeURIComponent).join('|');
-            eps.push(`${label}$${payload}`);
-        }
-        playFrom.push(lineName);
-        playUrl.push(dmRoad(eps.join('#'), vodName, year));
     }
 
-    const fallbackMsg = lastErr ? `分享暂不可用(${lastErr.replace(/[$#]/g, ' ')})` : '暂无可用夸克/UC网盘资源';
+    const fallbackMsg = lastErr ? `分享暂不可用(${lastErr.replace(/[$#]/g, ' ')})` : '暂无可用网盘资源';
     return JSON.stringify({
         list: [{
             vod_id: vodId,
@@ -583,12 +812,31 @@ async function play(flag, id) {
         return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
     }
     const parts = String(dm.id).split('|').map(decodeURIComponent);
-    if (parts.length < 5) {
-        return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
+    const providerKey = parts[0];
+
+    if (providerKey === 'baidu' && parts.length >= 6) {
+        const baiduCookie = readEnvKey('baidu_cookie');
+        if (!baiduCookie) {
+            return JSON.stringify({
+                parse: 0,
+                url: '',
+                danmaku: dm.danmaku,
+                msg: '未获取百度网盘登录态，请在映匣「设置 › 网盘账号」登录百度网盘并允许本订阅访问。',
+            });
+        }
+        const resolved = await resolveBaiduDirectUrl(parts[1], parts[2], parts[3], parts[4], parts[5], baiduCookie);
+        const out = {
+            parse: 0,
+            url: resolved.url || '',
+            danmaku: dm.danmaku,
+            header: resolved.header || { 'User-Agent': 'netdisk', Cookie: baiduCookie },
+        };
+        if (resolved.msg) out.msg = resolved.msg;
+        return JSON.stringify(out);
     }
-    const [providerKey, pwdId, stoken, fid, shareFidToken] = parts;
+
     const cfg = PROVIDERS[providerKey];
-    if (!cfg) {
+    if (!cfg || parts.length < 5) {
         return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
     }
 
@@ -602,7 +850,7 @@ async function play(flag, id) {
         });
     }
 
-    const resolved = await resolvePanDirectUrl(providerKey, pwdId, stoken, fid, shareFidToken, cookie);
+    const resolved = await resolvePanDirectUrl(providerKey, parts[1], parts[2], parts[3], parts[4], cookie);
     const out = {
         parse: 0,
         url: resolved.url || '',
