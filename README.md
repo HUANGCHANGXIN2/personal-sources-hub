@@ -66,10 +66,17 @@ personal-sources-hub/
 仅需 Python 3.10+（零第三方依赖）：
 
 ```bash
+# 离线全仓校验（结构、MD5/SHA256、GEB 文档同构与密钥卫生）
 python3 scripts/validate_all.py
+
+# 在线探活（检查全部 iconURL 与最新 downloadURL HTTP 200 及字节数）
+python3 scripts/validate_all.py --online
+
+# 远程 IPA Info.plist 核验（HTTP Range 零全量下载核对包内版本与 Bundle ID）
+python3 scripts/validate_all.py --online --inspect-ipa
 ```
 
-校验覆盖 AltStore JSON 合法性、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查、i短剧 `idj1` 插件 SHA256 核对、CatPawOpen `index.js` / `index.config.js` MD5 与 `start()` 导出校验及敏感凭证扫描。
+校验覆盖 AltStore JSON 合法性（含 Bundle ID 唯一性、`iconURL` HTTPS 与 README 计数同步）、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查、i短剧 `idj1` 插件 SHA256 核对、CatPawOpen `index.js` / `index.config.js` MD5 与 `start()` 导出校验、GEB `CLAUDE.md` 同构校验及敏感凭证扫描。
 
 ---
 

@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
-"""Unified validator for Personal Sources Hub (AltStore + Yingxia + iDuanJu idj1 + CatPawOpen + Security Checks)."""
+"""
+[INPUT]: 读取仓库内 app-sources/、rule-sources/、README.md 与各级 CLAUDE.md
+[OUTPUT]: 校验 AltStore 源、规则源、GEB 分形文档同构性、链接规范与密钥卫生，支持 --online 与 --inspect-ipa 探活
+[POS]: scripts/ 唯一入口校验器，承担全仓离线与在线硬门禁
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+"""
+import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
+import plistlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
+import urllib.request
+import zlib
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 failures = 0
@@ -16,7 +27,10 @@ IDJ_ID_RE = re.compile(r"^[a-z0-9]+(\.[a-z0-9-]+){2,}$")
 IDJ_DOMAIN_RE = re.compile(r"^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
 IDJ_FORBIDDEN_RE = re.compile(r"\b(?:eval|Function|require|fetch|XMLHttpRequest|WebSocket)\s*\(|^\s*import\s+", re.M)
 MD5_HEX_RE = re.compile(r"^[0-9a-f]{32}$")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 JSDELIVR_MD5_RE = re.compile(r"(?:https?://)?cdn\.jsdelivr\.net/[^\s`'\")>]*\.md5\b", re.I)
+GEB_PROTOCOL_MARKER = "[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md"
+HTTP_UA = {"User-Agent": "PersonalSourcesHub-Validator/1.0"}
 NODE18_SAFE_BUILTINS = {
     "assert", "async_hooks", "buffer", "crypto", "dgram", "dns", "events", "fs",
     "http", "http2", "https", "net", "os", "path", "perf_hooks", "punycode",
@@ -33,7 +47,50 @@ def check(cond, msg):
         failures += 1
 
 
-def verify_altstore():
+def _head_probe(url, timeout=15):
+    req = urllib.request.Request(url, method="HEAD", headers=HTTP_UA)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        cl = resp.headers.get("Content-Length")
+        return resp.status, (int(cl) if cl and cl.isdigit() else None)
+
+
+def _inspect_remote_ipa_plist(url, timeout=20):
+    req = urllib.request.Request(url, headers={**HTTP_UA, "Range": "bytes=0-0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        final_url = resp.geturl()
+        cr = resp.headers.get("Content-Range", "")
+        total = int(cr.split("/")[-1]) if "/" in cr else int(resp.headers.get("Content-Length", "0"))
+
+    def fetch_range(start, end):
+        r = urllib.request.Request(final_url, headers={**HTTP_UA, "Range": f"bytes={start}-{end}"})
+        with urllib.request.urlopen(r, timeout=timeout) as resp:
+            return resp.read()
+
+    tail = fetch_range(total - min(65557, total), total - 1)
+    eocd = tail.rfind(b"PK\x05\x06")
+    if eocd < 0:
+        raise RuntimeError("ZIP EOCD not found")
+    cd_size, cd_off = struct.unpack_from("<II", tail, eocd + 12)
+    cd = fetch_range(cd_off, cd_off + cd_size - 1)
+
+    pos = 0
+    while pos < len(cd) and cd[pos:pos + 4] == b"PK\x01\x02":
+        comp_method = struct.unpack_from("<H", cd, pos + 10)[0]
+        comp_size = struct.unpack_from("<I", cd, pos + 20)[0]
+        nlen, elen, clen = struct.unpack_from("<HHH", cd, pos + 28)
+        local_off = struct.unpack_from("<I", cd, pos + 42)[0]
+        name = cd[pos + 46:pos + 46 + nlen].decode("utf-8", "replace")
+        pos += 46 + nlen + elen + clen
+        if name.startswith("Payload/") and name.count("/") == 2 and name.endswith("/Info.plist"):
+            hdr = fetch_range(local_off, local_off + 30 + nlen + 256 + comp_size)
+            ln, le = struct.unpack_from("<HH", hdr, 26)
+            data = hdr[30 + ln + le:30 + ln + le + comp_size]
+            raw = zlib.decompress(data, -15) if comp_method == 8 else data
+            return total, plistlib.loads(raw)
+    raise RuntimeError("Payload/*.app/Info.plist not found")
+
+
+def verify_altstore(online=False, inspect_ipa=False):
     print("--- Verifying App Source: app-sources/altstore/source.json ---")
     p = os.path.join(REPO_ROOT, "app-sources", "altstore", "source.json")
     check(os.path.isfile(p), "Missing app-sources/altstore/source.json")
@@ -50,18 +107,124 @@ def verify_altstore():
 
     bundle_ids = set()
     for app in apps:
-        bid = app.get("bundleIdentifier", "")
-        check(bool(bid), f"App missing bundleIdentifier: {app.get('name')}")
+        bid = str(app.get("bundleIdentifier", "")).strip()
+        name = str(app.get("name", "")).strip()
+        check(bool(bid), f"App missing bundleIdentifier: {name}")
+        check(bid not in bundle_ids, f"Duplicate bundleIdentifier in source.json: {bid}")
         bundle_ids.add(bid)
+
+        for req_field in ("name", "developerName", "subtitle", "localizedDescription", "iconURL"):
+            check(bool(str(app.get(req_field, "")).strip()), f"App {bid} missing required field: {req_field}")
+
+        icon_url = str(app.get("iconURL", ""))
+        check(icon_url.startswith("https://"), f"App {bid} iconURL must use HTTPS: {icon_url}")
+
+        perms = app.get("appPermissions")
+        check(
+            isinstance(perms, dict)
+            and isinstance(perms.get("entitlements"), list)
+            and isinstance(perms.get("privacy"), dict),
+            f"App {bid} appPermissions must declare entitlements list and privacy dict",
+        )
+
         versions = app.get("versions", [])
         check(isinstance(versions, list) and len(versions) > 0, f"App {bid} has no versions")
+        seen_ver_keys = set()
         for v in versions:
-            url = v.get("downloadURL", "")
-            check(url.startswith("https://"), f"App {bid} v{v.get('version')} downloadURL must use HTTPS: {url}")
-            check(isinstance(v.get("size"), int) and v["size"] > 0, f"App {bid} v{v.get('version')} invalid size")
+            ver = str(v.get("version", "")).strip()
+            bver = str(v.get("buildVersion", "")).strip()
+            date = str(v.get("date", "")).strip()
+            min_os = str(v.get("minOSVersion", "")).strip()
+            url = str(v.get("downloadURL", ""))
+            check(bool(ver), f"App {bid} version entry missing version")
+            check(bool(bver), f"App {bid} v{ver} missing buildVersion")
+            check(bool(ISO_DATE_RE.match(date)), f"App {bid} v{ver} date must be YYYY-MM-DD: {date}")
+            check(bool(min_os), f"App {bid} v{ver} missing minOSVersion")
+            vkey = (ver, bver)
+            check(vkey not in seen_ver_keys, f"App {bid} duplicate version/buildVersion: {ver} ({bver})")
+            seen_ver_keys.add(vkey)
+            check(url.startswith("https://"), f"App {bid} v{ver} downloadURL must use HTTPS: {url}")
+            check(isinstance(v.get("size"), int) and v["size"] > 0, f"App {bid} v{ver} invalid size")
 
-    for featured in data.get("featuredApps", []):
-        check(featured in bundle_ids, f"featuredApps entry not found in apps: {featured}")
+    featured = data.get("featuredApps", [])
+    seen_featured = set()
+    for entry in featured:
+        check(entry in bundle_ids, f"featuredApps entry not found in apps: {entry}")
+        check(entry not in seen_featured, f"Duplicate featuredApps entry: {entry}")
+        seen_featured.add(entry)
+
+    # Verify README app counts stay in sync with source.json
+    root_readme = os.path.join(REPO_ROOT, "README.md")
+    if os.path.isfile(root_readme):
+        with open(root_readme, "r", encoding="utf-8") as rf:
+            m = re.search(r"当前收录\s+(\d+)\s+款应用", rf.read())
+        check(
+            m is not None and int(m.group(1)) == len(apps),
+            f"DOC: README.md app count ({m.group(1) if m else 'missing'}) != source.json ({len(apps)})",
+        )
+
+    app_readme = os.path.join(REPO_ROOT, "app-sources", "README.md")
+    if os.path.isfile(app_readme):
+        with open(app_readme, "r", encoding="utf-8") as af:
+            m = re.search(r"当前收录应用（(\d+)\s*款）", af.read())
+        check(
+            m is not None and int(m.group(1)) == len(apps),
+            f"DOC: app-sources/README.md app count ({m.group(1) if m else 'missing'}) != source.json ({len(apps)})",
+        )
+
+    if online or inspect_ipa:
+        print(f"Probing live URLs for {len(apps)} apps (online={online}, inspect_ipa={inspect_ipa})...")
+
+        def probe_app(app):
+            bid = app["bundleIdentifier"]
+            v0 = app["versions"][0]
+            errs = []
+            try:
+                st, _ = _head_probe(app["iconURL"])
+                if st != 200:
+                    errs.append(f"ONLINE: {bid} iconURL returned HTTP {st}")
+            except Exception as ex:
+                errs.append(f"ONLINE: {bid} iconURL probe failed: {ex}")
+
+            try:
+                st, cl = _head_probe(v0["downloadURL"], timeout=20)
+                if st != 200:
+                    errs.append(f"ONLINE: {bid} v{v0['version']} downloadURL returned HTTP {st}")
+                elif cl is not None and cl != v0["size"]:
+                    errs.append(
+                        f"ONLINE: {bid} v{v0['version']} size mismatch: source.json={v0['size']} vs Content-Length={cl}"
+                    )
+            except Exception as ex:
+                errs.append(f"ONLINE: {bid} v{v0['version']} downloadURL probe failed: {ex}")
+
+            if inspect_ipa:
+                try:
+                    total, pl = _inspect_remote_ipa_plist(v0["downloadURL"])
+                    if total != v0["size"]:
+                        errs.append(f"IPA: {bid} size mismatch ({v0['size']} != {total})")
+                    if pl.get("CFBundleIdentifier") != bid:
+                        errs.append(f"IPA: {bid} bundleIdentifier mismatch ({pl.get('CFBundleIdentifier')})")
+                    if str(pl.get("CFBundleShortVersionString", "")) != str(v0["version"]):
+                        errs.append(
+                            f"IPA: {bid} version mismatch (source={v0['version']} vs Info.plist={pl.get('CFBundleShortVersionString')})"
+                        )
+                    if str(pl.get("CFBundleVersion", "")) != str(v0["buildVersion"]):
+                        errs.append(
+                            f"IPA: {bid} buildVersion mismatch (source={v0['buildVersion']} vs Info.plist={pl.get('CFBundleVersion')})"
+                        )
+                    if str(pl.get("MinimumOSVersion", "")) != str(v0["minOSVersion"]):
+                        errs.append(
+                            f"IPA: {bid} minOSVersion mismatch (source={v0['minOSVersion']} vs Info.plist={pl.get('MinimumOSVersion')})"
+                        )
+                except Exception as ex:
+                    errs.append(f"IPA: {bid} remote Info.plist inspect failed: {ex}")
+            return bid, errs
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for fut in as_completed([pool.submit(probe_app, a) for a in apps]):
+                _, app_errs = fut.result()
+                for msg in app_errs:
+                    check(False, msg)
 
     print(f"AltStore source OK: {len(apps)} apps verified.")
 
@@ -406,12 +569,82 @@ def verify_markdown_links():
     print(f"Markdown link hygiene OK: {checked} markdown files checked (zero cdn.jsdelivr.net .md5 URLs).")
 
 
+def verify_geb():
+    print("--- Verifying GEB Documentation Isomorphism (CLAUDE.md) ---")
+    l1_path = os.path.join(REPO_ROOT, "CLAUDE.md")
+    check(os.path.isfile(l1_path), "GEB: Missing root L1 CLAUDE.md")
+
+    l2_count = 0
+    for root, dirs, files in os.walk(REPO_ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        if root == REPO_ROOT or "CLAUDE.md" not in files:
+            continue
+        l2_count += 1
+        rel_doc = os.path.relpath(os.path.join(root, "CLAUDE.md"), REPO_ROOT)
+        with open(os.path.join(root, "CLAUDE.md"), "r", encoding="utf-8") as f:
+            content = f.read()
+
+        check(GEB_PROTOCOL_MARKER in content, f"GEB: {rel_doc} missing protocol marker")
+
+        parent_m = re.search(r"^parent:\s*(\S+)", content, re.M)
+        check(parent_m is not None, f"GEB: {rel_doc} missing parent link")
+        if parent_m:
+            parent_target = os.path.normpath(os.path.join(root, parent_m.group(1)))
+            check(os.path.isfile(parent_target), f"GEB: {rel_doc} broken parent link: {parent_m.group(1)}")
+
+        # Parse indented member lines under `members:`
+        members = set()
+        in_members = False
+        for line in content.splitlines():
+            if line.strip() == "members:":
+                in_members = True
+                continue
+            if in_members:
+                if line.startswith("  ") and ":" in line:
+                    entry = line.strip().split(":", 1)[0].strip()
+                    members.add(entry)
+                elif line.strip():
+                    in_members = False
+
+        check(len(members) > 0, f"GEB: {rel_doc} has empty members list")
+        for m in sorted(members):
+            target = os.path.join(root, m.rstrip("/"))
+            if m.endswith("/"):
+                check(os.path.isdir(target), f"GEB: {rel_doc} ghost directory member: {m}")
+            else:
+                check(os.path.isfile(target), f"GEB: {rel_doc} ghost file member: {m}")
+
+        actual_children = set()
+        for fn in files:
+            if fn in ("CLAUDE.md", ".DS_Store") or fn.endswith((".local.txt", ".local.json")):
+                continue
+            actual_children.add(fn)
+        for d in dirs:
+            actual_children.add(f"{d}/")
+
+        missing = sorted(actual_children - members)
+        check(len(missing) == 0, f"GEB: {rel_doc} missing direct member(s): {missing}")
+
+    # Verify scripts/validate_all.py carries L3 protocol marker
+    self_path = os.path.abspath(__file__)
+    with open(self_path, "r", encoding="utf-8") as sf:
+        check(GEB_PROTOCOL_MARKER in sf.read(1024), "GEB: scripts/validate_all.py missing L3 header marker")
+
+    print(f"GEB isomorphism OK: L1 + {l2_count} L2 maps verified.")
+
+
 def main():
-    verify_altstore()
+    parser = argparse.ArgumentParser(description="Validate Personal Sources Hub repository.")
+    parser.add_argument("--online", action="store_true", help="Probe live HTTP 200 and Content-Length for AltStore URLs")
+    parser.add_argument("--inspect-ipa", action="store_true", help="Inspect remote IPA Info.plist via HTTP Range")
+    args = parser.parse_args()
+
+    verify_altstore(online=args.online, inspect_ipa=args.inspect_ipa)
     verify_yingxia()
     verify_iduanju()
     verify_catpaw()
     verify_markdown_links()
+    verify_geb()
     verify_secret_hygiene()
 
     if failures > 0:
