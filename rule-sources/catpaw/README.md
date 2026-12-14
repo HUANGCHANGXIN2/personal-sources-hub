@@ -19,24 +19,25 @@
 
 ---
 
-## 片源清单（11 个内容片源 + 1 个配置中枢）
+## 片源清单（12 个内容片源 + 1 个配置中枢）
 
 全部内容片源统一采用 **`片源名｜分类`** 命名规范，并在支持的影视/动漫/短剧片源上自动挂载弹幕接口（`https://danmu.hcxdm26.dpdns.org/danmu2026x`）。
 
 | 序号 | 名称 | Key | API 路径 | 定位与特性 | 二级筛选 |
 |---|---|---|---|---|---|
 | 1 | **玩偶哥哥4K｜影视** | `wogg` | `/spider/wogg/3` | 4K 原盘/高码夸克与 UC 网盘主力，支持自有分享 41017 兼容与无 Cookie 友好提示 + 弹幕 | 站点原生筛选 |
-| 2 | **两个BT｜影视** | `bttwoo` | `/spider/bttwoo/3` | 1080P 无广告字节 CDN 直连 + 弹幕 | 类型 / 地区 / 年份 / 画质 / 排序 |
-| 3 | **HDmoli茉莉｜影视** | `hdmoli` | `/spider/hdmoli/3` | 无广告欧美/日韩/院线影视 + 弹幕 | 类型或地区 / 年份 / 排序 |
-| 4 | **红牛影视｜直连** | `hongniu` | `/spider/hongniu/3` | 全库高码无切片广告直连（过滤低质分类）+ 弹幕 | 类型 / 地区（电影）/ 年份 |
-| 5 | **糯米影视｜直连** | `nuomi` | `/spider/nuomi/3` | 电影/连续剧/综艺/动漫直连补充 + 弹幕 | 无 |
-| 6 | **热播APP｜直连** | `rebo` | `/spider/rebo/3` | 热门剧集/短剧/动漫多线路直连补充（优先直出线路）+ 弹幕 | 站点原生筛选 |
-| 7 | **红果短剧｜短剧** | `hongguo` | `/spider/hongguo/3` | 全年龄热门短剧直连片库 + 分类/筛选/搜索/全集播放 + 弹幕 | 分类 / 筛选 |
-| 8 | **稀饭动漫Next｜动漫** | `xfdmnext` | `/spider/xfdmnext/3` | 1080P MP4 番剧主力，多线路自动重试 + 弹幕 | 排序 / 状态 / 年份 / 地区 / 类型 |
-| 9 | **GiriGiriLove｜动漫** | `girigirilove` | `/spider/girigirilove/3` | 自建无广告 HLS 日漫/剧场版主力 + 弹幕 | 类型 / 季度 / 年份 / 排序 |
-| 10 | **七色番｜动漫** | `7sefun` | `/spider/7sefun/3` | 优先 B 线 1080P 直出 MP4 + A 线兜底 + 弹幕 | 类型 / 地区 / 年份 / 排序 |
-| 11 | **拾音听书｜听书** | `shiyin` | `/spider/shiyin/3` | 聚合全网热门多人有声剧/广播剧全本，直出 M4A 音轨 | 无（内置 10 大分区与热门榜） |
-| 12 | **⚙配置·中枢** | `baseset` | `/spider/baseset/3` | 内置配置中枢与 ReelFlow2 兼容凭据路由（夸克/UC Cookie 本地读写 `catvod.json`） | 无 |
+| 2 | **花卷4K｜影视** | `huajuan` | `/spider/huajuan/3` | 4K 夸克网盘容灾互补源（HTTPS 直连，复用共享网盘引擎）+ 弹幕 | 站点原生筛选 |
+| 3 | **两个BT｜影视** | `bttwoo` | `/spider/bttwoo/3` | 1080P 无广告字节 CDN 直连 + 弹幕 | 类型 / 地区 / 年份 / 画质 / 排序 |
+| 4 | **HDmoli茉莉｜影视** | `hdmoli` | `/spider/hdmoli/3` | 无广告欧美/日韩/院线影视 + 弹幕 | 类型或地区 / 年份 / 排序 |
+| 5 | **红牛影视｜直连** | `hongniu` | `/spider/hongniu/3` | 全库高码无切片广告直连（过滤低质分类）+ 弹幕 | 类型 / 地区（电影）/ 年份 |
+| 6 | **糯米影视｜直连** | `nuomi` | `/spider/nuomi/3` | 电影/连续剧/综艺/动漫直连补充 + 弹幕 | 无 |
+| 7 | **热播APP｜直连** | `rebo` | `/spider/rebo/3` | 热门剧集/短剧/动漫多线路直连补充（优先直出线路）+ 弹幕 | 站点原生筛选 |
+| 8 | **红果短剧｜短剧** | `hongguo` | `/spider/hongguo/3` | 全年龄热门短剧直连片库 + 分类/筛选/搜索/全集播放 + 弹幕 | 分类 / 筛选 |
+| 9 | **稀饭动漫Next｜动漫** | `xfdmnext` | `/spider/xfdmnext/3` | 1080P MP4 番剧主力，多线路自动重试 + 弹幕 | 排序 / 状态 / 年份 / 地区 / 类型 |
+| 10 | **GiriGiriLove｜动漫** | `girigirilove` | `/spider/girigirilove/3` | 自建无广告 HLS 日漫/剧场版主力 + 弹幕 | 类型 / 季度 / 年份 / 排序 |
+| 11 | **七色番｜动漫** | `7sefun` | `/spider/7sefun/3` | 优先 B 线 1080P 直出 MP4 + A 线兜底 + 弹幕 | 类型 / 地区 / 年份 / 排序 |
+| 12 | **拾音听书｜听书** | `shiyin` | `/spider/shiyin/3` | 聚合全网热门多人有声剧/广播剧全本，直出 M4A 音轨 | 无（内置 10 大分区与热门榜） |
+| 13 | **⚙配置·中枢** | `baseset` | `/spider/baseset/3` | 内置配置中枢与 ReelFlow2 兼容凭据路由（夸克/UC Cookie 本地读写 `catvod.json`） | 无 |
 
 ---
 
@@ -46,7 +47,7 @@
 - 在 ReelFlow2 / CatPawOpen 中导入后，可通过以下任一方式在客户端本地配置夸克与 UC 网盘凭据（自动原子写入运行目录的 `catvod.json`）：
   1. ReelFlow2 内置网盘账号共享登录态（自动调用 `/website/api/credential/quark/cookie`、`/website/api/quark/cookie`、`/website/api/credential/uc/cookie`、`/website/api/credential/uc/token`）。
   2. 在浏览器或应用内打开配置中枢页面 `GET /website` 或 `GET /config-center`，粘贴并保存夸克/UC Cookie。
-- 未配置网盘 Cookie 时，`玩偶哥哥4K｜影视` 仍可正常浏览首页、分类、搜索与详情剧集，点击播放时返回明确的配置提示而不会崩溃。
+- 未配置网盘 Cookie 时，`玩偶哥哥4K｜影视` 与 `花卷4K｜影视` 仍可正常浏览首页、分类、搜索与详情剧集，点击播放时返回明确的配置提示而不会崩溃。
 
 ---
 
@@ -66,7 +67,7 @@ rule-sources/catpaw/
 │   ├── config_center.js    # ⚙配置·中枢 与 ReelFlow2 /website/* 凭据路由
 │   ├── runtime/            # 纯 JS Node 18 运行时（http/html/local/异步转换器）
 │   ├── pan/                # 纯 Node 18 异步夸克 & UC 网盘解析器
-│   └── sites/              # CatPawOpen 独立片源（wogg.js / rebo.js / hongguo.js）
+│   └── sites/              # CatPawOpen 独立片源（_pan_cms.js / wogg.js / huajuan.js / rebo.js / hongguo.js）
 └── README.md
 ```
 

@@ -25,7 +25,7 @@
 
 > - **映匣**：10 个精选影视/动漫/有声片源 + 4 条去重直播源，详见 [rule-sources/yingxia/README.md](./rule-sources/yingxia/README.md)。
 > - **i短剧（移动端 + PC 全端）**：15 个纯净 `idj1` 插件（6 自建影视/动漫含弹幕 + 9 官方短剧/小说/漫画/音乐源），详见 [rule-sources/iduanju/README.md](./rule-sources/iduanju/README.md)。
-> - **CatPawOpen / ReelFlow2**：单文件零外部依赖 Node.js 18 CommonJS 服务端包，集成 11 个全年龄片源（玩偶哥哥4K / 热播APP / 红果短剧 + 8 个直连/动漫/听书源）与 `⚙配置·中枢`。请勿对 `.md5` 入口使用 jsDelivr（`cdn.jsdelivr.net` 全局拦截 `.md5` 后缀并返回 HTTP 403），详见 [rule-sources/catpaw/README.md](./rule-sources/catpaw/README.md)。
+> - **CatPawOpen / ReelFlow2**：单文件零外部依赖 Node.js 18 CommonJS 服务端包，集成 12 个全年龄片源（玩偶哥哥4K / 花卷4K / 热播APP / 红果短剧 + 8 个直连/动漫/听书源）与 `⚙配置·中枢`。请勿对 `.md5` 入口使用 jsDelivr（`cdn.jsdelivr.net` 全局拦截 `.md5` 后缀并返回 HTTP 403），详见 [rule-sources/catpaw/README.md](./rule-sources/catpaw/README.md)。
 
 ---
 

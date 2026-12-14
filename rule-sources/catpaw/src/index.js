@@ -18,13 +18,15 @@ function tryLoad(loader) {
 function buildApp() {
   const existing = createExistingSites();
   const wogg = tryLoad(() => require('./sites/wogg'));
+  const huajuan = tryLoad(() => require('./sites/huajuan'));
   const rebo = tryLoad(() => require('./sites/rebo'));
   const hongguo = tryLoad(() => require('./sites/hongguo'));
   const configCenter = tryLoad(() => require('./config_center'));
 
-  // Preserve curated ordering matching rule-sources/yingxia/api.json + 红果短剧
+  // Preserve curated ordering matching rule-sources/yingxia/api.json + 花卷4K + 红果短剧
   const ordered = [
     wogg,
+    huajuan,
     existing.map.bttwoo,
     existing.map.hdmoli,
     existing.map.hongniu,

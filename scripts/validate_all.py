@@ -520,7 +520,7 @@ def verify_catpaw():
                 check(info.get("ucEmpty") is True, "SECURITY: catpaw/index.config.js must not contain UC cookie/token")
                 site_keys = info.get("siteKeys") or []
                 expected_keys = {
-                    "wogg", "bttwoo", "hdmoli", "hongniu", "nuomi",
+                    "wogg", "huajuan", "bttwoo", "hdmoli", "hongniu", "nuomi",
                     "rebo", "hongguo", "xfdmnext", "girigirilove",
                     "7sefun", "shiyin", "baseset",
                 }
