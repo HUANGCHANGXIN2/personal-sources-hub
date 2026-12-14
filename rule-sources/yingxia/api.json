@@ -17,6 +17,17 @@
       }
     },
     {
+      "key": "huajuan",
+      "name": "花卷4K｜影视",
+      "type": 3,
+      "api": "./sites/huajuan.js",
+      "timeout": 30,
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
       "key": "bttwoo",
       "name": "两个BT｜影视",
       "type": 3,
@@ -111,17 +122,18 @@
   ],
   "lives": [
     {
-      "name": "综合央卫视｜直播",
+      "name": "央卫电影IPv4｜直播",
       "type": 0,
-      "url": "http://193.123.86.190:14888/TV/iptv.php",
-      "ua": "bingcha/1.1 (mianfeifenxiang)",
-      "playerType": 2
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "playerType": 2,
+      "timeout": 10
     },
     {
-      "name": "全国IPTV｜直播",
+      "name": "央卫高清IPv6｜直播",
       "type": 0,
-      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u",
-      "playerType": 2
+      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "playerType": 2,
+      "timeout": 10
     },
     {
       "name": "虎牙一起看｜直播",
@@ -139,10 +151,6 @@
       "timeout": 10,
       "ua": "okHttp/Mod-1.5.0.0"
     }
-  ],
-  "hosts": [
-    "fiizvfck.top=cmcc.vvvv.ee",
-    "sub.ottiptv.cc=cmcc.vvvv.ee"
   ],
   "doh": [
     {
