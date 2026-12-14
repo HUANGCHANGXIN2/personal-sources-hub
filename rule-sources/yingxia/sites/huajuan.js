@@ -1,17 +1,37 @@
 // 花卷4K｜影视 — 映匣独立 JS 片源（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
-// 站点: https://www.huanjuanwp.shop — 4K 夸克网盘直连（通过映匣原生 ENV.get('quark_cookie') 读取网盘登录态）+ 弹幕
+// 站点: https://www.huanjuanwp.shop — 4K 夸克/UC 网盘直连（通过映匣原生 ENV 读取网盘登录态，支持多网盘切线与原画/转码回退）+ 弹幕
 
 import { DESKTOP_UA as UA, absUrl, clean, dmOf, dmRoad, parseJson, toOptions } from './_common.js';
 
 const DEFAULT_HOST = 'https://www.huanjuanwp.shop';
-const QUARK_API = 'https://drive-pc.quark.cn';
-const QUARK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch';
 const TEMP_DIR_NAME = 'YingxiaTemp';
 const VIDEO_EXT_RE = /\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v|ts|m2ts|rmvb|mpg|mpeg)$/i;
 
+const PROVIDERS = {
+    quark: {
+        label: '夸克4K',
+        apiBase: 'https://drive-pc.quark.cn',
+        referer: 'https://pan.quark.cn/',
+        origin: 'https://pan.quark.cn',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch',
+        pr: 'ucpro',
+        fr: 'pc',
+        cookieKey: 'quark_cookie',
+    },
+    uc: {
+        label: 'UC4K',
+        apiBase: 'https://pc-api.uc.cn',
+        referer: 'https://drive.uc.cn/',
+        origin: 'https://drive.uc.cn',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) uc-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch',
+        pr: 'UCBrowser',
+        fr: 'pc',
+        cookieKey: 'uc_cookie',
+    },
+};
+
 let host = DEFAULT_HOST;
-let cachedSaveDirId = '';
-let cachedCookieKey = '';
+const saveDirCache = {};
 
 const CLASSES = [
     { type_id: '22', type_name: '臻彩严选' },
@@ -35,6 +55,10 @@ const SORTS = [
     { n: '人气排序', v: 'hits' },
     { n: '评分排序', v: 'score' },
 ];
+
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function buildFilters() {
     const out = {};
@@ -159,64 +183,101 @@ function naturalCompare(a, b) {
     return String(a || '').localeCompare(String(b || ''), 'zh-CN', { numeric: true, sensitivity: 'base' });
 }
 
-function readQuarkCookie() {
+function readEnvKey(key) {
     try {
         if (typeof ENV !== 'undefined' && ENV && typeof ENV.get === 'function') {
-            return String(ENV.get('quark_cookie') || '').trim();
+            return String(ENV.get(key) || '').trim();
         }
     } catch {}
     return '';
 }
 
-function quarkReq(path, method, cookie, bodyObj) {
+function mergeRenewedCookie(providerKey, currentCookie, resHeaders) {
+    if (!currentCookie || !resHeaders || typeof resHeaders !== 'object') return currentCookie;
+    const rawSet = resHeaders['set-cookie'] || resHeaders['Set-Cookie'];
+    if (!rawSet) return currentCookie;
+    const text = Array.isArray(rawSet) ? rawSet.join('; ') : String(rawSet);
+    const pm = text.match(/__puus=([^;\s,]+)/);
+    if (!pm || !pm[1]) return currentCookie;
+    const nextVal = `__puus=${pm[1]}`;
+    const updated = /__puus=[^;\s]+/.test(currentCookie)
+        ? currentCookie.replace(/__puus=[^;\s]+/, nextVal)
+        : `${currentCookie}; ${nextVal}`;
+    if (updated !== currentCookie) {
+        try {
+            if (typeof ENV !== 'undefined' && ENV && typeof ENV.set === 'function') {
+                ENV.set(PROVIDERS[providerKey].cookieKey, updated);
+            }
+        } catch {}
+    }
+    return updated;
+}
+
+// IMPORTANT: Yingxia prelude.js passes raw JSON via `body:` (NOT `data:`, which URL-encodes without postType:'json').
+function panReq(providerKey, path, method, cookie, bodyObj) {
+    const cfg = PROVIDERS[providerKey];
     const headers = {
-        'User-Agent': QUARK_UA,
-        Referer: 'https://pan.quark.cn/',
-        Origin: 'https://pan.quark.cn',
+        'User-Agent': cfg.ua,
+        Referer: cfg.referer,
+        Origin: cfg.origin,
         Accept: 'application/json, text/plain, */*',
     };
     if (cookie) headers.Cookie = cookie;
-    const opts = { method: method || 'GET', headers, timeout: 12000 };
+    const opts = {
+        method: method || 'GET',
+        headers,
+        cookies: false,
+        timeout: 12000,
+    };
     if (bodyObj !== undefined) {
         headers['Content-Type'] = 'application/json';
-        opts.data = JSON.stringify(bodyObj);
+        opts.body = JSON.stringify(bodyObj);
     }
-    const res = req(`${QUARK_API}${path}`, opts);
+    const res = req(`${cfg.apiBase}${path}`, opts);
+    if (cookie && res && res.headers) {
+        mergeRenewedCookie(providerKey, cookie, res.headers);
+    }
     return parseJson(res && res.content, {}) || {};
 }
 
-function extractQuarkShares(html) {
+function extractPanShares(html) {
     const out = [];
     const seen = {};
-    const re = /https?:\/\/pan\.quark\.cn\/s\/([a-zA-Z0-9]+)(?:\?[^"'\s<>]*)?/gi;
+    const re = /https?:\/\/(pan\.quark\.cn|drive\.uc\.cn)\/s\/([a-zA-Z0-9]+)(?:\?[^"'\s<>]*)?/gi;
     let m;
     while ((m = re.exec(String(html || ''))) !== null) {
-        const pwdId = m[1];
-        if (seen[pwdId]) continue;
-        seen[pwdId] = 1;
+        const provider = m[1].toLowerCase().indexOf('quark') >= 0 ? 'quark' : 'uc';
+        const pwdId = m[2];
+        const key = `${provider}:${pwdId}`;
+        if (seen[key]) continue;
+        seen[key] = 1;
         const full = m[0];
         const pm = full.match(/[?&](?:pwd|passcode)=([a-zA-Z0-9]+)/i);
-        out.push({ pwdId, passcode: pm ? pm[1] : '' });
-        if (out.length >= 4) break;
+        out.push({ provider, pwdId, passcode: pm ? pm[1] : '' });
+        if (out.length >= 6) break;
     }
     return out;
 }
 
-function listQuarkShareVideos(share, cookie) {
-    const tokRes = quarkReq('/1/clouddrive/share/sharepage/token?pr=ucpro&fr=pc', 'POST', cookie, {
-        pwd_id: share.pwdId,
-        passcode: share.passcode || '',
-    });
+function listShareVideos(share, cookie) {
+    const cfg = PROVIDERS[share.provider];
+    const tokRes = panReq(
+        share.provider,
+        `/1/clouddrive/share/sharepage/token?pr=${cfg.pr}&fr=${cfg.fr}`,
+        'POST',
+        cookie,
+        { pwd_id: share.pwdId, passcode: share.passcode || '' }
+    );
     if (Number(tokRes.code) !== 0 || !tokRes.data || !tokRes.data.stoken) {
-        return null;
+        return { ok: false, message: String(tokRes.message || '分享已失效或需要提取码') };
     }
     const stoken = String(tokRes.data.stoken);
     const videos = [];
 
     function walk(pdirFid, depth) {
         if (depth > 3 || videos.length >= 120) return;
-        const qs = `pr=ucpro&fr=pc&pwd_id=${encodeURIComponent(share.pwdId)}&stoken=${encodeURIComponent(stoken)}&pdir_fid=${encodeURIComponent(pdirFid)}&force=0&_page=1&_size=100&_fetch_banner=0&_fetch_share=0&_fetch_total=1&_sort=file_type:asc,file_name:asc`;
-        const pageRes = quarkReq(`/1/clouddrive/share/sharepage/detail?${qs}`, 'GET', cookie);
+        const qs = `pr=${cfg.pr}&fr=${cfg.fr}&pwd_id=${encodeURIComponent(share.pwdId)}&stoken=${encodeURIComponent(stoken)}&pdir_fid=${encodeURIComponent(pdirFid)}&force=0&_page=1&_size=100&_fetch_banner=0&_fetch_share=0&_fetch_total=1&_sort=file_type:asc,file_name:asc`;
+        const pageRes = panReq(share.provider, `/1/clouddrive/share/sharepage/detail?${qs}`, 'GET', cookie);
         const items = (pageRes && pageRes.data && pageRes.data.list) || [];
         for (let i = 0; i < items.length && videos.length < 120; i++) {
             const it = items[i];
@@ -239,14 +300,17 @@ function listQuarkShareVideos(share, cookie) {
 
     walk('0', 0);
     videos.sort((a, b) => naturalCompare(a.name, b.name));
-    return { pwdId: share.pwdId, stoken, videos };
+    return { ok: true, provider: share.provider, pwdId: share.pwdId, stoken, videos };
 }
 
-function ensureSaveDir(cookie) {
-    const key = cookie.slice(0, 32) + ':' + cookie.length;
-    if (cachedSaveDirId && cachedCookieKey === key) return cachedSaveDirId;
-    const listRes = quarkReq(
-        '/1/clouddrive/file/sort?pr=ucpro&fr=pc&pdir_fid=0&_page=1&_size=100&_fetch_total=1&_fetch_sub_dirs=0&_sort=file_type:asc,updated_at:desc',
+function ensureSaveDir(providerKey, cookie) {
+    const cfg = PROVIDERS[providerKey];
+    const cacheKey = `${providerKey}:${cookie.slice(0, 24)}:${cookie.length}`;
+    if (saveDirCache[cacheKey]) return saveDirCache[cacheKey];
+
+    const listRes = panReq(
+        providerKey,
+        `/1/clouddrive/file/sort?pr=${cfg.pr}&fr=${cfg.fr}&pdir_fid=0&_page=1&_size=100&_fetch_total=1&_fetch_sub_dirs=0&_sort=file_type:asc,updated_at:desc`,
         'GET',
         cookie
     );
@@ -254,49 +318,63 @@ function ensureSaveDir(cookie) {
     const items = (listRes.data && listRes.data.list) || [];
     for (let i = 0; i < items.length; i++) {
         if (items[i] && items[i].dir && items[i].file_name === TEMP_DIR_NAME && items[i].fid) {
-            cachedSaveDirId = String(items[i].fid);
-            cachedCookieKey = key;
-            return cachedSaveDirId;
+            saveDirCache[cacheKey] = String(items[i].fid);
+            return saveDirCache[cacheKey];
         }
     }
-    const createRes = quarkReq('/1/clouddrive/file?pr=ucpro&fr=pc', 'POST', cookie, {
-        pdir_fid: '0',
-        file_name: TEMP_DIR_NAME,
-        pdir_save_all: false,
-        scene: 'link',
-    });
+
+    const createRes = panReq(
+        providerKey,
+        `/1/clouddrive/file?pr=${cfg.pr}&fr=${cfg.fr}`,
+        'POST',
+        cookie,
+        {
+            pdir_fid: '0',
+            file_name: TEMP_DIR_NAME,
+            pdir_save_all: false,
+            scene: 'link',
+        }
+    );
     if (Number(createRes.code) === 0 && createRes.data && createRes.data.fid) {
-        cachedSaveDirId = String(createRes.data.fid);
-        cachedCookieKey = key;
-        return cachedSaveDirId;
+        saveDirCache[cacheKey] = String(createRes.data.fid);
+        return saveDirCache[cacheKey];
     }
     return '';
 }
 
-function resolveQuarkDirectUrl(pwdId, stoken, fid, shareFidToken, cookie) {
-    const dirId = ensureSaveDir(cookie);
-    if (!dirId) return { url: '', msg: '夸克登录态失效，请在映匣「设置 › 网盘账号」重新登录夸克。' };
+async function resolvePanDirectUrl(providerKey, pwdId, stoken, fid, shareFidToken, cookie) {
+    const cfg = PROVIDERS[providerKey];
+    const dirId = ensureSaveDir(providerKey, cookie);
+    if (!dirId) {
+        return { url: '', msg: `${cfg.label}登录态失效，请在映匣「设置 › 网盘账号」重新登录并允许本订阅访问。` };
+    }
 
-    const saveRes = quarkReq('/1/clouddrive/share/sharepage/save?pr=ucpro&fr=pc', 'POST', cookie, {
-        fid_list: [fid],
-        fid_token_list: [shareFidToken],
-        to_pdir_fid: dirId,
-        pwd_id: pwdId,
-        stoken,
-        pdir_fid: '0',
-        scene: 'link',
-    });
+    const saveRes = panReq(
+        providerKey,
+        `/1/clouddrive/share/sharepage/save?pr=${cfg.pr}&fr=${cfg.fr}`,
+        'POST',
+        cookie,
+        {
+            fid_list: [fid],
+            fid_token_list: [shareFidToken],
+            to_pdir_fid: dirId,
+            pwd_id: pwdId,
+            stoken,
+            pdir_fid: '0',
+            scene: 'link',
+        }
+    );
 
     let targetFid = '';
     let shouldDelete = false;
     if (Number(saveRes.code) === 41017) {
-        // Own share: play directly via fid
         targetFid = fid;
     } else if (Number(saveRes.code) === 0 && saveRes.data && saveRes.data.task_id) {
         const taskId = String(saveRes.data.task_id);
-        for (let i = 0; i < 12; i++) {
-            const tRes = quarkReq(
-                `/1/clouddrive/task?pr=ucpro&fr=pc&task_id=${encodeURIComponent(taskId)}&retry_index=${i}`,
+        for (let i = 0; i < 15; i++) {
+            const tRes = panReq(
+                providerKey,
+                `/1/clouddrive/task?pr=${cfg.pr}&fr=${cfg.fr}&task_id=${encodeURIComponent(taskId)}&retry_index=${i}`,
                 'GET',
                 cookie
             );
@@ -310,26 +388,40 @@ function resolveQuarkDirectUrl(pwdId, stoken, fid, shareFidToken, cookie) {
                 break;
             }
             if (st === 3) break;
+            await sleep(300);
         }
     }
 
     if (!targetFid) {
-        return { url: '', msg: '夸克转存失败，请检查网盘容量或重新登录夸克。' };
+        return { url: '', msg: `${cfg.label}转存失败（${saveRes.message || '请检查网盘容量或登录态'}）。` };
     }
 
     let playUrl = '';
-    const dlRes = quarkReq('/1/clouddrive/file/download?pr=ucpro&fr=pc', 'POST', cookie, { fids: [targetFid] });
-    const dlList = Array.isArray(dlRes.data) ? dlRes.data : [];
-    if (dlList[0] && dlList[0].download_url) {
-        playUrl = String(dlList[0].download_url);
-    }
+    for (let attempt = 0; attempt < 4 && !playUrl; attempt++) {
+        const dlRes = panReq(
+            providerKey,
+            `/1/clouddrive/file/download?pr=${cfg.pr}&fr=${cfg.fr}`,
+            'POST',
+            cookie,
+            { fids: [targetFid] }
+        );
+        const dlList = Array.isArray(dlRes.data) ? dlRes.data : [];
+        if (dlList[0] && dlList[0].download_url) {
+            playUrl = String(dlList[0].download_url);
+            break;
+        }
 
-    if (!playUrl) {
-        const tcRes = quarkReq('/1/clouddrive/file/v2/play?pr=ucpro&fr=pc', 'POST', cookie, {
-            fid: targetFid,
-            resolutions: 'normal,low,high,super,2k,4k',
-            supports: 'fmp4,m3u8',
-        });
+        const tcRes = panReq(
+            providerKey,
+            `/1/clouddrive/file/v2/play?pr=${cfg.pr}&fr=${cfg.fr}`,
+            'POST',
+            cookie,
+            {
+                fid: targetFid,
+                resolutions: 'normal,low,high,super,2k,4k',
+                supports: 'fmp4,m3u8',
+            }
+        );
         const vlist = (tcRes && tcRes.data && tcRes.data.video_list) || [];
         const rank = { '4k': 6, '2k': 5, super: 4, high: 3, low: 2, normal: 1 };
         let bestRank = -1;
@@ -342,19 +434,24 @@ function resolveQuarkDirectUrl(pwdId, stoken, fid, shareFidToken, cookie) {
                 playUrl = String(v.video_info.url);
             }
         }
+        if (!playUrl && attempt < 3) {
+            await sleep(450);
+        }
     }
 
     if (shouldDelete) {
         try {
-            quarkReq('/1/clouddrive/file/delete?pr=ucpro&fr=pc', 'POST', cookie, {
-                action_type: 2,
-                filelist: [targetFid],
-                exclude_fids: [],
-            });
+            panReq(
+                providerKey,
+                `/1/clouddrive/file/delete?pr=${cfg.pr}&fr=${cfg.fr}`,
+                'POST',
+                cookie,
+                { action_type: 2, filelist: [targetFid], exclude_fids: [] }
+            );
         } catch {}
     }
 
-    return { url: playUrl, msg: playUrl ? '' : '夸克播放地址获取失败，请稍后重试。' };
+    return { url: playUrl, msg: playUrl ? '' : `${cfg.label}直链获取失败，请稍后重试。` };
 }
 
 function init(cfg) {
@@ -433,29 +530,39 @@ function detail(id) {
     const cm = html.match(/class="module-info-introduction-content"[^>]*>([\s\S]*?)<\/div>/i);
 
     const year = ym ? ym[1] : '';
-    const cookie = readQuarkCookie();
-    const shares = extractQuarkShares(html);
+    const shares = extractPanShares(html);
 
+    // Public Quark/UC share listing works without cookie; only read ENV in play() to avoid spurious prompts.
     const playFrom = [];
     const playUrl = [];
-    let qIdx = 0;
+    const counts = { quark: 0, uc: 0 };
+    let lastErr = '';
+
     for (let i = 0; i < shares.length; i++) {
-        const listed = listQuarkShareVideos(shares[i], cookie);
-        if (!listed || !listed.videos.length) continue;
-        qIdx += 1;
+        const share = shares[i];
+        const listed = listShareVideos(share, '');
+        if (!listed.ok || !listed.videos.length) {
+            if (listed.message) lastErr = listed.message;
+            continue;
+        }
+        counts[share.provider] = (counts[share.provider] || 0) + 1;
+        const baseLabel = PROVIDERS[share.provider].label;
+        const lineName = counts[share.provider] > 1 ? `${baseLabel}#${counts[share.provider]}` : baseLabel;
+
         const eps = [];
         for (let j = 0; j < listed.videos.length; j++) {
             const v = listed.videos[j];
             const base = v.name.replace(VIDEO_EXT_RE, '').replace(/[$#]/g, ' ').trim() || `第${j + 1}集`;
             const sz = formatSize(v.size);
             const label = sz ? `${base} [${sz}]` : base;
-            const payload = [listed.pwdId, listed.stoken, v.fid, v.token].map(encodeURIComponent).join('|');
+            const payload = [share.provider, listed.pwdId, listed.stoken, v.fid, v.token].map(encodeURIComponent).join('|');
             eps.push(`${label}$${payload}`);
         }
-        playFrom.push(qIdx > 1 ? `夸克4K#${qIdx}` : '夸克4K');
+        playFrom.push(lineName);
         playUrl.push(dmRoad(eps.join('#'), vodName, year));
     }
 
+    const fallbackMsg = lastErr ? `分享暂不可用(${lastErr.replace(/[$#]/g, ' ')})` : '暂无可用夸克/UC网盘资源';
     return JSON.stringify({
         list: [{
             vod_id: vodId,
@@ -465,41 +572,49 @@ function detail(id) {
             vod_area: stripTags(am ? am[1] : ''),
             vod_content: stripTags(cm ? cm[1] : ''),
             vod_play_from: playFrom.length ? playFrom.join('$$$') : '提示',
-            vod_play_url: playUrl.length ? playUrl.join('$$$') : '暂无可用夸克网盘资源$none',
+            vod_play_url: playUrl.length ? playUrl.join('$$$') : `${fallbackMsg}$none`,
         }],
     });
 }
 
-function play(flag, id) {
+async function play(flag, id) {
     const dm = dmOf(id);
     if (!dm.id || dm.id === 'none') {
         return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
     }
-    const cookie = readQuarkCookie();
+    const parts = String(dm.id).split('|').map(decodeURIComponent);
+    if (parts.length < 5) {
+        return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
+    }
+    const [providerKey, pwdId, stoken, fid, shareFidToken] = parts;
+    const cfg = PROVIDERS[providerKey];
+    if (!cfg) {
+        return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
+    }
+
+    const cookie = readEnvKey(cfg.cookieKey);
     if (!cookie) {
         return JSON.stringify({
             parse: 0,
             url: '',
             danmaku: dm.danmaku,
-            msg: '未配置夸克 Cookie，请在映匣「设置 › 网盘账号」登录夸克并允许本订阅访问。',
+            msg: `未获取${cfg.label}登录态，请在映匣「设置 › 网盘账号」登录并允许本订阅访问。`,
         });
     }
-    const parts = String(dm.id).split('|').map(decodeURIComponent);
-    if (parts.length < 4) {
-        return JSON.stringify({ parse: 0, url: '', danmaku: dm.danmaku });
-    }
-    const resolved = resolveQuarkDirectUrl(parts[0], parts[1], parts[2], parts[3], cookie);
-    return JSON.stringify({
+
+    const resolved = await resolvePanDirectUrl(providerKey, pwdId, stoken, fid, shareFidToken, cookie);
+    const out = {
         parse: 0,
         url: resolved.url || '',
         danmaku: dm.danmaku,
-        msg: resolved.msg || undefined,
         header: {
-            'User-Agent': QUARK_UA,
-            Referer: 'https://pan.quark.cn/',
+            'User-Agent': cfg.ua,
+            Referer: cfg.referer,
             Cookie: cookie,
         },
-    });
+    };
+    if (resolved.msg) out.msg = resolved.msg;
+    return JSON.stringify(out);
 }
 
 export default { init, home, homeVod, category, detail, search, play };

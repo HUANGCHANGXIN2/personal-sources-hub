@@ -301,11 +301,19 @@ def verify_yingxia():
 
     sites_dir = os.path.join(base_dir, "sites")
     if os.path.isdir(sites_dir):
+        bad_req_data_re = re.compile(r"\bdata\s*:\s*JSON\.stringify\s*\(")
         for fn in sorted(os.listdir(sites_dir)):
             if not fn.endswith(".js") or fn.startswith("_"):
                 continue
             full = os.path.normcase(os.path.normpath(os.path.join(sites_dir, fn)))
             check(full in referenced_js, f"Orphaned unused script in sites/: {fn}")
+            with open(os.path.join(sites_dir, fn), "r", encoding="utf-8") as sf:
+                js_src = sf.read()
+            check(
+                not bad_req_data_re.search(js_src),
+                f"yingxia/sites/{fn}: use 'body: JSON.stringify(...)' instead of 'data: JSON.stringify(...)' "
+                "(Yingxia prelude.js URL-encodes opts.data unless postType='json')",
+            )
 
     cd_path = os.path.join(base_dir, "tvfan", "Cloud-drive.txt")
     check(os.path.isfile(cd_path), "Missing rule-sources/yingxia/tvfan/Cloud-drive.txt template")
