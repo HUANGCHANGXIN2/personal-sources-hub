@@ -5690,6 +5690,20 @@ function extractShareLinks(html) {
   return urls;
 }
 
+function normalizeSlashList(rawHtml) {
+  const text = cleanText(rawHtml);
+  if (!text) return '';
+  const seen = new Set();
+  const out = [];
+  for (const part of text.split(/\s*\/\s*/)) {
+    const token = part.trim();
+    if (!token || seen.has(token)) continue;
+    seen.add(token);
+    out.push(token);
+  }
+  return out.join(' / ');
+}
+
 function parseDetailMetadata(html, vodId, origin) {
   const titleMatch =
     html.match(/<h1[^>]+class="page-title"[^>]*>([\s\S]*?)<\/h1>/i) ||
@@ -5697,11 +5711,15 @@ function parseDetailMetadata(html, vodId, origin) {
     html.match(/<title>([\s\S]*?)<\/title>/i);
   const vodName = cleanText(titleMatch ? titleMatch[1] : '').replace(/[-_｜|].*$/, '').trim();
 
+  const posterBox = (
+    html.match(/class="(?:video-cover|module-info-poster|module-item-pic)"[\s\S]{0,800}<img[^>]+>/i) || ['']
+  )[0];
   const picMatch =
-    html.match(/class="(?:video-cover|module-item-pic)"[\s\S]{0,600}<img[^>]+data-original="([^"]+)"/i) ||
-    html.match(/class="(?:video-cover|module-item-pic)"[\s\S]{0,600}<img[^>]+data-src="([^"]+)"/i) ||
-    html.match(/class="(?:video-cover|module-item-pic)"[\s\S]{0,600}<img[^>]+src="([^"]+)"/i);
-  const vodPic = picMatch ? absUrl(picMatch[1], origin) : '';
+    posterBox.match(/\bdata-original="([^"]+)"/i) ||
+    posterBox.match(/\bdata-src="([^"]+)"/i) ||
+    posterBox.match(/\bsrc="([^"]+)"/i);
+  const rawPic = picMatch ? picMatch[1] : '';
+  const vodPic = rawPic && !/lazy\.svg$/i.test(rawPic) ? absUrl(rawPic, origin) : '';
 
   const yearMatch =
     html.match(/\/year\/(\d{4})\.html/i) ||
@@ -5711,23 +5729,36 @@ function parseDetailMetadata(html, vodId, origin) {
   const areaMatch = html.match(/\/area\/[^"]+"[^>]*>([\s\S]*?)<\/a>/i);
   const vodArea = cleanText(areaMatch ? areaMatch[1] : '');
 
-  const typeMatch =
-    html.match(/<span\s+class="video-tag-icon">([\s\S]*?)<\/span>/i) ||
-    html.match(/class="module-info-tag-link"[^>]*>[\s\S]*?<a[^>]*\/class\/[^>]*>([\s\S]*?)<\/a>/i);
-  const typeName = cleanText(typeMatch ? typeMatch[1] : '');
+  const classTags = [];
+  const seenTags = new Set();
+  const classRe = /<a[^>]+href="[^"]*\/vod\/show\/class\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+  let cmTag;
+  while ((cmTag = classRe.exec(html)) !== null) {
+    const t = cleanText(cmTag[1]);
+    if (t && !seenTags.has(t)) {
+      seenTags.add(t);
+      classTags.push(t);
+    }
+  }
+  const typeMatch = html.match(/<span\s+class="video-tag-icon">([\s\S]*?)<\/span>/i);
+  const typeName = classTags.length ? classTags.join(' / ') : cleanText(typeMatch ? typeMatch[1] : '');
 
   const extractField = (label) => {
     const re = new RegExp(
-      `<span[^>]*>${label}[：:]<\\/span>\\s*<div[^>]*>([\\s\\S]*?)<\\/div>`,
+      `<span[^>]*>${label}[：:]\\s*<\\/span>\\s*<div[^>]*>([\\s\\S]*?)<\\/div>`,
       'i'
     );
     const m = html.match(re);
-    return m ? cleanText(m[1]).replace(/^\/\s*|\s*\/$/g, '').replace(/\s*\/\s*/g, ' / ') : '';
+    return m ? normalizeSlashList(m[1]) : '';
   };
 
   const vodDirector = extractField('导演');
   const vodActor = extractField('主演');
-  const vodRemarks = extractField('集数') || extractField('备注') || extractField('更新');
+  const episodes = extractField('集数');
+  const note = extractField('备注');
+  const updated = extractField('更新');
+  const remarksParts = [episodes, note && note !== episodes ? note : ''].filter(Boolean);
+  const vodRemarks = remarksParts.join(' · ') || updated;
   const contentMatch =
     html.match(/class="video-info-item video-info-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i) ||
     html.match(/class="module-info-introduction-content"[^>]*>([\s\S]*?)<\/div>/i) ||
@@ -5742,6 +5773,7 @@ function parseDetailMetadata(html, vodId, origin) {
     vod_year: vodYear,
     vod_area: vodArea,
     vod_remarks: vodRemarks,
+    vod_time: updated,
     vod_actor: vodActor,
     vod_director: vodDirector,
     vod_content: vodContent,
