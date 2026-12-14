@@ -80,8 +80,9 @@ python3 scripts/validate_all.py --online
 # 远程 IPA Info.plist 核验（HTTP Range 零全量下载核对包内版本与 Bundle ID）
 python3 scripts/validate_all.py --online --inspect-ipa
 
-# 一键巡检 AltStore 全部应用上游新版本（支持 --markdown / --json）
+# 一键巡检 AltStore 全部应用上游新版本（支持 --markdown / --json / --apply / --dry-run）
 python3 scripts/check_altstore_updates.py
+python3 scripts/check_altstore_updates.py --apply --dry-run
 ```
 
 校验覆盖 AltStore JSON 合法性（含 Bundle ID 唯一性、`iconURL` HTTPS 与 README 计数同步）、映匣 `api.json` 脚本引用与孤立文件检查、JAR MD5 核对、`Cloud-drive.txt` 零密钥检查、i短剧 `idj1` 插件 SHA256 核对、CatPawOpen `index.js` / `index.config.js` MD5 与 `start()` 导出校验、GEB `CLAUDE.md` 同构校验及敏感凭证扫描。
