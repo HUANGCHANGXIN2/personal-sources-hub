@@ -730,7 +730,16 @@ function detail(id) {
     const html = fetchHtml(`${host}/index.php/vod/detail/id/${encodeURIComponent(vodId)}.html`);
     const tm = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<title>([\s\S]*?)<\/title>/i);
     const vodName = stripTags(tm ? tm[1] : '').replace(/[-_｜|].*$/, '').trim() || `影片 ${vodId}`;
-    const pm = html.match(/class="module-item-pic"[\s\S]{0,600}<img[^>]+(?:data-original|data-src|src)="([^"]+)"/i);
+    const posterBox = (
+        html.match(/class="module-info-poster"[\s\S]{0,800}<img[^>]+>/i)
+        || html.match(/class="module-item-pic"[\s\S]{0,600}<img[^>]+>/i)
+        || ['']
+    )[0];
+    const pm = posterBox.match(/\bdata-original="([^"]+)"/i)
+        || posterBox.match(/\bdata-src="([^"]+)"/i)
+        || posterBox.match(/\bsrc="([^"]+)"/i);
+    const rawPic = pm ? pm[1] : '';
+    const vodPic = rawPic && !/lazy\.svg$/i.test(rawPic) ? absUrl(rawPic, host) : '';
     const ym = html.match(/\/year\/(\d{4})\.html/i);
     const am = html.match(/\/area\/[^"]+"[^>]*>([\s\S]*?)<\/a>/i);
     const cm = html.match(/class="module-info-introduction-content"[^>]*>([\s\S]*?)<\/div>/i);
@@ -796,7 +805,7 @@ function detail(id) {
         list: [{
             vod_id: vodId,
             vod_name: vodName,
-            vod_pic: pm ? absUrl(pm[1], host) : '',
+            vod_pic: vodPic,
             vod_year: year,
             vod_area: stripTags(am ? am[1] : ''),
             vod_content: stripTags(cm ? cm[1] : ''),

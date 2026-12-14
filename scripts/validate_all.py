@@ -302,6 +302,9 @@ def verify_yingxia():
     sites_dir = os.path.join(base_dir, "sites")
     if os.path.isdir(sites_dir):
         bad_req_data_re = re.compile(r"\bdata\s*:\s*JSON\.stringify\s*\(")
+        greedy_img_src_re = re.compile(
+            r"<img\[\^>\]\+\(\?:[^)]*\bdata-(?:original|src)\b[^)]*\|\s*src\)"
+        )
         for fn in sorted(os.listdir(sites_dir)):
             if not fn.endswith(".js") or fn.startswith("_"):
                 continue
@@ -313,6 +316,11 @@ def verify_yingxia():
                 not bad_req_data_re.search(js_src),
                 f"yingxia/sites/{fn}: use 'body: JSON.stringify(...)' instead of 'data: JSON.stringify(...)' "
                 "(Yingxia prelude.js URL-encodes opts.data unless postType='json')",
+            )
+            check(
+                not greedy_img_src_re.search(js_src),
+                f"yingxia/sites/{fn}: greedy <img[^>]+(?:data-original|...|src)= skips data-original and matches "
+                "lazy placeholder src; match data-original, data-src, src in separate checks",
             )
 
     cd_path = os.path.join(base_dir, "tvfan", "Cloud-drive.txt")
