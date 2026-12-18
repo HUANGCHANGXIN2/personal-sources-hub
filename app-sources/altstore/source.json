@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.36",
+          "buildVersion": "37",
+          "date": "2026-12-16",
+          "localizedDescription": "1.0.36：全三端插件 Cloudflare 显式人机验证弹窗与自动重试，修复 iOS 切集进度条闪烁与键盘弹出误判小屏缩放。含 1.0.29–1.0.35 改进：原生支持 type: \"live\" 直播插件、插件代理策略声明、iOS 26/27 顶底栏联动与沉浸滚动修复、插件二级列表真分页等。包内版本为 1.0.36 build 37。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.36-release/STV-1.0.36b37-unsigned.ipa",
+          "size": 55789135,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.28",
           "buildVersion": "29",
           "date": "2026-12-13",
@@ -164,6 +173,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.55",
+          "buildVersion": "94",
+          "date": "2026-12-18",
+          "localizedDescription": "1.8.55：把设置一键搬到 Apple TV、用拼音查找点播源、收藏搜索/排序/置顶与收藏夹、Emby 与 Jellyfin 媒体库、「网盘文件」支持阿里云盘和迅雷、已看剧集标记与按画质排序、预缓冲与网速显示、直播合并频道与检测线路、翻译内嵌字幕与简介、歌手页与歌曲缓存、书架与朗读、离线缓存与快捷指令；含 1.8.52–1.8.54 新增 AetherEngine 内核、杜比视界 FEL、画中画字幕弹幕、夸克/UC 原画等。包内版本为 1.8.55 build 94，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.55/Yingxia-1.8.55-ios.ipa",
+          "size": 249832869,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.51",
           "buildVersion": "90",
@@ -445,6 +463,15 @@
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
         {
+          "version": "0.17.3",
+          "buildVersion": "94",
+          "date": "2026-12-17",
+          "localizedDescription": "0.17.3：插件更新禁漫天堂 0.0.18、iXXX 0.0.21、谷歌智能镜头 0.0.12、FC2 0.0.14 与黑料网 0.0.13；Android/Windows 备用 DNS 与桌面端改进为对应平台变化。含 0.17.0–0.17.2 iOS 改进：支持 E-Hentai 原站收藏夹浏览与指定收藏、第三方站点批量检查更新与管理、首次使用引导与设置页优化等。包内版本为 0.17.3 build 94，最低 iOS 15，请自行重签侧载。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.17.3/HentaiPark-0.17.3-94-ios-arm64-unsigned.ipa",
+          "size": 19834861,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.16.1",
           "buildVersion": "90",
           "date": "2026-12-07",
@@ -511,6 +538,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.2.2",
+          "buildVersion": "1",
+          "date": "2026-12-18",
+          "localizedDescription": "3.2.2：新增交互动画。含 3.1.7–3.2.1 改进：修复搜索历史在玻璃模式下点击无效等问题并新增功能优化。包内版本为 3.2.2 build 1。IPA 未签名（最低 iOS 17），请自行重签侧载。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.2.2/APP_3.2.2.ipa",
+          "size": 75436904,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.1.6",
           "buildVersion": "1",
           "date": "2026-12-14",
@@ -518,6 +554,34 @@
           "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.1.6/APP_3.1.6.ipa",
           "size": 74832004,
           "minOSVersion": "17.0"
+        }
+      ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "用于扫描局域网同步二维码，快速导入账号与登录态",
+          "NSLocalNetworkUsageDescription": "用于局域网多端加密同步账号与登录态",
+          "NSMicrophoneUsageDescription": "用于在 AI 助手页面中进行实时语音对话"
+        }
+      },
+      "bundleIdentifier": "com.ldjx.accountmanager",
+      "category": "utilities",
+      "developerName": "ldjx7",
+      "iconURL": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/src-tauri/icons/ios/AppIcon-512@2x.png",
+      "localizedDescription": "免费开源（Apache-2.0）的 AI 助手多账号隔离与多智能体群聊工作台（iOS 16+，基于 Tauri 2 构建）：支持 Muse、Hark、Cue（Manus）、豆包（小豆）、ChatGPT（Dot）及自定义站点隔离会话与额度同步，内置本地代理池（sing-box）、局域网/WebDAV/自建加密云同步与多角色群聊编排。本 IPA 未签名，需自行重签侧载。",
+      "name": "叠号",
+      "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
+      "versions": [
+        {
+          "version": "0.9.4",
+          "buildVersion": "0.9.4",
+          "date": "2026-12-18",
+          "localizedDescription": "0.9.4：官方同步发布的 iOS 客户端（修复 Android LegacyCookieVault 兼容性并推进全端 v0.9.4）。包内版本为 0.9.4（build 0.9.4）。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.4/account-manager-ios-unsigned.ipa",
+          "size": 23500870,
+          "minOSVersion": "16.0"
         }
       ]
     }
@@ -531,7 +595,8 @@
     "com.spyou.zangetsu",
     "com.hentaipark.hentaiPark",
     "app.local.iPadn",
-    "com.pxx917144686.App"
+    "com.pxx917144686.App",
+    "com.ldjx.accountmanager"
   ],
   "identifier": "com.personal.sources-hub.altstore",
   "name": "Personal Sources Hub",

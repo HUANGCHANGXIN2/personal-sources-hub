@@ -40,6 +40,11 @@
       "type": "github_releases",
       "repo": "pxx917144686/APP",
       "assetPattern": "^APP_.*\\.ipa$"
+    },
+    "com.ldjx.accountmanager": {
+      "type": "github_releases",
+      "repo": "ldjx7/multi-agent-account-manager",
+      "assetPattern": "^account-manager-ios-unsigned\\.ipa$"
     }
   }
 }
