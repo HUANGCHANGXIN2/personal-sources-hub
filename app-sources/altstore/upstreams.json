@@ -45,6 +45,11 @@
       "type": "github_releases",
       "repo": "ldjx7/multi-agent-account-manager",
       "assetPattern": "^account-manager-ios-unsigned\\.ipa$"
+    },
+    "com.sociart.fpsync": {
+      "type": "github_releases",
+      "repo": "soci-art/3uFPSync-iOS",
+      "assetPattern": "^3uFPSync-iOS-.*-unsigned\\.ipa$"
     }
   }
 }

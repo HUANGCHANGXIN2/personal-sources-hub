@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.37",
+          "buildVersion": "38",
+          "date": "2026-12-20",
+          "localizedDescription": "1.0.37：iOS 支持本地批量多选导入 .idjplugin/.m3u（按插件 ID 去重取新版本并隔离坏文件）、修复红果云端收藏清空后手动同步恢复并补齐自动同步与下拉强刷、优化 Telegram 频道编辑排序并新增一键置顶，含外挂字幕挂载与 HLS data: 子清单等改进；Android/PC 新增 RSS 阅读与工具平台能力为对应平台变化。包内版本为 1.0.37 build 38。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.37-release/STV-1.0.37b38-unsigned.ipa",
+          "size": 55802529,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.36",
           "buildVersion": "37",
           "date": "2026-12-16",
@@ -173,6 +182,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.59",
+          "buildVersion": "98",
+          "date": "2026-12-21",
+          "localizedDescription": "1.8.59：漫画支持 Tachiyomi 与 Mihon 扩展、漫画详情页全新设计并提前翻译漫画、漫画浏览/缓存/保存、全新点播源概览（搜索范围/固定分组/媒体徽章）、画中画接着播/AV1/多季、播客列表与自建音乐服务器、AI 语音朗读小说及 Apple TV 修复；含 1.8.56–1.8.58 播客/Apple Music 动效歌词/点播源防卡顿与 iCloud 登录同步等。包内版本为 1.8.59 build 98，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.59/Yingxia-1.8.59-ios.ipa",
+          "size": 255200387,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.55",
           "buildVersion": "94",
@@ -463,6 +481,15 @@
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
         {
+          "version": "0.17.5",
+          "buildVersion": "96",
+          "date": "2026-12-20",
+          "localizedDescription": "0.17.5：Apple 客户端恢复图文书架与站点网格，添加站点前可查看分类/类型/简介，聚合搜索优先展示带作品预览的结果，改进分段视频离线播放与部分站点图片加载并修复空编号规则与代理 DNS 问题；含 0.17.4 反向搜图隔离浏览器验证、插件版本范围检查与多选动态筛选。Android 翻译与详情排版为对应平台变化。包内版本为 0.17.5 build 96，最低 iOS 15，请自行重签侧载。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.17.5/HentaiPark-0.17.5-96-ios-arm64-unsigned.ipa",
+          "size": 20459956,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.17.3",
           "buildVersion": "94",
           "date": "2026-12-17",
@@ -538,6 +565,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.2.6",
+          "buildVersion": "1",
+          "date": "2026-12-20",
+          "localizedDescription": "3.2.6：修复数处已知问题，新增 TF（TestFlight）页「更多历史版本」初步支持。含 3.2.3–3.2.5 UI 细节调整与问题修复。包内版本为 3.2.6 build 1。IPA 未签名（最低 iOS 17），请自行重签侧载。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.2.6/APP_3.2.6.ipa",
+          "size": 70396121,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.2.2",
           "buildVersion": "1",
           "date": "2026-12-18",
@@ -563,7 +599,9 @@
         "privacy": {
           "NSCameraUsageDescription": "用于扫描局域网同步二维码，快速导入账号与登录态",
           "NSLocalNetworkUsageDescription": "用于局域网多端加密同步账号与登录态",
-          "NSMicrophoneUsageDescription": "用于在 AI 助手页面中进行实时语音对话"
+          "NSMicrophoneUsageDescription": "用于在 AI 助手页面中进行实时语音对话",
+          "NSPhotoLibraryAddUsageDescription": "保存图片和媒体文件到您的系统相册",
+          "NSPhotoLibraryUsageDescription": "访问您的系统相册以保存或选择图片"
         }
       },
       "bundleIdentifier": "com.ldjx.accountmanager",
@@ -575,6 +613,15 @@
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
         {
+          "version": "0.9.7",
+          "buildVersion": "0.9.7",
+          "date": "2026-12-21",
+          "localizedDescription": "0.9.7：同步推进全端 v0.9.7，iOS 包新增系统相册读写权限以支持保存/选择图片，并包含 0.9.5–0.9.6 维护更新（修复安卓闪退为对应平台变化）。包内版本为 0.9.7（build 0.9.7）。IPA 未签名（最低 iOS 16），请自行重签侧载。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.7/account-manager-ios-unsigned.ipa",
+          "size": 23066207,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "0.9.4",
           "buildVersion": "0.9.4",
           "date": "2026-12-18",
@@ -582,6 +629,35 @@
           "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.4/account-manager-ios-unsigned.ipa",
           "size": 23500870,
           "minOSVersion": "16.0"
+        }
+      ]
+    },
+    {
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.developer.networking.networkextension",
+          "com.apple.developer.networking.vpn.api"
+        ],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "用于无线配对、连接本机设备服务，并完成应用授权同步与安装。"
+        }
+      },
+      "bundleIdentifier": "com.sociart.fpsync",
+      "category": "utilities",
+      "developerName": "soci-art",
+      "iconURL": "https://raw.githubusercontent.com/soci-art/3uFPSync-iOS/main/docs/icon.png",
+      "localizedDescription": "免费开源（MIT）的 iOS 端 3uFPSync 移植工具（iOS 17+）：支持无线配对（含灵动岛配对码与远程配对文件导入）、内置回环隧道（不依赖外部回环 VPN），可自动完成 3u FairPlay 设备授权同步并一键安装内置 LocalDevVPN，或批量重包安装 3uTools 加密 IPA 与带原账号 32 位十六进制 FairPlay 源凭证的 App Store 原包。本 IPA 未签名，重签时需按官方 Release 注入主 App 与 FPSyncTunnel 扩展权限。",
+      "name": "3uFPSync-iOS",
+      "subtitle": "iOS 端 FairPlay 授权同步与加密 IPA 批量安装工具",
+      "versions": [
+        {
+          "version": "1.0.4",
+          "buildVersion": "1",
+          "date": "2026-12-20",
+          "localizedDescription": "1.0.4：补全日志、状态/错误信息、隧道名称与灵动岛/锁屏 Live Activity 的 6 种语言本地化文案（473 个 key），配对类型显示名称本地化，并将 L10n.swift 移至 Shared/ 供主 App、小组件与回环扩展共用（简体中文显示保持原样）。含 1.0.3 新增源凭证重包、Bonjour 远程配对端口自动发现与内置回环连通性修复。包内版本为 1.0.4 build 1。IPA 未签名（最低 iOS 17），重签侧载请注入官方 entitlements。",
+          "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.4/3uFPSync-iOS-1.0.4-unsigned.ipa",
+          "size": 5957882,
+          "minOSVersion": "17.0"
         }
       ]
     }
@@ -596,7 +672,8 @@
     "com.hentaipark.hentaiPark",
     "app.local.iPadn",
     "com.pxx917144686.App",
-    "com.ldjx.accountmanager"
+    "com.ldjx.accountmanager",
+    "com.sociart.fpsync"
   ],
   "identifier": "com.personal.sources-hub.altstore",
   "name": "Personal Sources Hub",
