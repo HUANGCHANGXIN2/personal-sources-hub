@@ -19,7 +19,7 @@
       "v.nmvod.cn",
       "*.nmvod.cn",
       "*.kukedy6.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ],
     "media": [
       "v.nmvod.cn",
@@ -39,7 +39,7 @@
       "*.doubanic.com",
       "*.doubanio.com",
       "*.cdn5.vip",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ]
   },
   "capabilities": [
@@ -52,7 +52,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-CfGEMSfIe5yQ6F7HHeCR5jsg+KxZvDB3Hp/tqB+CDmw="
+      "main.js": "sha256-jOPOOBS+QBqW1xM8l8bo4AhOuKIFBi0lDsJ6D9x9I+Q="
     }
   }
 }
