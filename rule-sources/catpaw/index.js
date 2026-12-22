@@ -1603,7 +1603,7 @@ function createCommon() {
 // 映匣独立 JS 片源公共工具模块（兼容 Mac Node 与 iPhone/iPad/Apple TV QuickJS）
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 function clean(text) {
     return String(text || '').replace(/\s+/g, ' ').trim();
 }
@@ -4754,7 +4754,7 @@ module.exports = {
 
 const http = require('http');
 
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 function sendJson(res, status, data) {
@@ -5318,7 +5318,7 @@ const {
   sanitizeErrorMessage,
 } = __r("./src/pan/common.js");
 
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 const DESKTOP_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36';
@@ -7703,7 +7703,7 @@ const BASE_URL = 'http://v.rbotv.cn';
 const SIGN_SALT = '7gp0bnd2sr85ydii2j32pcypscoc4w6c7g5spl';
 const API_UA = 'okhttp/3.12.11';
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 const ADULT_RE = /伦理|情色|色情|成人|福利|三级|写真|里番|无码|有码|av女优|午夜剧场/i;
 
@@ -8233,7 +8233,7 @@ module.exports = {
 
 const crypto = require('crypto');
 
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 const ADULT_RE = /伦理|情色|色情|成人|福利|三级|写真|里番|无码|有码|av女优|午夜剧场/i;
 
 const meta = {
