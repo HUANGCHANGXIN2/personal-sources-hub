@@ -19,11 +19,11 @@
       "m3u8.girigirilove.com",
       "pl.girigirilove.com",
       "*.girigirilove.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ],
     "media": [
       "*.girigirilove.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ]
   },
   "capabilities": [
@@ -37,7 +37,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-/rRRXoo/dvhFuxkKlMxX4u+0ttL4j1ENZPf33ghu13U="
+      "main.js": "sha256-qXMlshghs0ASSGEukAzMclyARNs8e1W9q4qD1tHA378="
     }
   }
 }
