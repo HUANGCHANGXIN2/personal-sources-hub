@@ -1,7 +1,7 @@
 // 七色番｜动漫 — i短剧 idj1 视频插件（全平台兼容：iOS / Android / PC，优先 B 线 1080P MP4 直出 + 筛选 + 弹幕）
 const HOST = 'https://www.7sefun.top';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 const CLASSES = [
   { id: 'home', name: '推荐', isHome: true },
