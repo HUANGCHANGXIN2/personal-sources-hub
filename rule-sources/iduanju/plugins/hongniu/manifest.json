@@ -18,7 +18,7 @@
     "http": [
       "www.hongniuzy2.com",
       "*.hongniuzy2.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ],
     "media": [
       "www.hongniuzy2.com",
@@ -28,7 +28,7 @@
       "*.bfvvs.com",
       "*.hnm3u8.com",
       "*.hongniuzy.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ]
   },
   "capabilities": [
@@ -42,7 +42,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-Esh7L6WH7bb7GaofKWFCXILlIc25E7aCsMOkloyLztI="
+      "main.js": "sha256-xX/gVBV25jedJ1z2l/2N3+U0m5dspYbg9Qd7R4TD8P4="
     }
   }
 }
