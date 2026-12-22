@@ -2,7 +2,7 @@
 
 const http = require('http');
 
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 function sendJson(res, status, data) {
