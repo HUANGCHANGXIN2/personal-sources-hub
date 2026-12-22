@@ -19,7 +19,7 @@
       "next.xifanacg.com",
       "api.xifanacg.com",
       "*.xifanacg.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ],
     "media": [
       "*.xifanacg.com",
@@ -28,7 +28,7 @@
       "*.alicdn.com",
       "*.aliyundrive.net",
       "*.quark.cn",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ]
   },
   "capabilities": [
@@ -42,7 +42,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-O5qRJNkUxislcnlDP3ktJVeinHdalguaxA7BE6V8ZkM="
+      "main.js": "sha256-CQrNzx41tZafKjZj2Czinb4Di9z8LKTPM+vsjZVGPpw="
     }
   }
 }
