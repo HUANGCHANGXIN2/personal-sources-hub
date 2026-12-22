@@ -2,7 +2,7 @@
 const HOST = 'https://www.bttwo.life';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36';
 const PLAY_SECRET = 'nbmovie2024secretkey';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 const CLASSES = [
   { id: 'home', name: '推荐', isHome: true },
