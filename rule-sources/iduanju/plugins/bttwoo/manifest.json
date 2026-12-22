@@ -18,7 +18,7 @@
     "http": [
       "www.bttwo.life",
       "*.bttwo.life",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ],
     "media": [
       "www.bttwo.life",
@@ -31,7 +31,7 @@
       "*.baidu.com",
       "*.bdstatic.com",
       "*.doubanio.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ]
   },
   "capabilities": [
@@ -45,7 +45,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-RUSgRjtV77D8ty8PF+G3vycOOZdC6ThLYIY/C4HI5GU="
+      "main.js": "sha256-iq7uWv0nFBRJNEejO5y2quiXytgZ4+mMta6VEJ19LpA="
     }
   }
 }
