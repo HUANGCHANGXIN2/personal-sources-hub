@@ -158,7 +158,7 @@ function buildConfigFile() {
     'module.exports = {',
     "  name: 'Personal Sources Hub · CatPawOpen',",
     '  danmaku: {',
-    "    proxy: 'https://danmu.hcxdm26.dpdns.org/danmu2026x',",
+    "    proxy: 'https://danmu.asin.live/danmu2026x',",
     '  },',
     '  quark: {',
     "    cookie: '',",
