@@ -2,7 +2,7 @@
 
 export const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 export const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36';
-export const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+export const DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 export function clean(text) {
     return String(text || '').replace(/\s+/g, ' ').trim();
