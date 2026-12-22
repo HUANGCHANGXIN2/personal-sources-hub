@@ -18,7 +18,7 @@
     "http": [
       "www.7sefun.top",
       "*.7sefun.top",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ],
     "media": [
       "www.7sefun.top",
@@ -34,7 +34,7 @@
       "*.qpic.cn",
       "*.meituan.net",
       "*.adukwai.com",
-      "danmu.hcxdm26.dpdns.org"
+      "danmu.asin.live"
     ]
   },
   "capabilities": [
@@ -48,7 +48,7 @@
   ],
   "integrity": {
     "files": {
-      "main.js": "sha256-jKEBlafTxB+m4esYKSlf0pGhen4MFqd8Bj62VRiEgs8="
+      "main.js": "sha256-6ArNT1Qj5FTFNeJixZHpnUxdCLvH/5GtRukpoBoH+JI="
     }
   }
 }
