@@ -183,6 +183,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.61",
+          "buildVersion": "100",
+          "date": "2026-12-22",
+          "localizedDescription": "1.8.61：助手可以管理漫画、小说和音乐源、所有源按计划更新，并说明哪些失败、全新换源面板，作品可自定搜索、“现在观看”可加分类栏目，历史记录随你掌控、字幕优先级、隐藏极速线路，播放中直接选季、检测直播源，记住能播的线路、网盘漫画库与新章节角标、按网络设置音质、歌词模糊与播客新集提醒、小说：更易唤出菜单，阅读进度不再倒退、播放及其他修复。包内版本为 1.8.61 build 100，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.61/Yingxia-1.8.61-ios.ipa",
+          "size": 259463961,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.59",
           "buildVersion": "98",
           "date": "2026-12-21",
@@ -401,6 +410,15 @@
       "subtitle": "PikPak 第三方客户端",
       "versions": [
         {
+          "version": "1.8.0",
+          "buildVersion": "1008000",
+          "date": "2026-12-21",
+          "localizedDescription": "1.8.0：新增在线字幕检索与自动校准、自定义字幕字体渲染、iOS 端 VLC 兼容播放与 macOS Intel 安装包，统一全端轻提示与就地反馈，并修复首次登录闪退、Mali 机型播放黑屏及下载中断重试问题。 修复 修复 Android 端首次登录且尚未授予通知权限时，登录成功瞬间偶发闪退的问题。 修复部分搭载 Mali 图形处理器的 Android 设备开启硬件解…。包内版本为 1.8.0 build 1008000，最低 iOS 15。",
+          "downloadURL": "https://github.com/NihilDigit/piko/releases/download/v1.8.0/piko-ios-arm64-1.8.0.ipa",
+          "size": 76612813,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.7.1",
           "buildVersion": "1007001",
           "date": "2026-12-07",
@@ -480,6 +498,15 @@
       "name": "HentaiPark",
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
+        {
+          "version": "0.18.0",
+          "buildVersion": "98",
+          "date": "2026-12-22",
+          "localizedDescription": "0.18.0：中文 新功能 iPhone、iPad 和 macOS 可使用原生客户端浏览站点、管理书库和阅读作品。Linux 桌面预览版提供 Ubuntu 26.04 x86_64 安装包。 Android、Apple、Windows 和 Web 可直接阅读本地漫画文件夹，每个子文件夹对应一本书，原文件保持只读。 Apple、Windows、Linux 和 Web 的站点…。包内版本为 0.18.0 build 98，最低 iOS 15。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.18.0/HentaiPark-0.18.0-98-ios-arm64-unsigned.ipa",
+          "size": 20669375,
+          "minOSVersion": "15.0"
+        },
         {
           "version": "0.17.5",
           "buildVersion": "96",
@@ -565,6 +592,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.2.9",
+          "buildVersion": "1",
+          "date": "2026-12-22",
+          "localizedDescription": "3.2.9：1. 新增：搜索页 - APP ID查询 + 可以使用ID搜索。包内版本为 3.2.9 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.2.9/APP_3.2.9.ipa",
+          "size": 70114894,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.2.6",
           "buildVersion": "1",
           "date": "2026-12-20",
@@ -613,6 +649,15 @@
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
         {
+          "version": "0.9.11",
+          "buildVersion": "0.9.11",
+          "date": "2026-12-21",
+          "localizedDescription": "0.9.11：release: v0.9.11 修复焦点抖动、空闲轮询占用与登录后同步覆盖问题。包内版本为 0.9.11 build 0.9.11，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.11/account-manager-ios-unsigned.ipa",
+          "size": 23197413,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "0.9.7",
           "buildVersion": "0.9.7",
           "date": "2026-12-21",
@@ -650,6 +695,15 @@
       "name": "3uFPSync-iOS",
       "subtitle": "iOS 端 FairPlay 授权同步与加密 IPA 批量安装工具",
       "versions": [
+        {
+          "version": "1.0.6",
+          "buildVersion": "6",
+          "date": "2026-12-21",
+          "localizedDescription": "1.0.6：aid 不是 3uTools 的完全替代品，它是 3uTools 接口挂掉后的可用替代。 1.0.6 默认使用 aid；已经完成 3uTools/c1f2 授权的设备，可以在「设置 → 授权服务」切换到 3uTools 模式，继续离线安装 c1f2 包。 重要说明：aid 通道只安装 aid 原生包 本版按「设置 → 授权服务」把两条通道明确分开，并在安装前…。包内版本为 1.0.6 build 6，最低 iOS 17。",
+          "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa",
+          "size": 6033058,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.0.4",
           "buildVersion": "1",
