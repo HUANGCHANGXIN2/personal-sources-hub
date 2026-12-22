@@ -2,7 +2,7 @@
 const API = 'https://m3u8.girigirilove.com/api.php/Vod';
 const REFERER = 'https://ani.girigirilove.com/';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 const PAGE_SIZE = 24;
 
 const CLASSES = [
