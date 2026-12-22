@@ -18,7 +18,7 @@
 
 const crypto = require('crypto');
 
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 const ADULT_RE = /伦理|情色|色情|成人|福利|三级|写真|里番|无码|有码|av女优|午夜剧场/i;
 
 const meta = {
