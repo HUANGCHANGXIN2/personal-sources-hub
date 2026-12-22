@@ -1,7 +1,7 @@
 // 红牛影视｜直连 — i短剧 idj1 视频插件（全平台兼容：iOS / Android / PC，12万高码无广告直连 + 过滤伦理分类 + 弹幕）
 const API = 'https://www.hongniuzy2.com/api.php/provide/vod';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 // 剔除伦理(21)/擦边短剧(50)
 const GROUPS = [
