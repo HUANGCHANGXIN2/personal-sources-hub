@@ -11,7 +11,7 @@ const {
   sanitizeErrorMessage,
 } = require('../pan/common');
 
-const DEFAULT_DANMAKU_PROXY = 'https://danmu.hcxdm26.dpdns.org/danmu2026x';
+const DEFAULT_DANMAKU_PROXY = 'https://danmu.asin.live/danmu2026x';
 
 const DESKTOP_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36';
