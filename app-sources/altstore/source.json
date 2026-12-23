@@ -183,6 +183,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.62",
+          "buildVersion": "101",
+          "date": "2026-12-23",
+          "localizedDescription": "1.8.62：iPhone 和 iPad 上更轻快的播放器、漫画：Komga、本地漫画文件和仿真翻页、小说显示插图，朗读不再停顿、视频播放列表、RSS 支持脚本、分类和搜索、从文件导入歌曲、搜索和设置更随心、弹幕和字幕更准确、播放、来源和其他修复。包内版本为 1.8.62 build 101，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.62/Yingxia-1.8.62-ios.ipa",
+          "size": 260225786,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.61",
           "buildVersion": "100",
           "date": "2026-12-22",
@@ -499,6 +508,15 @@
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
         {
+          "version": "0.18.1",
+          "buildVersion": "99",
+          "date": "2026-12-22",
+          "localizedDescription": "0.18.1：中文 新功能 安装站点时可按名称或分类筛选，只勾选想安装的站点。站点管理也支持筛选和批量操作。 内置翻译在 Google 翻译限流或连接失败时会将相应文字发给微软翻译。自定义翻译服务不受影响。 改进 作品详情按组展示同系列和相关推荐，支持调整每行预览图数量。Android 可长按标题查看和复制完整原文。 主页书架更适合横屏浏览。没有封面的小说会显示带书名的书…。包内版本为 0.18.1 build 99，最低 iOS 15。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.18.1/HentaiPark-0.18.1-99-ios-arm64-unsigned.ipa",
+          "size": 20988932,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.18.0",
           "buildVersion": "98",
           "date": "2026-12-22",
@@ -592,6 +610,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.3.0",
+          "buildVersion": "1",
+          "date": "2026-12-22",
+          "localizedDescription": "3.3.0：1. 修复：修复已知问题。包内版本为 3.3.0 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.3.0/APP_3.3.0.ipa",
+          "size": 70074513,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.2.9",
           "buildVersion": "1",
           "date": "2026-12-22",
@@ -648,6 +675,15 @@
       "name": "叠号",
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
+        {
+          "version": "0.9.12",
+          "buildVersion": "0.9.12",
+          "date": "2026-12-22",
+          "localizedDescription": "0.9.12：fix: 优化弹窗图片防抖、高度布局与顶部标签切换 fix: restore community and sponsor QR images in public/ deleted in dcef554 fix: 修复代理加载超时竞态、Muse空间预览与Noise握手重试及Android 16闪退 release: v0.9.12 修复Windows代理与卡顿…。包内版本为 0.9.12 build 0.9.12，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.12/account-manager-ios-unsigned.ipa",
+          "size": 23612801,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "0.9.11",
           "buildVersion": "0.9.11",
