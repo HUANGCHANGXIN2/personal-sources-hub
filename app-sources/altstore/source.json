@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.38",
+          "buildVersion": "39",
+          "date": "2026-12-23",
+          "localizedDescription": "1.0.38：更新内容 iOS 播放与弹幕稳定性修复 ： 修复播放及自动连播过程中弹幕偶尔消失的问题：引入弹幕加载版本号防止预加载命中时漏触发重排，统一正片排版与渲染偏移基准，防护切集加载期旧帧时间轴污染与首帧回绕，并合并保留截断提示与上屏条数统计（ #157 ）。 修复从后台切回前台或画中画小窗回归时偶尔出现「页面显示暂停态，但视频/TV 仍在播放」的状态分裂问题：保留…。包内版本为 1.0.38 build 39，最低 iOS 16。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.38-release/STV-1.0.38b39-unsigned.ipa",
+          "size": 55813536,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.37",
           "buildVersion": "38",
           "date": "2026-12-20",
@@ -182,6 +191,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.64",
+          "buildVersion": "103",
+          "date": "2026-12-24",
+          "localizedDescription": "1.8.64：iPhone 和 iPad 换上新播放器控件、为大屏重新设计：iPad 和 Mac、直播：边看边换台、收藏更好整理、点播源和搜索、下载、网盘视频和弹幕更快、小说、漫画和音乐、节日不再占位置、修复。包内版本为 1.8.64 build 103，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.64/Yingxia-1.8.64-ios.ipa",
+          "size": 261774001,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.62",
           "buildVersion": "101",
@@ -675,6 +693,15 @@
       "name": "叠号",
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
+        {
+          "version": "0.9.13",
+          "buildVersion": "0.9.13",
+          "date": "2026-12-23",
+          "localizedDescription": "0.9.13：release: v0.9.13 支持前端增量热更与最低版本校验、macOS 13 兼容、群聊媒体互传、小豆多媒体同步、前置代理直连与 vless 支持及 WebDAV 导入修复。包内版本为 0.9.13 build 0.9.13，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.13/account-manager-ios-unsigned.ipa",
+          "size": 23833096,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "0.9.12",
           "buildVersion": "0.9.12",
