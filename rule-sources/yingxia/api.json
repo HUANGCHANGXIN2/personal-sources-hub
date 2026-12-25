@@ -6,15 +6,12 @@
       "key": "wogg",
       "name": "玩偶哥哥4K｜影视",
       "type": 3,
-      "api": "csp_WoGGGuard",
+      "api": "./sites/wogg.js",
       "timeout": 30,
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "changeable": 1,
-      "ext": {
-        "Cloud-drive": "tvfan/Cloud-drive.txt"
-      }
+      "changeable": 1
     },
     {
       "key": "huajuan",

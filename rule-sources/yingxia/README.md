@@ -21,7 +21,7 @@
 
 | 序号 | 名称 | Key | 引擎 | 定位与画质特性 | 二级筛选 |
 |---|---|---|---|---|---|
-| 1 | **玩偶哥哥4K｜影视** | `wogg` | JAR (`csp_WoGGGuard`) | 4K 原盘/高码网盘主力，自动复用映匣内已登录的夸克/UC 网盘账号 | 站点原生筛选 |
+| 1 | **玩偶哥哥4K｜影视** | `wogg` | JS (`./sites/wogg.js`) | 4K 原盘/高码网盘主力，多镜像故障转移，夸克/UC/百度多网盘直连（原生 `ENV` 授权复用网盘账号）+ 弹幕 | 剧情 / 地区 / 年份 / 排序 |
 | 2 | **花卷4K｜影视** | `huajuan` | JS (`./sites/huajuan.js`) | 4K 夸克/UC/百度多网盘切线互补源（原生 `ENV` 授权复用网盘账号，兼容伪装 `.iso/.mp3` 大视频与原画/转码回退）+ 弹幕 | 剧情 / 地区 / 年份 / 排序 |
 | 3 | **两个BT｜影视** | `bttwoo` | JS (`./sites/bttwoo.js`) | 实测 ~1.75Mbps 1080P 无广告字节 CDN 直连 + 弹幕 | 类型 / 地区 / 年份 / 画质 / 排序 |
 | 4 | **HDmoli茉莉｜影视** | `hdmoli` | JS (`./sites/hdmoli.js`) | 无广告欧美/日韩/院线精品影视 + 弹幕 | 类型或地区 / 年份 / 排序 |
@@ -54,11 +54,12 @@
 rule-sources/yingxia/
 ├── api.json               # 映匣专用订阅主入口（相对路径自包含）
 ├── jar/
-│   └── fan.txt            # 自托管 Spider JAR（供 wogg / rebo 使用）
+│   └── fan.txt            # 自托管 Spider JAR（供 rebo 使用）
 ├── tvfan/
 │   └── Cloud-drive.txt    # 网盘配置空模板（严禁提交真实 Cookie）
 ├── sites/
 │   ├── _common.js         # 共享公共工具模块（弹幕、清洗、URL/JSON/player_aaaa 解析）
+│   ├── wogg.js            # 玩偶哥哥4K｜影视（多镜像 + ENV 网盘直连）
 │   ├── huajuan.js         # 花卷4K｜影视（ENV 夸克网盘直连）
 │   ├── bttwoo.js          # 两个BT｜影视
 │   ├── hdmoli.js          # HDmoli茉莉｜影视
@@ -76,9 +77,9 @@ rule-sources/yingxia/
 ## 使用提示
 
 1. **如何让 `玩偶哥哥4K｜影视` 排在最前面**：  
-   映匣默认排序会按引擎优先级排列（`JavaScript / Lite JS` 排在 `JAR 插件` 之前），因此尽管 `api.json` 里玩偶哥哥在第 1 位，默认显示仍会落在末尾。只需在映匣片源页**长按「玩偶哥哥4K｜影视」→ 置顶（Pin）**，或开启**自定义排序**将其拖到首位，即可永久生效。
+   玩偶哥哥已由 JAR 版（`csp_WoGGGuard`，映匣运行时报「尚未支持的 android 功能」）换为 JS 版，与其它 JS 源同引擎排序；如需固定首位，在映匣片源页**长按「玩偶哥哥4K｜影视」→ 置顶（Pin）**即可。
 2. **网盘账号复用**：  
-   在映匣「片源 → 网盘」中登录夸克或 UC 网盘后，`玩偶哥哥4K｜影视` 会自动复用登录态，无需修改仓库内的 `tvfan/Cloud-drive.txt`。
+   在映匣「片源 → 网盘」中登录夸克、UC 或百度网盘后，`玩偶哥哥4K｜影视`（JS 版）经原生 `ENV` 授权自动复用登录态，无需修改仓库内的 `tvfan/Cloud-drive.txt`。
 3. **验证与维护**：
    - 结构与安全校验：`python3 scripts/validate_all.py`
    - 映匣全链路检测：`yingxia check rule-sources/yingxia/api.json --device iphone`
