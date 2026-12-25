@@ -192,6 +192,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.65",
+          "buildVersion": "104",
+          "date": "2026-12-24",
+          "localizedDescription": "1.8.65：更省电，更省内存、界面切换更流畅、换源页面更清爽、网盘与共享文件夹、小说和漫画、音乐、看视频、修复。包内版本为 1.8.65 build 104，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.65/Yingxia-1.8.65-ios.ipa",
+          "size": 262319751,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.64",
           "buildVersion": "103",
           "date": "2026-12-24",
@@ -526,6 +535,15 @@
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
         {
+          "version": "0.18.2",
+          "buildVersion": "100",
+          "date": "2026-12-24",
+          "localizedDescription": "0.18.2：中文 新功能 五端统一新版排行榜，支持区分市场与站点榜单、按作品、女优、分类或卖家类型浏览，支持行内筛选项、显隐已屏蔽内容及按分区配置详情和搜索站点。 Windows 新增音声后台播放迷你控制栏和收藏更新列表，可在书库查看新章节并直接打开或加入下载队列；Android、Apple、Windows、Linux 和 Web 进一步统一站内与聚合搜索联想，尊重无痕…。包内版本为 0.18.2 build 100，最低 iOS 15。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.18.2/HentaiPark-0.18.2-100-ios-arm64-unsigned.ipa",
+          "size": 21253773,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.18.1",
           "buildVersion": "99",
           "date": "2026-12-22",
@@ -628,6 +646,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.3.1",
+          "buildVersion": "1",
+          "date": "2026-12-24",
+          "localizedDescription": "3.3.1：1. 修改：修改一些内容。包内版本为 3.3.1 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.3.1/APP_3.3.1.ipa",
+          "size": 70117452,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.3.0",
           "buildVersion": "1",
           "date": "2026-12-22",
@@ -693,6 +720,15 @@
       "name": "叠号",
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
+        {
+          "version": "0.9.14",
+          "buildVersion": "0.9.14",
+          "date": "2026-12-24",
+          "localizedDescription": "0.9.14：release: v0.9.14 feat: 内置大脑直连编排、Muse视频切号、网关模型兼容、密码与E2EE重置、代理池与赞助商展示优化 chore: sync sponsors in README。包内版本为 0.9.14 build 0.9.14，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.14/account-manager-ios-unsigned.ipa",
+          "size": 24080716,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "0.9.13",
           "buildVersion": "0.9.13",
