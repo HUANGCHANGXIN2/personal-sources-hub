@@ -192,6 +192,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.66",
+          "buildVersion": "105",
+          "date": "2026-12-26",
+          "localizedDescription": "1.8.66：看视频、小说和漫画、音乐、播客和电台、源、服务器与直播、用户与隐私、修复。包内版本为 1.8.66 build 105，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.66/Yingxia-1.8.66-ios.ipa",
+          "size": 272398401,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.65",
           "buildVersion": "104",
           "date": "2026-12-24",
@@ -646,6 +655,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.3.2",
+          "buildVersion": "1",
+          "date": "2026-12-25",
+          "localizedDescription": "3.3.2：1. 修改：修改一些内容。包内版本为 3.3.2 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.3.2/APP_3.3.2.ipa",
+          "size": 70257601,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.3.1",
           "buildVersion": "1",
           "date": "2026-12-24",
@@ -720,6 +738,15 @@
       "name": "叠号",
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
+        {
+          "version": "0.9.15",
+          "buildVersion": "0.9.15",
+          "date": "2026-12-25",
+          "localizedDescription": "0.9.15：fix: OpenAI附件真实类型嗅探、安卓群聊防闪退、macOS 13自动切轻量节点、订阅列表滚位保持与弹窗不透明度修复 release: v0.9.15 feat: 遥测默认关闭与社区版CI构建、Android TUN绕过、Muse审核与防重载修复、同IP告警分档与开关 版本说明与可验证性 源码提交 ： eee11f108c15cf2b5d03f6d11…。包内版本为 0.9.15 build 0.9.15，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.15/account-manager-ios-unsigned.ipa",
+          "size": 23864133,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "0.9.14",
           "buildVersion": "0.9.14",
