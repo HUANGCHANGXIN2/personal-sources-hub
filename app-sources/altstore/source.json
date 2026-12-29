@@ -192,6 +192,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.69",
+          "buildVersion": "108",
+          "date": "2026-12-29",
+          "localizedDescription": "1.8.69：按声音自动跳过片头片尾、让你的 AI 助手操控映匣、弹幕也能发到哔哩哔哩、漫画与小说、Trakt 观看记录、网盘文件也能投屏、修复。包内版本为 1.8.69 build 108，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.69/Yingxia-1.8.69-ios.ipa",
+          "size": 276145291,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.68",
           "buildVersion": "107",
           "date": "2026-12-28",
@@ -673,6 +682,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.3.6",
+          "buildVersion": "1",
+          "date": "2026-12-28",
+          "localizedDescription": "3.3.6：1. 修改：修改一些内容。包内版本为 3.3.6 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.3.6/APP_3.3.6.ipa",
+          "size": 69202119,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.3.4",
           "buildVersion": "1",
           "date": "2026-12-26",
@@ -766,6 +784,15 @@
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
         {
+          "version": "0.9.18",
+          "buildVersion": "0.9.18",
+          "date": "2026-12-28",
+          "localizedDescription": "0.9.18：release: v0.9.18 修复 Muse 连接 GitHub 授权拦截、多活动抽奖并存、赞助商弹窗优化与热更字段透传 版本说明与可验证性 源码提交 ： 58ac3cf892e4cd50cbb59d258458f449fdb88c24 官方版（本页面 account-manager-* ） ：包含官方私有扩展（Pro 功能）与官方服务地址配置；匿名使用…。包内版本为 0.9.18 build 0.9.18，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.18/account-manager-ios-unsigned.ipa",
+          "size": 24192327,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "0.9.16",
           "buildVersion": "0.9.16",
           "date": "2026-12-27",
@@ -857,6 +884,15 @@
       "name": "3uFPSync-iOS",
       "subtitle": "iOS 端 FairPlay 授权同步与加密 IPA 批量安装工具",
       "versions": [
+        {
+          "version": "1.0.9",
+          "buildVersion": "5",
+          "date": "2026-12-28",
+          "localizedDescription": "1.0.9：简体中文 | English Warning iOS 15/16 的 classic 首次授权、TLS ATC、安装取消/进度尚未真机验证。 遇到问题请及时提交到仓库 issues： https://github.com/soci-art/3uFPSync-iOS/issues。包内版本为 1.0.9 build 5，最低 iOS 15。",
+          "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.9/3uFPSync-iOS-1.0.9-unsigned.ipa",
+          "size": 9883592,
+          "minOSVersion": "15.0"
+        },
         {
           "version": "1.0.6",
           "buildVersion": "6",
