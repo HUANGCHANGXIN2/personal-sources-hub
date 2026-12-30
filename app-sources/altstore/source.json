@@ -18,6 +18,15 @@
       "subtitle": "多源短剧 / 视频 / 漫画聚合播放器",
       "versions": [
         {
+          "version": "1.0.39",
+          "buildVersion": "40",
+          "date": "2026-12-29",
+          "localizedDescription": "1.0.39：桌面端 观看历史超过 12 条时，可点击「展开全部」滚动查看所有记录，也可以收起。封面随滚动加载，长集名不再挤出卡片。 文件选择、拖放和粘贴均可导入插件订阅。使用本地 JSON 或 TXT 时，完整链接可一次性导入。需要解析相对路径或自动刷新时，请使用在线订阅地址。导入结果会分别提示失败、跳过和已停止支持的 CMS 条目（ #158 ）。 iOS 与桌面端同…。包内版本为 1.0.39 build 40，最低 iOS 16。",
+          "downloadURL": "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.39-release/STV-1.0.39b40-unsigned.ipa",
+          "size": 55899346,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.38",
           "buildVersion": "39",
           "date": "2026-12-23",
@@ -191,6 +200,15 @@
       "name": "Yingxia 映匣",
       "subtitle": "原生 TVBox 播放器",
       "versions": [
+        {
+          "version": "1.8.70",
+          "buildVersion": "109",
+          "date": "2026-12-30",
+          "localizedDescription": "1.8.70：一起看、自定义播放器布局、参与哔哩哔哩评论、连接 AI 助手无需账号、接着上次继续、小说与音乐、修复。包内版本为 1.8.70 build 109，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.70/Yingxia-1.8.70-ios.ipa",
+          "size": 277993485,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.8.69",
           "buildVersion": "108",
@@ -562,6 +580,15 @@
       "subtitle": "成人内容聚合客户端（18+）",
       "versions": [
         {
+          "version": "0.19.1",
+          "buildVersion": "106",
+          "date": "2026-12-29",
+          "localizedDescription": "0.19.1：中文 改进 Web 验证窗口会提示页面是否就绪，并区分需要登录、访问被拒绝和请求过于频繁等情况。连接短暂中断后，窗口会尝试恢复画面。 Web 会给加载较慢的验证页面更多时间。完成验证后，可在原页面重试受阻的读取，搜索时保留其他结果和翻页位置。 Web 连续浏览同一站点时会减少重复加载。站点要求稍后再试时，应用会在等待期间减少重复请求。 修复 修复了 Web…。包内版本为 0.19.1 build 106，最低 iOS 15。",
+          "downloadURL": "https://github.com/twobirdsfly/Hentai-Park/releases/download/v0.19.1/HentaiPark-0.19.1-106-ios-arm64-unsigned.ipa",
+          "size": 22183600,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.18.6",
           "buildVersion": "104",
           "date": "2026-12-27",
@@ -682,6 +709,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.3.7",
+          "buildVersion": "1",
+          "date": "2026-12-29",
+          "localizedDescription": "3.3.7：1. 改进：“玻璃”的效果。包内版本为 3.3.7 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.3.7/APP_3.3.7.ipa",
+          "size": 69202904,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.3.6",
           "buildVersion": "1",
           "date": "2026-12-28",
@@ -784,6 +820,15 @@
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
         {
+          "version": "0.9.19",
+          "buildVersion": "0.9.19",
+          "date": "2026-12-29",
+          "localizedDescription": "0.9.19：release: v0.9.19 优化测速引擎与跨平台 TUN 绕过、支持订阅私有 DoH 解析、修复多账号切换串号与进度条显示异常、优化 Muse 实时视频额度自动切号及群聊/同步稳定性 版本说明与可验证性 源码提交 ： 8cc6a7597cd1879fb704227c9c498d7ce2efa565 官方版（本页面 account-manager-* ）…。包内版本为 0.9.19 build 0.9.19，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.9.19/account-manager-ios-unsigned.ipa",
+          "size": 24495735,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "0.9.18",
           "buildVersion": "0.9.18",
           "date": "2026-12-28",
@@ -884,6 +929,15 @@
       "name": "3uFPSync-iOS",
       "subtitle": "iOS 端 FairPlay 授权同步与加密 IPA 批量安装工具",
       "versions": [
+        {
+          "version": "1.1.0",
+          "buildVersion": "2",
+          "date": "2026-12-29",
+          "localizedDescription": "1.1.0：简体中文 | English Warning iOS 15/16 的 classic 首次授权、TLS ATC 仍未真机验证（本次修复依据 issue #16 的日志与代码路径核对）。 遇到问题请提交到仓库 issues： https://github.com/soci-art/3uFPSync-iOS/issues。包内版本为 1.1.0 build 2，最低 iOS 15。",
+          "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.1.0/3uFPSync-iOS-1.1.0-unsigned.ipa",
+          "size": 9889565,
+          "minOSVersion": "15.0"
+        },
         {
           "version": "1.0.9",
           "buildVersion": "5",
