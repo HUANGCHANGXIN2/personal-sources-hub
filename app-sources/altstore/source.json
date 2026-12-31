@@ -201,6 +201,15 @@
       "subtitle": "原生 TVBox 播放器",
       "versions": [
         {
+          "version": "1.8.71",
+          "buildVersion": "110",
+          "date": "2026-12-31",
+          "localizedDescription": "1.8.71：自己设计页面、一起看更好用、更快、更小、网盘顺序由你定、找片更方便、音乐与漫画、更多改进。包内版本为 1.8.71 build 110，最低 iOS 17。",
+          "downloadURL": "https://download.getmegaportal.com/yingxia/1.8.71/Yingxia-1.8.71-ios.ipa",
+          "size": 210099193,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.8.70",
           "buildVersion": "109",
           "date": "2026-12-30",
@@ -545,6 +554,15 @@
       "versions": [
         {
           "version": "2.3.6",
+          "buildVersion": "23903",
+          "date": "2026-12-30",
+          "localizedDescription": "2.3.6：Zangetsu 2.3.9 A new player screen on Android phones, comments, a new look for Sources, Settings, Downloads and History, and downloads that can come back after a reinstall. Player…。包内版本为 2.3.6 build 23903，最低 iOS 15。",
+          "downloadURL": "https://github.com/Spyou/Zangetsu/releases/download/v2.3.9/Zangetsu-v2.3.6+23903-iOS.ipa",
+          "size": 70560158,
+          "minOSVersion": "15.0"
+        },
+        {
+          "version": "2.3.6",
           "buildVersion": "23704",
           "date": "2026-12-12",
           "localizedDescription": "2.3.8.1（2.3.8 热修，上游打包误将包内版本号标为 2.3.6 build 23704）：修复首页黑块与滚动卡顿、分离音轨流下载无声、深色模式启动闪灰、字幕描边与横屏环境光掉帧，新增 Zangetsu 加载页、液态玻璃开关与顶栏模式；含 2.3.8 的 iOS 自研 mpv 引擎、Nuvio 插件、Stremio 扩展、Up Next 与小说朗读（Android TV 为对应平台变化）。注意：因上游 IPA 包内版本标为 2.3.6（低于 2.3.7），已装 2.3.7 用户不会自动弹出更新，请从版本历史手动安装。最低 iOS 15，请自行重签侧载。",
@@ -709,6 +727,15 @@
       "subtitle": "App Store / TestFlight 下载与 IPA 本地签名工具",
       "versions": [
         {
+          "version": "3.3.8",
+          "buildVersion": "1",
+          "date": "2026-12-30",
+          "localizedDescription": "3.3.8：1. 修改：修改已知问题。包内版本为 3.3.8 build 1，最低 iOS 17。",
+          "downloadURL": "https://github.com/pxx917144686/APP/releases/download/3.3.8/APP_3.3.8.ipa",
+          "size": 69218408,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.3.7",
           "buildVersion": "1",
           "date": "2026-12-29",
@@ -820,6 +847,15 @@
       "subtitle": "AI 助手多账号隔离与多智能体群聊工作台",
       "versions": [
         {
+          "version": "0.10.0",
+          "buildVersion": "0.10.0",
+          "date": "2026-12-30",
+          "localizedDescription": "0.10.0：feat: 支持赞助商弹窗每次打开按策略重新洗牌并适配移动端插件沙箱编译 release: v0.10.0 新增插件扩展架构与实验性 Gemini 插件适配、支持模型切换/Agent 独立会话与群聊双模式、API 网关支持多图参考与首尾帧、优化登录态静默保活/消息秒发并移除左侧置灰 AI 入口 版本说明与可验证性 源码提交 ： 1b93ba5f7ccfaf2…。包内版本为 0.10.0 build 0.10.0，最低 iOS 16。",
+          "downloadURL": "https://github.com/ldjx7/multi-agent-account-manager/releases/download/v0.10.0/account-manager-ios-unsigned.ipa",
+          "size": 26020812,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "0.9.19",
           "buildVersion": "0.9.19",
           "date": "2026-12-29",
@@ -929,6 +965,15 @@
       "name": "3uFPSync-iOS",
       "subtitle": "iOS 端 FairPlay 授权同步与加密 IPA 批量安装工具",
       "versions": [
+        {
+          "version": "1.1.0",
+          "buildVersion": "8",
+          "date": "2026-12-30",
+          "localizedDescription": "1.1.0：简体中文 | English Warning 此版本为针对 iOS 15/16 系统的修复版本，iOS 17 及以上系统可以忽略。 遇到问题请提交到仓库 issues： https://github.com/soci-art/3uFPSync-iOS/issues。包内版本为 1.1.0 build 8，最低 iOS 15。",
+          "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.1.0-build8/3uFPSync-iOS-1.1.0-build8-unsigned.ipa",
+          "size": 9883945,
+          "minOSVersion": "15.0"
+        },
         {
           "version": "1.1.0",
           "buildVersion": "2",
